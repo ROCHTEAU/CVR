@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronométrages Vendée Raid (CVR) - Raid Aventure Pays de Vie</title>
+
+  <!-- Favicon SVG inspiré du logo Vendée Raid -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,2 58,38 96,50 58,62 50,98 42,62 4,50 42,38' fill='%23232A7A'/%3E%3Cpolygon points='50,2 50,50 42,38' fill='%23ffffff' opacity='0.25'/%3E%3Cpolygon points='50,98 50,50 58,62' fill='%23ffffff' opacity='0.25'/%3E%3Cpolygon points='96,50 50,50 58,38' fill='%23ffffff' opacity='0.25'/%3E%3Cpolygon points='4,50 50,50 42,62' fill='%23ffffff' opacity='0.25'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%23111111'/%3E%3Ctext x='50' y='54' font-family='Arial,sans-serif' font-size='9' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EVR%3C/text%3E%3C/svg%3E" />
+
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            vr: {
+              navy: '#232A7A',
+              dark: '#1E246B',
+              royal: '#3340A8',
+              black: '#111111',
+              bg: '#F4F6FA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Leaflet.js (Carte interactive) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    body { background-color: #F4F6FA; color: #111111; }
+    .leaflet-container { font-family: 'Inter', sans-serif; z-index: 10; }
+    .toast-enter { animation: slideIn 0.25s ease-out forwards; }
+    @keyframes slideIn {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #eef1f7; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #232A7A; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ======================= EN-TÊTE PRINCIPAL ======================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Logo & Titre -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainSection('public')">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 shrink-0">
+            <!-- Logo SVG inspiré de l'image Vendée Raid -->
+            <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <path id="curveBottomRight" d="M 118,204 A 92,92 0 0,0 206,112" />
+              </defs>
+              <!-- Branches diagonales secondaires -->
+              <polygon points="110,110 158,62 126,110" fill="#232A7A" />
+              <polygon points="110,110 158,62 110,94" fill="#FFFFFF" stroke="#232A7A" stroke-width="2.5" />
+              <polygon points="110,110 158,158 110,126" fill="#232A7A" />
+              <polygon points="110,110 158,158 126,110" fill="#FFFFFF" stroke="#232A7A" stroke-width="2.5" />
+              <polygon points="110,110 62,158 94,110" fill="#232A7A" />
+              <polygon points="110,110 62,158 110,126" fill="#FFFFFF" stroke="#232A7A" stroke-width="2.5" />
+              <polygon points="110,110 62,62 110,94" fill="#232A7A" />
+              <polygon points="110,110 62,62 94,110" fill="#FFFFFF" stroke="#232A7A" stroke-width="2.5" />
+
+              <!-- Grande étoile cardinale 4 branches -->
+              <polygon points="110,8 126,94 110,110" fill="#232A7A" />
+              <polygon points="110,8 94,94 110,110" fill="#FFFFFF" stroke="#232A7A" stroke-width="2.5" />
+              <polygon points="212,110 126,126 110,110" fill="#232A7A" />
+              <polygon points="212,110 126,94 110,110" fill="#FFFFFF" stroke="#232A7A" stroke-width="2.5" />
+              <polygon points="110,212 94,126 110,110" fill="#232A7A" />
+              <polygon points="110,212 126,126 110,110" fill="#FFFFFF" stroke="#232A7A" stroke-width="2.5" />
+              <polygon points="8,110 94,94 110,110" fill="#232A7A" />
+              <polygon points="8,110 94,126 110,110" fill="#FFFFFF" stroke="#232A7A" stroke-width="2.5" />
+
+              <!-- Pictogrammes simples : VTT (gauche), Pagaies (haut droit), Coureur (droite) -->
+              <g transform="translate(24,50) scale(0.75)" stroke="#111111" stroke-width="2.2" fill="none">
+                <circle cx="8" cy="20" r="6"/>
+                <circle cx="26" cy="20" r="6"/>
+                <path d="M8 20 L16 10 L26 20 M16 10 L14 4 M20 10 L26 20"/>
+              </g>
+              <g transform="translate(132,14) scale(0.8)" stroke="#111111" stroke-width="2.5" stroke-linecap="round">
+                <line x1="2" y1="22" x2="26" y2="2"/>
+                <line x1="2" y1="2" x2="26" y2="22"/>
+              </g>
+              <g transform="translate(178,52) scale(0.8)" stroke="#111111" stroke-width="2.5" stroke-linecap="round" fill="none">
+                <circle cx="14" cy="5" r="3" fill="#111111"/>
+                <path d="M12 9 L9 18 L18 24 M9 18 L3 25 M12 11 L20 14 M12 11 L5 14"/>
+              </g>
+
+              <!-- Texte VENDÉE RAID -->
+              <text x="110" y="102" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="900" fill="#111111" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">VENDÉE</text>
+              <text x="110" y="133" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="900" fill="#111111" text-anchor="middle" letter-spacing="4" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">RAID</text>
+
+              <!-- Texte courbé en bas à droite -->
+              <text font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#232A7A" letter-spacing="0.5">
+                <textPath href="#curveBottomRight" startOffset="4%">BY RAID AVENTURE PAYS DE VIE</textPath>
+              </text>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-black tracking-tight text-vr-navy leading-tight">
+              Chronométrages Vendée Raid <span class="text-vr-black">(CVR)</span>
+            </h1>
+            <p class="text-xs sm:text-sm font-medium text-slate-500">
+              Raid Aventure Pays de Vie &bull; Le Poiré-sur-Vie
+            </p>
+          </div>
+        </div>
+
+        <!-- Navigation Principale (3 grandes parties) -->
+        <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 md:pb-0">
+          <button onclick="switchMainSection('public')" id="nav-public"
+            class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
+            <i data-lucide="globe" class="w-4 h-4"></i>
+            <span>Public</span>
+          </button>
+          <button onclick="switchMainSection('gestion')" id="nav-gestion"
+            class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+            <span>Gestion de course</span>
+            <i id="icon-lock-gestion" data-lucide="lock" class="w-3.5 h-3.5 opacity-70"></i>
+          </button>
+          <button onclick="switchMainSection('admin')" id="nav-admin"
+            class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Administration</span>
+            <i id="icon-lock-admin" data-lucide="lock" class="w-3.5 h-3.5 opacity-70"></i>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================= CONTENU PRINCIPAL ======================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =============================================================== -->
+    <!-- 1. PARTIE PUBLIQUE                                              -->
+    <!-- =============================================================== -->
+    <section id="section-public" class="space-y-6">
+      <!-- Sous-onglets horizontaux -->
+      <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap gap-1.5">
+        <button onclick="switchPublicTab('sponsors')" id="ptab-sponsors"
+          class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="award" class="w-4 h-4"></i> Sponsors
+        </button>
+        <button onclick="switchPublicTab('live')" id="ptab-live"
+          class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="trophy" class="w-4 h-4"></i> Live Course
+        </button>
+        <button onclick="switchPublicTab('suivi')" id="ptab-suivi"
+          class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="search" class="w-4 h-4"></i> Suivi d'équipe
+        </button>
+        <button onclick="switchPublicTab('carte')" id="ptab-carte"
+          class="flex-1 min-w-[150px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="map-pin" class="w-4 h-4"></i> Où voir les coureurs
+        </button>
+      </div>
+
+      <!-- 1.A Sponsors -->
+      <div id="pcontent-sponsors" class="space-y-6">
+        <div class="bg-gradient-to-r from-vr-navy to-vr-royal text-white rounded-2xl p-6 sm:p-8 shadow-md">
+          <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Nos Partenaires & Sponsors</h2>
+          <p class="text-blue-100 max-w-2xl text-sm sm:text-base">
+            Merci aux entreprises, institutions et partenaires locaux qui rendent possible le Vendée Raid organisé par l'association Raid Aventure Pays de Vie.
+          </p>
+        </div>
+        <div id="sponsors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- 1.B Live Course -->
+      <div id="pcontent-live" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div>
+            <h2 class="text-xl font-bold text-vr-navy flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Classement Général en Direct
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Dernière mise à jour : <span id="live-last-sync" class="font-semibold text-slate-700">—</span>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="live-filter-cat" onchange="renderLiveRanking()"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-vr-navy">
+              <option value="ALL">Toutes catégories</option>
+              <option value="Homme">Homme</option>
+              <option value="Femme">Femme</option>
+              <option value="Mixte">Mixte</option>
+              <option value="Jeune">Jeune</option>
+            </select>
+            <button onclick="renderLiveRanking(); showToast('Classement actualisé', 'info')"
+              class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-vr-navy text-white text-sm font-semibold hover:bg-vr-dark transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Actualiser
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  <th class="px-4 py-3.5 text-center w-16">Rang</th>
+                  <th class="px-4 py-3.5 w-24">Dossard</th>
+                  <th class="px-4 py-3.5">Équipe</th>
+                  <th class="px-4 py-3.5">Catégorie</th>
+                  <th class="px-4 py-3.5 text-right">Points</th>
+                  <th class="px-4 py-3.5 text-right">Temps</th>
+                  <th class="px-4 py-3.5 text-right">Pénalités</th>
+                  <th class="px-4 py-3.5 text-center">Statut</th>
+                </tr>
+              </thead>
+              <tbody id="live-ranking-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.C Suivi d'équipe -->
+      <div id="pcontent-suivi" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <label class="block text-sm font-bold text-vr-navy mb-2">Rechercher une équipe (nom ou numéro de dossard)</label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="suivi-search-input" type="text" oninput="renderSuiviSearch()"
+                placeholder="Ex : Les Loups, 102, Aizenay..."
+                class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-vr-navy text-sm" />
+            </div>
+            <select id="suivi-team-select" onchange="selectTeamForSuivi(this.value)"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-vr-navy sm:w-64">
+            </select>
+          </div>
+          <div id="suivi-search-results" class="mt-3 flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="suivi-detail-container"></div>
+      </div>
+
+      <!-- 1.D Où voir les coureurs (Carte Leaflet) -->
+      <div id="pcontent-carte" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-vr-navy">Où voir les coureurs</h2>
+            <p class="text-xs text-slate-500">
+              Points GPS de départ et d'arrivée des sections marquées comme « Visibles » dans l'Organisation du raid.
+            </p>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-semibold">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Départ</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Arrivée</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div id="public-map" class="w-full h-[500px] sm:h-[580px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- 2. PARTIE GESTION DE COURSE (menu latéral à gauche)             -->
+    <!-- =============================================================== -->
+    <section id="section-gestion" class="hidden">
+      <div class="flex flex-col lg:flex-row gap-6">
+        <!-- Menu latéral gauche -->
+        <aside class="lg:w-64 shrink-0">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 space-y-1.5 lg:sticky lg:top-24">
+            <div class="px-3 py-2 mb-1 border-b border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Gestion de course</span>
+              <button onclick="lockSection('gestion')" title="Verrouiller" class="text-slate-400 hover:text-rose-600">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <button onclick="switchGestionTab('organisation')" id="gtab-organisation"
+              class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left">
+              <i data-lucide="route" class="w-4 h-4"></i> Organisation du raid
+            </button>
+            <button onclick="switchGestionTab('inscriptions')" id="gtab-inscriptions"
+              class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left">
+              <i data-lucide="users" class="w-4 h-4"></i> Inscriptions
+            </button>
+            <button onclick="switchGestionTab('chronometrage')" id="gtab-chronometrage"
+              class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left">
+              <i data-lucide="timer" class="w-4 h-4"></i> Chronométrage
+            </button>
+          </div>
+        </aside>
+
+        <!-- Contenu de Gestion -->
+        <div class="flex-1 min-w-0">
+          <!-- 2.A Organisation du raid -->
+          <div id="gcontent-organisation" class="space-y-4">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-bold text-vr-navy">Organisation du raid</h2>
+                <p class="text-xs text-slate-500">Définissez les sections, points GPS, portes horaires et balises (max. 40 par section).</p>
+              </div>
+              <button onclick="openSectionModal()"
+                class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-vr-navy text-white text-sm font-semibold hover:bg-vr-dark transition shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i> Ajouter une section
+              </button>
+            </div>
+            <div id="gestion-sections-list" class="space-y-4"></div>
+          </div>
+
+          <!-- 2.B Inscriptions -->
+          <div id="gcontent-inscriptions" class="hidden space-y-4">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl font-bold text-vr-navy">Inscriptions des équipes</h2>
+                <p class="text-xs text-slate-500"><span id="teams-count">0</span> équipe(s) enregistrée(s).</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="exportTeamsCSV()"
+                  class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">
+                  <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                </button>
+                <button onclick="openTeamModal()"
+                  class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-vr-navy text-white text-sm font-semibold hover:bg-vr-dark transition shadow-sm">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i> Ajouter une équipe
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                      <th class="px-4 py-3">Dossard</th>
+                      <th class="px-4 py-3">Équipe</th>
+                      <th class="px-4 py-3">Équipiers</th>
+                      <th class="px-4 py-3">Catégorie</th>
+                      <th class="px-4 py-3">N° Doigt</th>
+                      <th class="px-4 py-3">Contact</th>
+                      <th class="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gestion-teams-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.C Chronométrage -->
+          <div id="gcontent-chronometrage" class="hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center space-y-4">
+              <div class="w-16 h-16 rounded-2xl bg-vr-bg text-vr-navy mx-auto flex items-center justify-center">
+                <i data-lucide="timer" class="w-8 h-8"></i>
+              </div>
+              <h2 class="text-2xl font-extrabold text-vr-navy">Module Chronométrage</h2>
+              <p class="text-slate-500 max-w-md mx-auto text-sm">
+                Module en cours de configuration — À définir prochainement. Cet espace accueillera l'interface de pointage et de synchronisation des doigts électroniques.
+              </p>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold border border-amber-200">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i> En attente de spécifications
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- 3. PARTIE ADMINISTRATION                                        -->
+    <!-- =============================================================== -->
+    <section id="section-admin" class="hidden space-y-6">
+      <div class="flex items-center justify-between bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-xl font-bold text-vr-navy">Administration & Configuration</h2>
+          <p class="text-xs text-slate-500">Sauvegarde Google Sheets (Apps Script) et gestion des codes d'accès.</p>
+        </div>
+        <button onclick="lockSection('admin')"
+          class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-rose-50 hover:text-rose-700 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Verrouiller
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Connexion Google Sheets -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <i data-lucide="sheet" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-vr-navy">Connexion Google Sheets</h3>
+              <p class="text-xs text-slate-500">Synchronisation automatique via Google Apps Script</p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-sm font-semibold text-slate-700">URL du Web App Google Apps Script</label>
+            <input id="admin-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-vr-navy" />
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="saveGasUrl()"
+              class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-vr-navy text-white text-sm font-semibold hover:bg-vr-dark transition">
+              <i data-lucide="save" class="w-4 h-4"></i> Enregistrer l'URL
+            </button>
+            <button onclick="syncWithGoogleSheets(true)"
+              class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Tester & Synchroniser
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-600">Statut de sauvegarde :</span>
+              <span id="sync-status-badge" class="font-bold text-vr-navy">LocalStorage actif</span>
+            </div>
+            <p class="text-slate-500">Dernière synchronisation cloud : <span id="sync-last-time" class="font-medium">Jamais</span></p>
+          </div>
+        </div>
+
+        <!-- Sécurité / Mots de passe -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-vr-navy flex items-center justify-center">
+              <i data-lucide="key-round" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-vr-navy">Sécurité & Codes d'accès</h3>
+              <p class="text-xs text-slate-500">Modifiez les codes de déverrouillage de l'application</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Code « Gestion de course »</label>
+              <input id="admin-pwd-gestion" type="text"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-vr-navy" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Code « Administration »</label>
+              <input id="admin-pwd-admin" type="text"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-vr-navy" />
+            </div>
+            <button onclick="savePasswords()"
+              class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-vr-navy text-white text-sm font-semibold hover:bg-vr-dark transition">
+              <i data-lucide="shield" class="w-4 h-4"></i> Mettre à jour les codes
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= PIED DE PAGE ======================= -->
+  <footer class="bg-white border-t border-slate-200 mt-auto py-4">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+      &copy; 2026 <strong>Chronométrages Vendée Raid (CVR)</strong> &mdash; Association <strong>Raid Aventure Pays de Vie</strong> (Le Poiré-sur-Vie, Vendée).
+    </div>
+  </footer>
+
+  <!-- ======================= MODALE CODE D'ACCÈS ======================= -->
+  <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-vr-bg text-vr-navy flex items-center justify-center">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="auth-modal-title" class="font-bold text-vr-navy text-lg">Accès protégé</h3>
+          <p class="text-xs text-slate-500">Veuillez saisir le code de déverrouillage</p>
+        </div>
+      </div>
+      <input id="auth-modal-input" type="password" placeholder="Code d'accès"
+        onkeydown="if(event.key==='Enter') submitAuthModal()"
+        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-vr-navy" />
+      <p id="auth-modal-error" class="text-xs text-rose-600 font-semibold hidden">Code incorrect.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAuthModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Annuler</button>
+        <button onclick="submitAuthModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-vr-navy text-white hover:bg-vr-dark">Déverrouiller</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODALE SECTION (ORGANISATION) ======================= -->
+  <div id="section-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="section-modal-title" class="font-bold text-vr-navy text-lg">Ajouter une section</h3>
+        <button onclick="closeSectionModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="sec-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nom de la section</label>
+            <input id="sec-name" type="text" placeholder="Ex : Section 1 - Trail des Vallées"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-vr-navy focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Type d'activité</label>
+            <select id="sec-type" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-vr-navy focus:outline-none">
+              <option>VTT</option>
+              <option>Trail / Course à pied</option>
+              <option>Canoë / Kayak</option>
+              <option>Run & Bike</option>
+              <option>Tir à l'arc</option>
+              <option>Biathlon</option>
+              <option>Autre</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kilométrage (km)</label>
+            <input id="sec-distance" type="number" step="0.1" min="0" placeholder="8.5"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-vr-navy focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Départ / Arrivée GPS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-emerald-700 uppercase flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Lieu de départ
+            </h4>
+            <input id="sec-start-name" type="text" placeholder="Nom du lieu" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="sec-start-lat" type="number" step="any" placeholder="Latitude (46.7667)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+              <input id="sec-start-lng" type="number" step="any" placeholder="Longitude (-1.5083)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-rose-700 uppercase flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Lieu d'arrivée
+            </h4>
+            <input id="sec-end-name" type="text" placeholder="Nom du lieu" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="sec-end-lat" type="number" step="any" placeholder="Latitude" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+              <input id="sec-end-lng" type="number" step="any" placeholder="Longitude" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Options Visibilité & Porte horaire -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+            <input id="sec-visible" type="checkbox" class="w-4 h-4 accent-vr-navy rounded" />
+            Rendre visible dans « Où voir les coureurs »
+          </label>
+          <div class="flex items-center gap-2">
+            <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+              <input id="sec-cutoff-enabled" type="checkbox" onchange="toggleCutoffInput()" class="w-4 h-4 accent-vr-navy rounded" />
+              Porte horaire de fermeture :
+            </label>
+            <input id="sec-cutoff-time" type="time" disabled class="px-2.5 py-1 rounded-lg border border-slate-300 text-sm disabled:opacity-40" />
+          </div>
+        </div>
+
+        <!-- Balises (max 40) -->
+        <div class="border-t border-slate-200 pt-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-600 uppercase">Balises de la section (max 40)</label>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">Nombre :</span>
+              <input id="sec-balises-count" type="number" min="0" max="40" value="0" onchange="generateBaliseInputs()"
+                class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 text-sm font-semibold text-center" />
+            </div>
+          </div>
+          <div id="sec-balises-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2 bg-slate-50 rounded-b-2xl">
+        <button onclick="closeSectionModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200">Annuler</button>
+        <button onclick="saveSectionForm()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-vr-navy text-white hover:bg-vr-dark">Enregistrer la section</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODALE ÉQUIPE (INSCRIPTIONS) ======================= -->
+  <div id="team-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="team-modal-title" class="font-bold text-vr-navy text-lg">Ajouter une équipe</h3>
+        <button onclick="closeTeamModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-6 space-y-3">
+        <input type="hidden" id="team-id" />
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Dossard</label>
+            <input id="team-bib" type="text" placeholder="105" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nom de l'équipe</label>
+            <input id="team-name" type="text" placeholder="Les Sangliers du Vie" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Équipiers</label>
+          <input id="team-members" type="text" placeholder="Prénom Nom / Prénom Nom" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Catégorie</label>
+            <select id="team-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <option>Homme</option>
+              <option>Femme</option>
+              <option>Mixte</option>
+              <option>Jeune</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">N° Doigt électronique</label>
+            <input id="team-chip" type="text" placeholder="8041234" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Email / Téléphone</label>
+          <input id="team-contact" type="text" placeholder="contact@exemple.fr / 06..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2 bg-slate-50 rounded-b-2xl">
+        <button onclick="closeTeamModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200">Annuler</button>
+        <button onclick="saveTeamForm()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-vr-navy text-white hover:bg-vr-dark">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteneur Toasts -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
+
+  <!-- ======================= JAVASCRIPT ======================= -->
+  <script>
+    // ---------- DONNÉES PAR DÉFAUT & ÉTAT ----------
+    const STORAGE_KEY = 'cvr_vendee_raid_data_v1';
+
+    const DEFAULT_SPONSORS = [
+      { name: 'Ville du Poiré-sur-Vie', desc: 'Partenaire institutionnel majeur et accueil du village départ/arrivée.', url: 'https://www.ville-lepoiresurvie.fr', tag: 'Institution' },
+      { name: 'Vendée Raid Sport Cycle', desc: 'Assistance mécanique VTT, ravitaillement et équipements outdoor.', url: '#', tag: 'Matériel' },
+      { name: 'Crédit Mutuel Océan', desc: 'Soutien officiel des associations sportives du Pays de Vie.', url: '#', tag: 'Partenaire Or' },
+      { name: 'Boulangerie des Vallées', desc: 'Fournisseur des collations et du ravitaillement local des coureurs.', url: '#', tag: 'Local' },
+      { name: 'Optique Aizenay Vision', desc: 'Partenaire officiel des balises et du suivi d’orientation.', url: '#', tag: 'Partenaire' },
+      { name: 'Raid Aventure Pays de Vie', desc: 'Association organisatrice du Vendée Raid depuis plus de 10 ans.', url: '#', tag: 'Organisation' }
+    ];
+
+    const DEFAULT_STATE = {
+      config: {
+        gasUrl: '',
+        pwdGestion: '1234',
+        pwdAdmin: 'admin2026',
+        lastSync: null
+      },
+      sections: [
+        {
+          id: 'sec-1',
+          name: 'Section 1 - Trail des Vallées',
+          type: 'Trail / Course à pied',
+          distance: 7.5,
+          startName: 'Village Départ - Le Poiré-sur-Vie',
+          startLat: 46.7667,
+          startLng: -1.5083,
+          endName: 'Moulin à Vent',
+          endLat: 46.7540,
+          endLng: -1.5290,
+          visible: true,
+          cutoffEnabled: true,
+          cutoffTime: '10:30',
+          balises: [
+            { num: '101', code: '31' },
+            { num: '102', code: '32' },
+            { num: '103', code: '33' }
+          ]
+        },
+        {
+          id: 'sec-2',
+          name: 'Section 2 - VTT Forêt d’Aizenay',
+          type: 'VTT',
+          distance: 18.2,
+          startName: 'Moulin à Vent',
+          startLat: 46.7540,
+          startLng: -1.5290,
+          endName: 'Base Canoë La Vie',
+          endLat: 46.7385,
+          endLng: -1.5760,
+          visible: true,
+          cutoffEnabled: true,
+          cutoffTime: '12:45',
+          balises: [
+            { num: '201', code: '41' },
+            { num: '202', code: '42' },
+            { num: '203', code: '43' },
+            { num: '204', code: '44' }
+          ]
+        },
+        {
+          id: 'sec-3',
+          name: 'Section 3 - Canoë Descente de la Vie',
+          type: 'Canoë / Kayak',
+          distance: 4.8,
+          startName: 'Base Canoë La Vie',
+          startLat: 46.7385,
+          startLng: -1.5760,
+          endName: 'Parc de l’Étang',
+          endLat: 46.7612,
+          endLng: -1.5120,
+          visible: true,
+          cutoffEnabled: false,
+          cutoffTime: '',
+          balises: [
+            { num: '301', code: '51' },
+            { num: '302', code: '52' }
+          ]
+        }
+      ],
+      teams: [
+        {
+          id: 't-101', bib: '101', name: 'Les Loups du Vie', members: 'Lucas Martin / Thomas Bernard',
+          cat: 'Homme', chip: '801001', contact: 'lucas.m@example.fr', status: 'En course',
+          points: 90, time: '02:14:35', penalty: '00:00',
+          details: { 'sec-1': ['101', '102', '103'], 'sec-2': ['201', '202', '203', '204'], 'sec-3': ['301', '302'] }
+        },
+        {
+          id: 't-102', bib: '102', name: 'Vendée Flash Mixte', members: 'Camille Leroy / Julien Petit',
+          cat: 'Mixte', chip: '801002', contact: 'camille.l@example.fr', status: 'En course',
+          points: 80, time: '02:21:10', penalty: '00:05',
+          details: { 'sec-1': ['101', '102', '103'], 'sec-2': ['201', '202', '203'], 'sec-3': ['301', '302'] }
+        },
+        {
+          id: 't-103', bib: '103', name: 'Les Gazelles d’Aizenay', members: 'Sophie Moreau / Chloé Durand',
+          cat: 'Femme', chip: '801003', contact: 'sophie.m@example.fr', status: 'Terminé',
+          points: 75, time: '02:38:45', penalty: '00:00',
+          details: { 'sec-1': ['101', '102'], 'sec-2': ['201', '202', '204'], 'sec-3': ['301', '302'] }
+        },
+        {
+          id: 't-104', bib: '104', name: 'Raid Express Jeunes', members: 'Hugo Simon / Léo Laurent',
+          cat: 'Jeune', chip: '801004', contact: 'hugo.s@example.fr', status: 'En course',
+          points: 60, time: '02:45:12', penalty: '00:10',
+          details: { 'sec-1': ['101', '103'], 'sec-2': ['201', '202'], 'sec-3': ['301'] }
+        }
+      ]
+    };
+
+    let state = loadState();
+    let unlocked = { gestion: false, admin: false };
+    let pendingAuthTarget = null;
+    let map = null;
+    let mapMarkersLayer = null;
+
+    // ---------- PERSISTANCE ----------
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) { console.error(e); }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState(triggerCloud = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (triggerCloud && state.config.gasUrl) {
+        syncWithGoogleSheets(false);
+      }
+    }
+
+    // ---------- TOASTS ----------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-vr-navy text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    // ---------- NAVIGATION PRINCIPALE ----------
+    function switchMainSection(target) {
+      if ((target === 'gestion' && !unlocked.gestion) || (target === 'admin' && !unlocked.admin)) {
+        openAuthModal(target);
+        return;
+      }
+
+      ['public', 'gestion', 'admin'].forEach(s => {
+        document.getElementById(`section-${s}`).classList.toggle('hidden', s !== target);
+        const btn = document.getElementById(`nav-${s}`);
+        if (s === target) {
+          btn.className = 'flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-vr-navy text-white shadow-sm';
+        } else {
+          btn.className = 'flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:bg-slate-100';
+        }
+      });
+
+      if (target === 'gestion') {
+        renderGestionSections();
+        renderGestionTeams();
+      }
+      if (target === 'admin') {
+        document.getElementById('admin-gas-url').value = state.config.gasUrl || '';
+        document.getElementById('admin-pwd-gestion').value = state.config.pwdGestion || '1234';
+        document.getElementById('admin-pwd-admin').value = state.config.pwdAdmin || 'admin2026';
+        updateSyncStatusUI();
+      }
+      lucide.createIcons();
+    }
+
+    function openAuthModal(target) {
+      pendingAuthTarget = target;
+      document.getElementById('auth-modal-title').textContent = target === 'gestion' ? 'Accès Gestion de course' : 'Accès Administration';
+      document.getElementById('auth-modal-input').value = '';
+      document.getElementById('auth-modal-error').classList.add('hidden');
+      const modal = document.getElementById('auth-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('auth-modal-input').focus(), 50);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingAuthTarget = null;
+    }
+
+    function submitAuthModal() {
+      const val = document.getElementById('auth-modal-input').value;
+      const expected = pendingAuthTarget === 'gestion' ? state.config.pwdGestion : state.config.pwdAdmin;
+      if (val === expected) {
+        unlocked[pendingAuthTarget] = true;
+        const icon = document.getElementById(`icon-lock-${pendingAuthTarget}`);
+        if (icon) icon.classList.add('hidden');
+        const target = pendingAuthTarget;
+        closeAuthModal();
+        showToast('Accès déverrouillé', 'success');
+        switchMainSection(target);
+      } else {
+        document.getElementById('auth-modal-error').classList.remove('hidden');
+      }
+    }
+
+    function lockSection(target) {
+      unlocked[target] = false;
+      const icon = document.getElementById(`icon-lock-${target}`);
+      if (icon) icon.classList.remove('hidden');
+      showToast('Section verrouillée', 'info');
+      switchMainSection('public');
+    }
+
+    // ---------- ONGLETS PUBLICS ----------
+    function switchPublicTab(tab) {
+      ['sponsors', 'live', 'suivi', 'carte'].forEach(t => {
+        document.getElementById(`pcontent-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`ptab-${t}`);
+        if (t === tab) {
+          btn.className = 'flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-vr-navy text-white shadow-sm';
+        } else {
+          btn.className = 'flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100';
+        }
+      });
+
+      if (tab === 'live') renderLiveRanking();
+      if (tab === 'suivi') { populateSuiviSelect(); renderSuiviDetail(); }
+      if (tab === 'carte') setTimeout(initOrUpdateMap, 100);
+      lucide.createIcons();
+    }
+
+    // ---------- 1.A SPONSORS ----------
+    function renderSponsors() {
+      const grid = document.getElementById('sponsors-grid');
+      grid.innerHTML = DEFAULT_SPONSORS.map(s => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-12 h-12 rounded-xl bg-vr-bg text-vr-navy flex items-center justify-center font-black text-lg border border-slate-200">
+                ${s.name.slice(0, 2).toUpperCase()}
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-blue-50 text-vr-navy text-xs font-bold">${s.tag}</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">${s.name}</h3>
+              <p class="text-sm text-slate-500 mt-1">${s.desc}</p>
+            </div>
+          </div>
+          <a href="${s.url}" target="_blank" rel="noopener"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold text-vr-royal hover:text-vr-navy">
+            Visiter le site <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      `).join('');
+    }
+
+    // ---------- 1.B LIVE COURSE ----------
+    function renderLiveRanking() {
+      const cat = document.getElementById('live-filter-cat').value;
+      const body = document.getElementById('live-ranking-body');
+      let list = [...state.teams].filter(t => cat === 'ALL' || t.cat === cat);
+      list.sort((a, b) => (b.points || 0) - (a.points || 0) || (a.time || '').localeCompare(b.time || ''));
+
+      document.getElementById('live-last-sync').textContent = new Date().toLocaleTimeString('fr-FR');
+
+      if (!list.length) {
+        body.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Aucune équipe dans cette catégorie.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = list.map((t, idx) => {
+        const rankBadge = idx === 0 ? 'bg-amber-400 text-slate-900' : idx === 1 ? 'bg-slate-300 text-slate-900' : idx === 2 ? 'bg-orange-300 text-slate-900' : 'bg-slate-100 text-slate-700';
+        const statusBadge = t.status === 'Terminé' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-vr-navy';
+        return `
+          <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="openTeamFromRanking('${t.id}')">
+            <td class="px-4 py-3 text-center"><span class="inline-flex w-7 h-7 items-center justify-center rounded-full text-xs font-extrabold ${rankBadge}">${idx + 1}</span></td>
+            <td class="px-4 py-3 font-mono font-bold text-vr-navy">#${t.bib}</td>
+            <td class="px-4 py-3">
+              <div class="font-bold text-slate-900">${t.name}</div>
+              <div class="text-xs text-slate-500">${t.members || ''}</div>
+            </td>
+            <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">${t.cat}</span></td>
+            <td class="px-4 py-3 text-right font-extrabold text-vr-navy">${t.points ?? 0} pts</td>
+            <td class="px-4 py-3 text-right font-mono text-slate-700">${t.time || '--:--:--'}</td>
+            <td class="px-4 py-3 text-right font-mono text-rose-600">${t.penalty || '00:00'}</td>
+            <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusBadge}">${t.status || 'En course'}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openTeamFromRanking(teamId) {
+      switchPublicTab('suivi');
+      selectTeamForSuivi(teamId);
+    }
+
+    // ---------- 1.C SUIVI D'ÉQUIPE ----------
+    let selectedSuiviTeamId = null;
+
+    function populateSuiviSelect() {
+      const sel = document.getElementById('suivi-team-select');
+      sel.innerHTML = state.teams.map(t => `<option value="${t.id}">#${t.bib} - ${t.name}</option>`).join('');
+      if (!selectedSuiviTeamId && state.teams.length) selectedSuiviTeamId = state.teams[0].id;
+      if (selectedSuiviTeamId) sel.value = selectedSuiviTeamId;
+    }
+
+    function renderSuiviSearch() {
+      const q = document.getElementById('suivi-search-input').value.trim().toLowerCase();
+      const res = document.getElementById('suivi-search-results');
+      if (!q) { res.innerHTML = ''; return; }
+      const matches = state.teams.filter(t => t.name.toLowerCase().includes(q) || t.bib.toLowerCase().includes(q));
+      if (!matches.length) {
+        res.innerHTML = `<span class="text-xs text-slate-500">Aucune équipe trouvée.</span>`;
+        return;
+      }
+      res.innerHTML = matches.map(t => `
+        <button onclick="selectTeamForSuivi('${t.id}')" class="px-3 py-1.5 rounded-lg bg-vr-bg hover:bg-vr-navy hover:text-white text-vr-navy text-xs font-bold transition">
+          #${t.bib} ${t.name}
+        </button>
+      `).join('');
+    }
+
+    function selectTeamForSuivi(id) {
+      selectedSuiviTeamId = id;
+      document.getElementById('suivi-team-select').value = id;
+      renderSuiviDetail();
+    }
+
+    function renderSuiviDetail() {
+      const container = document.getElementById('suivi-detail-container');
+      const team = state.teams.find(t => t.id === selectedSuiviTeamId);
+      if (!team) {
+        container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">Sélectionnez une équipe pour afficher son suivi.</div>`;
+        return;
+      }
+      const sorted = [...state.teams].sort((a, b) => (b.points || 0) - (a.points || 0));
+      const rank = sorted.findIndex(t => t.id === team.id) + 1;
+
+      const sectionsHtml = state.sections.map(sec => {
+        const validated = (team.details && team.details[sec.id]) ? team.details[sec.id] : [];
+        const balisesHtml = (sec.balises || []).map(b => {
+          const ok = validated.includes(b.num);
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border ${ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-600 border-rose-200'}">
+            B${b.num} (${b.code}) ${ok ? '✓' : '✗'}
+          </span>`;
+        }).join('');
+        return `
+          <tr class="border-b border-slate-100 last:border-0">
+            <td class="px-4 py-3 font-semibold text-slate-900">${sec.name}</td>
+            <td class="px-4 py-3 text-slate-500">${sec.type} &bull; ${sec.distance} km</td>
+            <td class="px-4 py-3"><div class="flex flex-wrap gap-1.5">${balisesHtml || '<span class="text-xs text-slate-400">Aucune balise</span>'}</div></td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-vr-navy text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-white/15 text-xs font-bold">Dossard #${team.bib} &bull; ${team.cat}</span>
+              <h3 class="text-2xl font-black mt-2">${team.name}</h3>
+              <p class="text-blue-200 text-sm">${team.members || ''}</p>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-blue-200">Classement</div>
+                <div class="text-xl font-black">${rank}<sup>e</sup></div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-blue-200">Score</div>
+                <div class="text-xl font-black">${team.points ?? 0}</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-xs text-blue-200">Temps</div>
+                <div class="text-lg font-mono font-bold mt-0.5">${team.time || '--:--'}</div>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 sm:p-6 overflow-x-auto">
+            <h4 class="font-bold text-vr-navy mb-3 text-sm uppercase tracking-wider">Détail par section et balises</h4>
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-xs font-bold text-slate-500 uppercase">
+                  <th class="px-4 py-2.5">Section</th>
+                  <th class="px-4 py-2.5">Activité</th>
+                  <th class="px-4 py-2.5">Balises (Validées / Manquées)</th>
+                </tr>
+              </thead>
+              <tbody>${sectionsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- 1.D CARTE LEAFLET ----------
+    function initOrUpdateMap() {
+      if (!map) {
+        const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' });
+        const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; CartoDB' });
+        const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri' });
+
+        map = L.map('public-map', { center: [46.7667, -1.5083], zoom: 12, layers: [carto] });
+        L.control.layers({ 'CartoDB Voyager': carto, 'OpenStreetMap': osm, 'Esri Satellite': esri }).addTo(map);
+        mapMarkersLayer = L.layerGroup().addTo(map);
+      }
+
+      map.invalidateSize();
+      mapMarkersLayer.clearLayers();
+      const bounds = [];
+
+      state.sections.filter(s => s.visible).forEach(s => {
+        const info = `<div class="text-xs space-y-1">
+          <div class="font-bold text-sm text-[#232A7A]">${s.name}</div>
+          <div><b>Activité :</b> ${s.type} (${s.distance} km)</div>
+          ${s.cutoffEnabled ? `<div><b>Porte horaire :</b> ${s.cutoffTime}</div>` : ''}
+        </div>`;
+
+        if (!isNaN(parseFloat(s.startLat)) && !isNaN(parseFloat(s.startLng))) {
+          const latlng = [parseFloat(s.startLat), parseFloat(s.startLng)];
+          bounds.push(latlng);
+          L.circleMarker(latlng, { radius: 9, color: '#fff', weight: 2, fillColor: '#059669', fillOpacity: 1 })
+            .bindPopup(`${info}<div class="mt-1 text-emerald-700 font-bold">Départ : ${s.startName || ''}</div>`)
+            .addTo(mapMarkersLayer);
+        }
+        if (!isNaN(parseFloat(s.endLat)) && !isNaN(parseFloat(s.endLng))) {
+          const latlng = [parseFloat(s.endLat), parseFloat(s.endLng)];
+          bounds.push(latlng);
+          L.circleMarker(latlng, { radius: 9, color: '#fff', weight: 2, fillColor: '#e11d48', fillOpacity: 1 })
+            .bindPopup(`${info}<div class="mt-1 text-rose-700 font-bold">Arrivée : ${s.endName || ''}</div>`)
+            .addTo(mapMarkersLayer);
+        }
+      });
+
+      if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+    }
+
+    // ---------- 2. ONGLETS GESTION ----------
+    function switchGestionTab(tab) {
+      ['organisation', 'inscriptions', 'chronometrage'].forEach(t => {
+        document.getElementById(`gcontent-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`gtab-${t}`);
+        if (t === tab) {
+          btn.className = 'w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left bg-vr-navy text-white shadow-sm';
+        } else {
+          btn.className = 'w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left text-slate-600 hover:bg-slate-100';
+        }
+      });
+      lucide.createIcons();
+    }
+
+    // ---------- 2.A ORGANISATION DU RAID ----------
+    function renderGestionSections() {
+      const list = document.getElementById('gestion-sections-list');
+      if (!state.sections.length) {
+        list.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">Aucune section définie. Cliquez sur « Ajouter une section ».</div>`;
+        return;
+      }
+      list.innerHTML = state.sections.map(s => `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-bold text-vr-navy text-base">${s.name}</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">${s.type}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-vr-navy text-xs font-bold">${s.distance} km</span>
+              ${s.visible ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Visible carte</span>' : '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold">Masquée carte</span>'}
+              ${s.cutoffEnabled ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">PH : ${s.cutoffTime}</span>` : ''}
+            </div>
+            <p class="text-xs text-slate-500">
+              <strong>Départ :</strong> ${s.startName} (${s.startLat}, ${s.startLng}) &rarr;
+              <strong>Arrivée :</strong> ${s.endName} (${s.endLat}, ${s.endLng})
+            </p>
+            <p class="text-xs text-slate-600"><strong>Balises :</strong> ${(s.balises || []).length} configurée(s)</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openSectionModal('${s.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-vr-navy hover:text-white text-slate-700 text-xs font-bold transition">Modifier</button>
+            <button onclick="deleteSection('${s.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 text-xs font-bold transition">Supprimer</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCutoffInput() {
+      document.getElementById('sec-cutoff-time').disabled = !document.getElementById('sec-cutoff-enabled').checked;
+    }
+
+    function generateBaliseInputs(existing = []) {
+      const count = Math.min(40, Math.max(0, parseInt(document.getElementById('sec-balises-count').value || '0', 10)));
+      const container = document.getElementById('sec-balises-container');
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const b = existing[i] || { num: String(i + 1), code: '' };
+        html += `
+          <div class="flex items-center gap-1.5 bg-slate-50 p-2 rounded-lg border border-slate-200">
+            <span class="text-xs font-bold text-slate-400 w-5">${i + 1}.</span>
+            <input type="text" data-balise-num="${i}" value="${b.num}" placeholder="N°" class="w-1/2 px-2 py-1 rounded border border-slate-300 text-xs" />
+            <input type="text" data-balise-code="${i}" value="${b.code}" placeholder="Code" class="w-1/2 px-2 py-1 rounded border border-slate-300 text-xs" />
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function openSectionModal(id = null) {
+      const sec = id ? state.sections.find(s => s.id === id) : null;
+      document.getElementById('section-modal-title').textContent = sec ? 'Modifier la section' : 'Ajouter une section';
+      document.getElementById('sec-id').value = sec ? sec.id : '';
+      document.getElementById('sec-name').value = sec ? sec.name : '';
+      document.getElementById('sec-type').value = sec ? sec.type : 'VTT';
+      document.getElementById('sec-distance').value = sec ? sec.distance : '';
+      document.getElementById('sec-start-name').value = sec ? sec.startName : '';
+      document.getElementById('sec-start-lat').value = sec ? sec.startLat : '';
+      document.getElementById('sec-start-lng').value = sec ? sec.startLng : '';
+      document.getElementById('sec-end-name').value = sec ? sec.endName : '';
+      document.getElementById('sec-end-lat').value = sec ? sec.endLat : '';
+      document.getElementById('sec-end-lng').value = sec ? sec.endLng : '';
+      document.getElementById('sec-visible').checked = sec ? !!sec.visible : true;
+      document.getElementById('sec-cutoff-enabled').checked = sec ? !!sec.cutoffEnabled : false;
+      document.getElementById('sec-cutoff-time').value = sec ? sec.cutoffTime : '';
+      toggleCutoffInput();
+
+      const balises = sec ? (sec.balises || []) : [];
+      document.getElementById('sec-balises-count').value = balises.length;
+      generateBaliseInputs(balises);
+
+      const modal = document.getElementById('section-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeSectionModal() {
+      const modal = document.getElementById('section-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSectionForm() {
+      const id = document.getElementById('sec-id').value || ('sec-' + Date.now());
+      const name = document.getElementById('sec-name').value.trim();
+      if (!name) { showToast('Le nom de la section est obligatoire.', 'error'); return; }
+
+      const count = Math.min(40, Math.max(0, parseInt(document.getElementById('sec-balises-count').value || '0', 10)));
+      const balises = [];
+      for (let i = 0; i < count; i++) {
+        const num = document.querySelector(`[data-balise-num="${i}"]`)?.value.trim() || String(i + 1);
+        const code = document.querySelector(`[data-balise-code="${i}"]`)?.value.trim() || '';
+        balises.push({ num, code });
+      }
+
+      const data = {
+        id, name,
+        type: document.getElementById('sec-type').value,
+        distance: parseFloat(document.getElementById('sec-distance').value) || 0,
+        startName: document.getElementById('sec-start-name').value.trim(),
+        startLat: parseFloat(document.getElementById('sec-start-lat').value),
+        startLng: parseFloat(document.getElementById('sec-start-lng').value),
+        endName: document.getElementById('sec-end-name').value.trim(),
+        endLat: parseFloat(document.getElementById('sec-end-lat').value),
+        endLng: parseFloat(document.getElementById('sec-end-lng').value),
+        visible: document.getElementById('sec-visible').checked,
+        cutoffEnabled: document.getElementById('sec-cutoff-enabled').checked,
+        cutoffTime: document.getElementById('sec-cutoff-time').value,
+        balises
+      };
+
+      const idx = state.sections.findIndex(s => s.id === id);
+      if (idx >= 0) state.sections[idx] = data;
+      else state.sections.push(data);
+
+      saveState();
+      closeSectionModal();
+      renderGestionSections();
+      showToast('Section enregistrée', 'success');
+    }
+
+    function deleteSection(id) {
+      state.sections = state.sections.filter(s => s.id !== id);
+      saveState();
+      renderGestionSections();
+      showToast('Section supprimée', 'info');
+    }
+
+    // ---------- 2.B INSCRIPTIONS ----------
+    function renderGestionTeams() {
+      document.getElementById('teams-count').textContent = state.teams.length;
+      const body = document.getElementById('gestion-teams-body');
+      if (!state.teams.length) {
+        body.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Aucune équipe inscrite.</td></tr>`;
+        return;
+      }
+      body.innerHTML = state.teams.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono font-bold text-vr-navy">#${t.bib}</td>
+          <td class="px-4 py-3 font-bold text-slate-900">${t.name}</td>
+          <td class="px-4 py-3 text-slate-600">${t.members || ''}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-xs font-semibold">${t.cat}</span></td>
+          <td class="px-4 py-3 font-mono text-xs">${t.chip || '-'}</td>
+          <td class="px-4 py-3 text-xs text-slate-500">${t.contact || '-'}</td>
+          <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+            <button onclick="openTeamModal('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-vr-navy hover:text-white text-xs font-bold">Modifier</button>
+            <button onclick="deleteTeam('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 text-xs font-bold">Supprimer</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openTeamModal(id = null) {
+      const team = id ? state.teams.find(t => t.id === id) : null;
+      document.getElementById('team-modal-title').textContent = team ? 'Modifier l’équipe' : 'Ajouter une équipe';
+      document.getElementById('team-id').value = team ? team.id : '';
+      document.getElementById('team-bib').value = team ? team.bib : '';
+      document.getElementById('team-name').value = team ? team.name : '';
+      document.getElementById('team-members').value = team ? team.members : '';
+      document.getElementById('team-cat').value = team ? team.cat : 'Mixte';
+      document.getElementById('team-chip').value = team ? team.chip : '';
+      document.getElementById('team-contact').value = team ? team.contact : '';
+      const modal = document.getElementById('team-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTeamModal() {
+      const modal = document.getElementById('team-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveTeamForm() {
+      const id = document.getElementById('team-id').value || ('t-' + Date.now());
+      const name = document.getElementById('team-name').value.trim();
+      const bib = document.getElementById('team-bib').value.trim();
+      if (!name || !bib) { showToast('Dossard et nom d’équipe requis.', 'error'); return; }
+
+      const existing = state.teams.find(t => t.id === id);
+      const team = {
+        id, bib, name,
+        members: document.getElementById('team-members').value.trim(),
+        cat: document.getElementById('team-cat').value,
+        chip: document.getElementById('team-chip').value.trim(),
+        contact: document.getElementById('team-contact').value.trim(),
+        status: existing?.status || 'En course',
+        points: existing?.points ?? 0,
+        time: existing?.time || '00:00:00',
+        penalty: existing?.penalty || '00:00',
+        details: existing?.details || {}
+      };
+
+      const idx = state.teams.findIndex(t => t.id === id);
+      if (idx >= 0) state.teams[idx] = team;
+      else state.teams.push(team);
+
+      saveState();
+      closeTeamModal();
+      renderGestionTeams();
+      showToast('Équipe enregistrée', 'success');
+    }
+
+    function deleteTeam(id) {
+      state.teams = state.teams.filter(t => t.id !== id);
+      saveState();
+      renderGestionTeams();
+      showToast('Équipe supprimée', 'info');
+    }
+
+    function exportTeamsCSV() {
+      const header = ['Dossard', 'Equipe', 'Equipiers', 'Categorie', 'Doigt', 'Contact'];
+      const rows = state.teams.map(t => [t.bib, t.name, t.members, t.cat, t.chip, t.contact].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'));
+      const csv = [header.join(';'), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'inscriptions_vendee_raid.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Export CSV téléchargé', 'success');
+    }
+
+    // ---------- 3. ADMINISTRATION ----------
+    function saveGasUrl() {
+      state.config.gasUrl = document.getElementById('admin-gas-url').value.trim();
+      saveState(false);
+      updateSyncStatusUI();
+      showToast('URL Google Apps Script enregistrée', 'success');
+    }
+
+    function savePasswords() {
+      const pg = document.getElementById('admin-pwd-gestion').value.trim();
+      const pa = document.getElementById('admin-pwd-admin').value.trim();
+      if (!pg || !pa) { showToast('Les codes ne peuvent pas être vides.', 'error'); return; }
+      state.config.pwdGestion = pg;
+      state.config.pwdAdmin = pa;
+      saveState();
+      showToast('Codes d’accès mis à jour', 'success');
+    }
+
+    function updateSyncStatusUI() {
+      const badge = document.getElementById('sync-status-badge');
+      const last = document.getElementById('sync-last-time');
+      if (state.config.gasUrl) {
+        badge.textContent = 'Connecté (Auto-sync)';
+        badge.className = 'font-bold text-emerald-700';
+      } else {
+        badge.textContent = 'LocalStorage uniquement';
+        badge.className = 'font-bold text-amber-700';
+      }
+      last.textContent = state.config.lastSync || 'Jamais';
+    }
+
+    async function syncWithGoogleSheets(manual = false) {
+      if (!state.config.gasUrl) {
+        if (manual) showToast('Veuillez d’abord enregistrer l’URL Apps Script.', 'error');
+        return;
+      }
+      try {
+        await fetch(state.config.gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'save', payload: state })
+        });
+        state.config.lastSync = new Date().toLocaleString('fr-FR');
+        saveState(false);
+        updateSyncStatusUI();
+        if (manual) showToast('Synchronisation envoyée vers Google Sheets !', 'success');
+      } catch (err) {
+        console.error(err);
+        if (manual) showToast('Erreur de connexion Google Sheets.', 'error');
+      }
+    }
+
+    // ---------- INITIALISATION ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSponsors();
+      switchMainSection('public');
+      switchPublicTab('sponsors');
+      switchGestionTab('organisation');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

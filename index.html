@@ -49,7 +49,6 @@
       from { transform: translateY(16px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #eef1f7; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -65,7 +64,6 @@
         <!-- Logo & Titre -->
         <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainSection('public')">
           <div class="w-14 h-14 sm:w-16 sm:h-16 shrink-0">
-            <!-- Logo SVG inspiré de l'image Vendée Raid -->
             <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <path id="curveBottomRight" d="M 118,204 A 92,92 0 0,0 206,112" />
@@ -80,7 +78,7 @@
               <polygon points="110,110 62,62 110,94" fill="#232A7A" />
               <polygon points="110,110 62,62 94,110" fill="#FFFFFF" stroke="#232A7A" stroke-width="2.5" />
 
-              <!-- Grande étoile cardinale 4 branches -->
+              <!-- Grande étoile cardinale -->
               <polygon points="110,8 126,94 110,110" fill="#232A7A" />
               <polygon points="110,8 94,94 110,110" fill="#FFFFFF" stroke="#232A7A" stroke-width="2.5" />
               <polygon points="212,110 126,126 110,110" fill="#232A7A" />
@@ -90,7 +88,7 @@
               <polygon points="8,110 94,94 110,110" fill="#232A7A" />
               <polygon points="8,110 94,126 110,110" fill="#FFFFFF" stroke="#232A7A" stroke-width="2.5" />
 
-              <!-- Pictogrammes simples : VTT (gauche), Pagaies (haut droit), Coureur (droite) -->
+              <!-- Pictogrammes VTT / Pagaies / Coureur -->
               <g transform="translate(24,50) scale(0.75)" stroke="#111111" stroke-width="2.2" fill="none">
                 <circle cx="8" cy="20" r="6"/>
                 <circle cx="26" cy="20" r="6"/>
@@ -109,7 +107,7 @@
               <text x="110" y="102" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="900" fill="#111111" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">VENDÉE</text>
               <text x="110" y="133" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="900" fill="#111111" text-anchor="middle" letter-spacing="4" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">RAID</text>
 
-              <!-- Texte courbé en bas à droite -->
+              <!-- Texte courbé -->
               <text font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="800" fill="#232A7A" letter-spacing="0.5">
                 <textPath href="#curveBottomRight" startOffset="4%">BY RAID AVENTURE PAYS DE VIE</textPath>
               </text>
@@ -125,7 +123,7 @@
           </div>
         </div>
 
-        <!-- Navigation Principale (3 grandes parties) -->
+        <!-- Navigation Principale -->
         <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 md:pb-0">
           <button onclick="switchMainSection('public')" id="nav-public"
             class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap">
@@ -152,11 +150,8 @@
   <!-- ======================= CONTENU PRINCIPAL ======================= -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-    <!-- =============================================================== -->
-    <!-- 1. PARTIE PUBLIQUE                                              -->
-    <!-- =============================================================== -->
+    <!-- 1. PARTIE PUBLIQUE -->
     <section id="section-public" class="space-y-6">
-      <!-- Sous-onglets horizontaux -->
       <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap gap-1.5">
         <button onclick="switchPublicTab('sponsors')" id="ptab-sponsors"
           class="flex-1 min-w-[130px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all">
@@ -257,13 +252,13 @@
         <div id="suivi-detail-container"></div>
       </div>
 
-      <!-- 1.D Où voir les coureurs (Carte Leaflet) -->
+      <!-- 1.D Où voir les coureurs -->
       <div id="pcontent-carte" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-vr-navy">Où voir les coureurs</h2>
             <p class="text-xs text-slate-500">
-              Points GPS de départ et d'arrivée des sections marquées comme « Visibles » dans l'Organisation du raid.
+              Points GPS de départ et d'arrivée cochés comme visibles dans l'Organisation du raid.
             </p>
           </div>
           <div class="flex items-center gap-4 text-xs font-semibold">
@@ -277,12 +272,9 @@
       </div>
     </section>
 
-    <!-- =============================================================== -->
-    <!-- 2. PARTIE GESTION DE COURSE (menu latéral à gauche)             -->
-    <!-- =============================================================== -->
+    <!-- 2. PARTIE GESTION DE COURSE -->
     <section id="section-gestion" class="hidden">
       <div class="flex flex-col lg:flex-row gap-6">
-        <!-- Menu latéral gauche -->
         <aside class="lg:w-64 shrink-0">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 space-y-1.5 lg:sticky lg:top-24">
             <div class="px-3 py-2 mb-1 border-b border-slate-100 flex items-center justify-between">
@@ -306,14 +298,13 @@
           </div>
         </aside>
 
-        <!-- Contenu de Gestion -->
         <div class="flex-1 min-w-0">
           <!-- 2.A Organisation du raid -->
           <div id="gcontent-organisation" class="space-y-4">
             <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 class="text-xl font-bold text-vr-navy">Organisation du raid</h2>
-                <p class="text-xs text-slate-500">Définissez les sections, points GPS, kilométrages mini/maxi, portes horaires et balises (1 à 10 pts, max. 40).</p>
+                <p class="text-xs text-slate-500">Sections, GPS départ/arrivée, visibilité distincte, km mini/maxi, portes, balises (1-10 pts, max 40) et durées conseillées.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="syncSectionsToGoogleSheets(true)"
@@ -417,9 +408,7 @@
       </div>
     </section>
 
-    <!-- =============================================================== -->
-    <!-- 3. PARTIE ADMINISTRATION                                        -->
-    <!-- =============================================================== -->
+    <!-- 3. PARTIE ADMINISTRATION -->
     <section id="section-admin" class="hidden space-y-6">
       <div class="flex items-center justify-between bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div>
@@ -433,7 +422,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Connexion Google Sheets -->
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
@@ -471,7 +459,6 @@
           </div>
         </div>
 
-        <!-- Sécurité / Mots de passe -->
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-blue-50 text-vr-navy flex items-center justify-center">
@@ -575,33 +562,46 @@
           </div>
         </div>
 
-        <!-- Départ / Arrivée GPS -->
+        <!-- Départ / Arrivée GPS + cases de visibilité distinctes -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <h4 class="text-xs font-bold text-emerald-700 uppercase flex items-center gap-1">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Lieu de départ
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Départ
               </h4>
-              <button type="button" onclick="openMapPicker('start')"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition">
-                <i data-lucide="map-pin" class="w-3 h-3"></i> Choisir sur la carte
-              </button>
+              <div class="flex items-center gap-2">
+                <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                  <input id="sec-visible-start" type="checkbox" class="w-3.5 h-3.5 accent-emerald-600 rounded" />
+                  Visible
+                </label>
+                <button type="button" onclick="openMapPicker('start')"
+                  class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition">
+                  <i data-lucide="map-pin" class="w-3 h-3"></i> Carte
+                </button>
+              </div>
             </div>
             <input id="sec-start-name" type="text" placeholder="Nom du lieu" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
             <div class="grid grid-cols-2 gap-2">
-              <input id="sec-start-lat" type="number" step="any" placeholder="Latitude (46.7667)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
-              <input id="sec-start-lng" type="number" step="any" placeholder="Longitude (-1.5083)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+              <input id="sec-start-lat" type="number" step="any" placeholder="Latitude" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+              <input id="sec-start-lng" type="number" step="any" placeholder="Longitude" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
             </div>
           </div>
+
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <h4 class="text-xs font-bold text-rose-700 uppercase flex items-center gap-1">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Lieu d'arrivée
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Arrivée
               </h4>
-              <button type="button" onclick="openMapPicker('end')"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 transition">
-                <i data-lucide="map-pin" class="w-3 h-3"></i> Choisir sur la carte
-              </button>
+              <div class="flex items-center gap-2">
+                <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                  <input id="sec-visible-end" type="checkbox" class="w-3.5 h-3.5 accent-rose-600 rounded" />
+                  Visible
+                </label>
+                <button type="button" onclick="openMapPicker('end')"
+                  class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 transition">
+                  <i data-lucide="map-pin" class="w-3 h-3"></i> Carte
+                </button>
+              </div>
             </div>
             <input id="sec-end-name" type="text" placeholder="Nom du lieu" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
             <div class="grid grid-cols-2 gap-2">
@@ -611,20 +611,42 @@
           </div>
         </div>
 
-        <!-- Options Visibilité & Portes horaires (Ouverture / Fermeture) -->
-        <div class="flex flex-col gap-3 bg-slate-50/60 p-3.5 rounded-xl border border-slate-200">
-          <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
-            <input id="sec-visible" type="checkbox" class="w-4 h-4 accent-vr-navy rounded" />
-            Rendre visible dans « Où voir les coureurs »
-          </label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200">
-              <label class="text-xs font-bold text-emerald-700 uppercase">Porte d'ouverture</label>
-              <input id="sec-open-time" type="time" class="px-2 py-1 rounded-lg border border-slate-300 text-sm font-medium" />
+        <!-- Portes horaires -->
+        <div class="bg-slate-50/60 p-3.5 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200">
+            <label class="text-xs font-bold text-emerald-700 uppercase">Porte d'ouverture</label>
+            <input id="sec-open-time" type="time" class="px-2 py-1 rounded-lg border border-slate-300 text-sm font-medium" />
+          </div>
+          <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200">
+            <label class="text-xs font-bold text-rose-700 uppercase">Porte de fermeture</label>
+            <input id="sec-cutoff-time" type="time" class="px-2 py-1 rounded-lg border border-slate-300 text-sm font-medium" />
+          </div>
+        </div>
+
+        <!-- Durées conseillées (Full / Medium / Mini Raid) -->
+        <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-200 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h4 class="text-xs font-bold text-vr-navy uppercase">Durées conseillées de la section (en minutes)</h4>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <input id="sec-lock-durations" type="checkbox" onchange="toggleDurationLock()" class="w-4 h-4 accent-vr-navy rounded" />
+              Même horaire pour les 3 (base Full Raid)
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-vr-navy uppercase mb-1">Full Raid (min)</label>
+              <input id="sec-dur-full" type="number" min="0" value="45" oninput="syncDurationsFromFull()"
+                class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white" />
             </div>
-            <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200">
-              <label class="text-xs font-bold text-rose-700 uppercase">Porte de fermeture</label>
-              <input id="sec-cutoff-time" type="time" class="px-2 py-1 rounded-lg border border-slate-300 text-sm font-medium" />
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Medium Raid (min)</label>
+              <input id="sec-dur-medium" type="number" min="0" value="45"
+                class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white disabled:bg-slate-100 disabled:text-slate-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Mini Raid (min)</label>
+              <input id="sec-dur-mini" type="number" min="0" value="45"
+                class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white disabled:bg-slate-100 disabled:text-slate-400" />
             </div>
           </div>
         </div>
@@ -730,7 +752,6 @@
 
   <!-- ======================= JAVASCRIPT ======================= -->
   <script>
-    // ---------- DONNÉES PAR DÉFAUT & ÉTAT ----------
     const STORAGE_KEY = 'cvr_vendee_raid_data_v1';
 
     const DEFAULT_SPONSORS = [
@@ -762,13 +783,18 @@
           startName: 'Village Départ - Le Poiré-sur-Vie',
           startLat: 46.7667,
           startLng: -1.5083,
+          visibleStart: true,
           endName: 'Moulin à Vent',
           endLat: 46.7540,
           endLng: -1.5290,
-          visible: true,
+          visibleEnd: true,
           openTime: '09:00',
           cutoffEnabled: true,
           cutoffTime: '10:30',
+          lockDurations: false,
+          durationFull: 60,
+          durationMedium: 50,
+          durationMini: 40,
           balises: [
             { num: '101', code: '31', points: 2 },
             { num: '102', code: '32', points: 3 },
@@ -785,13 +811,18 @@
           startName: 'Moulin à Vent',
           startLat: 46.7540,
           startLng: -1.5290,
+          visibleStart: false,
           endName: 'Base Canoë La Vie',
           endLat: 46.7385,
           endLng: -1.5760,
-          visible: true,
+          visibleEnd: true,
           openTime: '10:00',
           cutoffEnabled: true,
           cutoffTime: '12:45',
+          lockDurations: true,
+          durationFull: 90,
+          durationMedium: 90,
+          durationMini: 90,
           balises: [
             { num: '201', code: '41', points: 1 },
             { num: '202', code: '42', points: 2 },
@@ -809,13 +840,18 @@
           startName: 'Base Canoë La Vie',
           startLat: 46.7385,
           startLng: -1.5760,
+          visibleStart: true,
           endName: 'Parc de l’Étang',
           endLat: 46.7612,
           endLng: -1.5120,
-          visible: true,
+          visibleEnd: true,
           openTime: '12:00',
           cutoffEnabled: false,
           cutoffTime: '',
+          lockDurations: false,
+          durationFull: 45,
+          durationMedium: 40,
+          durationMini: 30,
           balises: [
             { num: '301', code: '51', points: 5 },
             { num: '302', code: '52', points: 5 }
@@ -856,7 +892,6 @@
     let map = null;
     let mapMarkersLayer = null;
 
-    // ---------- PERSISTANCE ----------
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -872,7 +907,6 @@
       }
     }
 
-    // ---------- TOASTS ----------
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const colors = {
@@ -887,7 +921,6 @@
       setTimeout(() => { el.remove(); }, 3200);
     }
 
-    // ---------- NAVIGATION PRINCIPALE ----------
     function switchMainSection(target) {
       if ((target === 'gestion' && !unlocked.gestion) || (target === 'admin' && !unlocked.admin)) {
         openAuthModal(target);
@@ -959,7 +992,6 @@
       switchMainSection('public');
     }
 
-    // ---------- ONGLETS PUBLICS ----------
     function switchPublicTab(tab) {
       ['sponsors', 'live', 'suivi', 'carte'].forEach(t => {
         document.getElementById(`pcontent-${t}`).classList.toggle('hidden', t !== tab);
@@ -977,7 +1009,6 @@
       lucide.createIcons();
     }
 
-    // ---------- 1.A SPONSORS ----------
     function renderSponsors() {
       const grid = document.getElementById('sponsors-grid');
       grid.innerHTML = DEFAULT_SPONSORS.map(s => `
@@ -1002,13 +1033,11 @@
       `).join('');
     }
 
-    // ---------- 1.B LIVE COURSE ----------
     function renderLiveRanking() {
       const cat = document.getElementById('live-filter-cat').value;
       const body = document.getElementById('live-ranking-body');
       let list = [...state.teams].filter(t => cat === 'ALL' || t.cat === cat);
       list.sort((a, b) => (b.points || 0) - (a.points || 0) || (a.time || '').localeCompare(b.time || ''));
-
       document.getElementById('live-last-sync').textContent = new Date().toLocaleTimeString('fr-FR');
 
       if (!list.length) {
@@ -1042,7 +1071,6 @@
       selectTeamForSuivi(teamId);
     }
 
-    // ---------- 1.C SUIVI D'ÉQUIPE ----------
     let selectedSuiviTeamId = null;
 
     function populateSuiviSelect() {
@@ -1141,7 +1169,6 @@
       `;
     }
 
-    // ---------- 1.D CARTE LEAFLET ----------
     function initOrUpdateMap() {
       if (!map) {
         const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' });
@@ -1157,21 +1184,24 @@
       mapMarkersLayer.clearLayers();
       const bounds = [];
 
-      state.sections.filter(s => s.visible).forEach(s => {
+      state.sections.forEach(s => {
         const info = `<div class="text-xs space-y-1">
           <div class="font-bold text-sm text-[#232A7A]">${s.name}</div>
-          <div><b>Activité :</b> ${s.type} (${s.distance} km)</div>
-          ${s.cutoffEnabled ? `<div><b>Porte horaire :</b> ${s.cutoffTime}</div>` : ''}
+          <div><b>Activité :</b> ${s.type} (${s.distanceMax ?? s.distance ?? 0} km)</div>
+          ${s.cutoffEnabled ? `<div><b>Fermeture :</b> ${s.cutoffTime}</div>` : ''}
         </div>`;
 
-        if (!isNaN(parseFloat(s.startLat)) && !isNaN(parseFloat(s.startLng))) {
+        const showStart = (s.visibleStart !== undefined) ? !!s.visibleStart : !!s.visible;
+        const showEnd = (s.visibleEnd !== undefined) ? !!s.visibleEnd : !!s.visible;
+
+        if (showStart && !isNaN(parseFloat(s.startLat)) && !isNaN(parseFloat(s.startLng))) {
           const latlng = [parseFloat(s.startLat), parseFloat(s.startLng)];
           bounds.push(latlng);
           L.circleMarker(latlng, { radius: 9, color: '#fff', weight: 2, fillColor: '#059669', fillOpacity: 1 })
             .bindPopup(`${info}<div class="mt-1 text-emerald-700 font-bold">Départ : ${s.startName || ''}</div>`)
             .addTo(mapMarkersLayer);
         }
-        if (!isNaN(parseFloat(s.endLat)) && !isNaN(parseFloat(s.endLng))) {
+        if (showEnd && !isNaN(parseFloat(s.endLat)) && !isNaN(parseFloat(s.endLng))) {
           const latlng = [parseFloat(s.endLat), parseFloat(s.endLng)];
           bounds.push(latlng);
           L.circleMarker(latlng, { radius: 9, color: '#fff', weight: 2, fillColor: '#e11d48', fillOpacity: 1 })
@@ -1183,7 +1213,6 @@
       if (bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
     }
 
-    // ---------- 2. ONGLETS GESTION ----------
     function switchGestionTab(tab) {
       ['organisation', 'inscriptions', 'chronometrage'].forEach(t => {
         document.getElementById(`gcontent-${t}`).classList.toggle('hidden', t !== tab);
@@ -1197,7 +1226,6 @@
       lucide.createIcons();
     }
 
-    // ---------- 2.A ORGANISATION DU RAID ----------
     let pickerMap = null;
     let pickerMarker = null;
     let pickerTarget = 'start';
@@ -1225,6 +1253,23 @@
       showToast('Horaires globaux du raid mis à jour', 'success');
     }
 
+    function toggleDurationLock() {
+      const locked = document.getElementById('sec-lock-durations').checked;
+      const med = document.getElementById('sec-dur-medium');
+      const mini = document.getElementById('sec-dur-mini');
+      med.disabled = locked;
+      mini.disabled = locked;
+      if (locked) syncDurationsFromFull();
+    }
+
+    function syncDurationsFromFull() {
+      const locked = document.getElementById('sec-lock-durations').checked;
+      if (!locked) return;
+      const fullVal = document.getElementById('sec-dur-full').value;
+      document.getElementById('sec-dur-medium').value = fullVal;
+      document.getElementById('sec-dur-mini').value = fullVal;
+    }
+
     function renderGestionSections() {
       const startInput = document.getElementById('raid-start-time');
       const endInput = document.getElementById('raid-end-time');
@@ -1237,19 +1282,15 @@
         return;
       }
 
-      const raidStartMin = parseTimeToMinutes(state.config.raidStartTime);
-      const raidEndMin = parseTimeToMinutes(state.config.raidEndTime);
-      const totalDuration = (raidStartMin !== null && raidEndMin !== null && raidEndMin > raidStartMin)
-        ? (raidEndMin - raidStartMin) : null;
-      const totalRaidKmMax = state.sections.reduce((acc, s) => {
-        const mx = parseFloat(s.distanceMax ?? s.distance ?? 0) || 0;
-        return acc + mx;
-      }, 0);
+      const raidStartMin = parseTimeToMinutes(state.config.raidStartTime) ?? (9 * 60);
 
       let cumulMin = 0;
       let cumulMax = 0;
       let totalBalises = 0;
       let totalPoints = 0;
+      let cumulDurFull = 0;
+      let cumulDurMed = 0;
+      let cumulDurMini = 0;
 
       const rowsHtml = state.sections.map((s, idx) => {
         const kmMin = parseFloat(s.distanceMin ?? s.distance ?? 0) || 0;
@@ -1257,21 +1298,24 @@
         cumulMin += kmMin;
         cumulMax += kmMax;
 
-        // Coloration automatique selon les règles demandées
         let rowBg = 'bg-white';
         if (kmMin === 0 && kmMax === 0) rowBg = 'bg-yellow-100';
         else if (kmMin === 0 && kmMax > 0) rowBg = 'bg-orange-100';
         else if (kmMin !== kmMax) rowBg = 'bg-gray-200';
 
-        // Temps de passage conseillés
-        let advisedTime = '—';
-        if (totalDuration !== null && totalRaidKmMax > 0) {
-          const startRatio = (cumulMax - kmMax) / totalRaidKmMax;
-          const endRatio = cumulMax / totalRaidKmMax;
-          advisedTime = `${formatMinutesToTime(raidStartMin + startRatio * totalDuration)} → ${formatMinutesToTime(raidStartMin + endRatio * totalDuration)}`;
-        } else if (s.openTime || s.cutoffTime) {
-          advisedTime = `${s.openTime || '--:--'} → ${s.cutoffTime || '--:--'}`;
-        }
+        const showStart = (s.visibleStart !== undefined) ? !!s.visibleStart : !!s.visible;
+        const showEnd = (s.visibleEnd !== undefined) ? !!s.visibleEnd : !!s.visible;
+
+        const durFull = parseInt(s.durationFull ?? 45, 10) || 0;
+        const durMed = s.lockDurations ? durFull : (parseInt(s.durationMedium ?? durFull, 10) || 0);
+        const durMini = s.lockDurations ? durFull : (parseInt(s.durationMini ?? durFull, 10) || 0);
+
+        const startFull = cumulDurFull;
+        const startMed = cumulDurMed;
+        const startMini = cumulDurMini;
+        cumulDurFull += durFull;
+        cumulDurMed += durMed;
+        cumulDurMini += durMini;
 
         const balises = s.balises || [];
         const secPoints = balises.reduce((acc, b) => acc + (parseInt(b.points, 10) || 1), 0);
@@ -1280,33 +1324,47 @@
 
         return `
           <tr class="${rowBg} border-b border-slate-200/80 transition hover:brightness-95 align-top">
-            <td class="px-3.5 py-3">
+            <td class="px-3 py-3">
               <div class="font-bold text-vr-navy text-sm">${idx + 1}. ${s.name}</div>
-              <div class="mt-1 flex flex-wrap gap-1">
-                <span class="px-2 py-0.5 rounded-full bg-white/80 border border-slate-300 text-[11px] font-semibold text-slate-700">${s.type}</span>
-                ${s.visible ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Visible</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-semibold">Masquée</span>'}
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-white/80 border border-slate-300 text-[11px] font-semibold text-slate-700">${s.type}</span>
+            </td>
+            <td class="px-3 py-3 text-xs text-slate-700 space-y-1">
+              <div>
+                <span class="font-bold text-emerald-700">D :</span> ${s.startName || '—'}
+                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${showStart ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${showStart ? 'Visible' : 'Masqué'}</span>
+              </div>
+              <div>
+                <span class="font-bold text-rose-700">A :</span> ${s.endName || '—'}
+                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${showEnd ? 'bg-rose-100 text-rose-800' : 'bg-slate-200 text-slate-600'}">${showEnd ? 'Visible' : 'Masqué'}</span>
               </div>
             </td>
-            <td class="px-3.5 py-3 text-xs text-slate-700 space-y-1">
-              <div><span class="font-bold text-emerald-700">D :</span> ${s.startName || '—'}<br><span class="font-mono text-[10px] text-slate-500">${!isNaN(s.startLat) ? s.startLat : ''}, ${!isNaN(s.startLng) ? s.startLng : ''}</span></div>
-              <div><span class="font-bold text-rose-700">A :</span> ${s.endName || '—'}<br><span class="font-mono text-[10px] text-slate-500">${!isNaN(s.endLat) ? s.endLat : ''}, ${!isNaN(s.endLng) ? s.endLng : ''}</span></div>
-            </td>
-            <td class="px-3.5 py-3 text-right font-mono text-xs font-bold whitespace-nowrap">
+            <td class="px-3 py-3 text-right font-mono text-xs font-bold whitespace-nowrap">
               <div>${kmMin.toFixed(1)} km</div>
               <div class="text-slate-600">${kmMax.toFixed(1)} km</div>
             </td>
-            <td class="px-3.5 py-3 text-right font-mono text-xs font-extrabold text-vr-navy whitespace-nowrap">${cumulMin.toFixed(1)} km</td>
-            <td class="px-3.5 py-3 text-right font-mono text-xs font-extrabold text-vr-navy whitespace-nowrap">${cumulMax.toFixed(1)} km</td>
-            <td class="px-3.5 py-3 text-xs space-y-1 whitespace-nowrap">
+            <td class="px-3 py-3 text-right font-mono text-xs font-extrabold text-vr-navy whitespace-nowrap">${cumulMin.toFixed(1)} km</td>
+            <td class="px-3 py-3 text-right font-mono text-xs font-extrabold text-vr-navy whitespace-nowrap">${cumulMax.toFixed(1)} km</td>
+            <td class="px-3 py-3 text-xs space-y-0.5 whitespace-nowrap">
               <div><span class="font-bold text-emerald-700">Ouv. :</span> ${s.openTime || '—'}</div>
               <div><span class="font-bold text-rose-700">Ferm. :</span> ${s.cutoffTime || '—'}</div>
-              <div class="text-[11px] text-vr-navy font-semibold pt-0.5">Conseillé : ${advisedTime}</div>
             </td>
-            <td class="px-3.5 py-3 text-center font-mono text-xs font-bold text-slate-800 whitespace-nowrap">${balises.length}</td>
-            <td class="px-3.5 py-3 text-center font-mono text-xs font-extrabold text-vr-navy whitespace-nowrap">${secPoints}</td>
-            <td class="px-3.5 py-3 text-right whitespace-nowrap space-x-1">
-              <button onclick="openSectionModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-vr-navy hover:text-white text-slate-700 border border-slate-300 text-xs font-bold transition">Modifier</button>
-              <button onclick="deleteSection('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 text-xs font-bold transition">Suppr.</button>
+            <td class="px-3 py-3 text-center font-mono text-xs font-bold text-slate-800 whitespace-nowrap">${balises.length}</td>
+            <td class="px-3 py-3 text-center font-mono text-xs font-extrabold text-vr-navy whitespace-nowrap">${secPoints}</td>
+            <td class="px-3 py-3 text-center font-mono text-[11px] whitespace-nowrap">
+              <div class="font-bold text-vr-navy">${formatMinutesToTime(raidStartMin + startFull)} → ${formatMinutesToTime(raidStartMin + cumulDurFull)}</div>
+              <div class="text-slate-500">(+${durFull} min)</div>
+            </td>
+            <td class="px-3 py-3 text-center font-mono text-[11px] whitespace-nowrap">
+              <div class="font-bold text-slate-800">${formatMinutesToTime(raidStartMin + startMed)} → ${formatMinutesToTime(raidStartMin + cumulDurMed)}</div>
+              <div class="text-slate-500">(+${durMed} min)</div>
+            </td>
+            <td class="px-3 py-3 text-center font-mono text-[11px] whitespace-nowrap">
+              <div class="font-bold text-slate-800">${formatMinutesToTime(raidStartMin + startMini)} → ${formatMinutesToTime(raidStartMin + cumulDurMini)}</div>
+              <div class="text-slate-500">(+${durMini} min)</div>
+            </td>
+            <td class="px-3 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="openSectionModal('${s.id}')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-vr-navy hover:text-white text-slate-700 border border-slate-300 text-xs font-bold transition">Modifier</button>
+              <button onclick="deleteSection('${s.id}')" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 text-xs font-bold transition">Suppr.</button>
             </td>
           </tr>
         `;
@@ -1317,28 +1375,34 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                <th class="px-3.5 py-3">Section / Activité</th>
-                <th class="px-3.5 py-3">Départ / Arrivée GPS</th>
-                <th class="px-3.5 py-3 text-right">Km Mini / Maxi</th>
-                <th class="px-3.5 py-3 text-right">Cumul Mini</th>
-                <th class="px-3.5 py-3 text-right">Cumul Maxi</th>
-                <th class="px-3.5 py-3">Portes &amp; Horaires</th>
-                <th class="px-3.5 py-3 text-center">Nb balises</th>
-                <th class="px-3.5 py-3 text-center">Nb points</th>
-                <th class="px-3.5 py-3 text-right">Actions</th>
+                <th class="px-3 py-3">Section</th>
+                <th class="px-3 py-3">Départ / Arrivée</th>
+                <th class="px-3 py-3 text-right">Km Mini/Maxi</th>
+                <th class="px-3 py-3 text-right">Cumul Mini</th>
+                <th class="px-3 py-3 text-right">Cumul Maxi</th>
+                <th class="px-3 py-3">Portes</th>
+                <th class="px-3 py-3 text-center">Nb balises</th>
+                <th class="px-3 py-3 text-center">Nb points</th>
+                <th class="px-3 py-3 text-center">Conseillé Full</th>
+                <th class="px-3 py-3 text-center">Conseillé Medium</th>
+                <th class="px-3 py-3 text-center">Conseillé Mini</th>
+                <th class="px-3 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
             <tfoot>
               <tr class="bg-vr-navy text-white text-xs font-extrabold">
-                <td colspan="2" class="px-3.5 py-3 uppercase tracking-wider">Total du raid (${state.sections.length} sections)</td>
-                <td class="px-3.5 py-3 text-right font-mono">${cumulMin.toFixed(1)} / ${cumulMax.toFixed(1)} km</td>
-                <td class="px-3.5 py-3 text-right font-mono">${cumulMin.toFixed(1)} km</td>
-                <td class="px-3.5 py-3 text-right font-mono">${cumulMax.toFixed(1)} km</td>
-                <td class="px-3.5 py-3">${state.config.raidStartTime || '--:--'} → ${state.config.raidEndTime || '--:--'}</td>
-                <td class="px-3.5 py-3 text-center font-mono">${totalBalises}</td>
-                <td class="px-3.5 py-3 text-center font-mono">${totalPoints}</td>
-                <td class="px-3.5 py-3"></td>
+                <td colspan="2" class="px-3 py-3 uppercase tracking-wider">Total (${state.sections.length} sections)</td>
+                <td class="px-3 py-3 text-right font-mono">${cumulMin.toFixed(1)} / ${cumulMax.toFixed(1)}</td>
+                <td class="px-3 py-3 text-right font-mono">${cumulMin.toFixed(1)} km</td>
+                <td class="px-3 py-3 text-right font-mono">${cumulMax.toFixed(1)} km</td>
+                <td class="px-3 py-3">${state.config.raidStartTime || '--:--'} → ${state.config.raidEndTime || '--:--'}</td>
+                <td class="px-3 py-3 text-center font-mono">${totalBalises}</td>
+                <td class="px-3 py-3 text-center font-mono">${totalPoints}</td>
+                <td class="px-3 py-3 text-center font-mono">${formatMinutesToTime(raidStartMin + cumulDurFull)}</td>
+                <td class="px-3 py-3 text-center font-mono">${formatMinutesToTime(raidStartMin + cumulDurMed)}</td>
+                <td class="px-3 py-3 text-center font-mono">${formatMinutesToTime(raidStartMin + cumulDurMini)}</td>
+                <td class="px-3 py-3"></td>
               </tr>
             </tfoot>
           </table>
@@ -1378,12 +1442,21 @@
       document.getElementById('sec-start-name').value = sec ? sec.startName : '';
       document.getElementById('sec-start-lat').value = sec ? sec.startLat : '';
       document.getElementById('sec-start-lng').value = sec ? sec.startLng : '';
+      document.getElementById('sec-visible-start').checked = sec ? (sec.visibleStart !== undefined ? !!sec.visibleStart : !!sec.visible) : true;
       document.getElementById('sec-end-name').value = sec ? sec.endName : '';
       document.getElementById('sec-end-lat').value = sec ? sec.endLat : '';
       document.getElementById('sec-end-lng').value = sec ? sec.endLng : '';
-      document.getElementById('sec-visible').checked = sec ? !!sec.visible : true;
+      document.getElementById('sec-visible-end').checked = sec ? (sec.visibleEnd !== undefined ? !!sec.visibleEnd : !!sec.visible) : true;
       document.getElementById('sec-open-time').value = sec ? (sec.openTime || '') : '';
       document.getElementById('sec-cutoff-time').value = sec ? (sec.cutoffTime || '') : '';
+
+      const locked = sec ? !!sec.lockDurations : false;
+      const durFull = sec ? (sec.durationFull ?? 45) : 45;
+      document.getElementById('sec-lock-durations').checked = locked;
+      document.getElementById('sec-dur-full').value = durFull;
+      document.getElementById('sec-dur-medium').value = locked ? durFull : (sec?.durationMedium ?? durFull);
+      document.getElementById('sec-dur-mini').value = locked ? durFull : (sec?.durationMini ?? durFull);
+      toggleDurationLock();
 
       const balises = sec ? (sec.balises || []) : [];
       document.getElementById('sec-balises-count').value = balises.length;
@@ -1419,6 +1492,12 @@
       const dMax = parseFloat(document.getElementById('sec-distance-max').value) || 0;
       const openTime = document.getElementById('sec-open-time').value || '';
       const cutoffTime = document.getElementById('sec-cutoff-time').value || '';
+      const visibleStart = document.getElementById('sec-visible-start').checked;
+      const visibleEnd = document.getElementById('sec-visible-end').checked;
+      const lockDurations = document.getElementById('sec-lock-durations').checked;
+      const durationFull = parseInt(document.getElementById('sec-dur-full').value || '0', 10) || 0;
+      const durationMedium = lockDurations ? durationFull : (parseInt(document.getElementById('sec-dur-medium').value || '0', 10) || 0);
+      const durationMini = lockDurations ? durationFull : (parseInt(document.getElementById('sec-dur-mini').value || '0', 10) || 0);
 
       const data = {
         id, name,
@@ -1429,13 +1508,19 @@
         startName: document.getElementById('sec-start-name').value.trim(),
         startLat: parseFloat(document.getElementById('sec-start-lat').value),
         startLng: parseFloat(document.getElementById('sec-start-lng').value),
+        visibleStart,
         endName: document.getElementById('sec-end-name').value.trim(),
         endLat: parseFloat(document.getElementById('sec-end-lat').value),
         endLng: parseFloat(document.getElementById('sec-end-lng').value),
-        visible: document.getElementById('sec-visible').checked,
+        visibleEnd,
+        visible: visibleStart || visibleEnd,
         openTime,
         cutoffEnabled: !!cutoffTime,
         cutoffTime,
+        lockDurations,
+        durationFull,
+        durationMedium,
+        durationMini,
         balises
       };
 
@@ -1552,7 +1637,6 @@
       showToast('Section supprimée', 'info');
     }
 
-    // ---------- 2.B INSCRIPTIONS ----------
     function renderGestionTeams() {
       document.getElementById('teams-count').textContent = state.teams.length;
       const body = document.getElementById('gestion-teams-body');
@@ -1648,7 +1732,6 @@
       showToast('Export CSV téléchargé', 'success');
     }
 
-    // ---------- 3. ADMINISTRATION ----------
     function saveGasUrl() {
       state.config.gasUrl = document.getElementById('admin-gas-url').value.trim();
       saveState(false);
@@ -1701,13 +1784,11 @@
       }
     }
 
-    // ---------- INITIALISATION ----------
     window.addEventListener('DOMContentLoaded', () => {
       renderSponsors();
       switchMainSection('public');
       switchPublicTab('sponsors');
       switchGestionTab('organisation');
-      // Synchronisation automatique des sections toutes les 60 secondes
       setInterval(() => {
         if (state.config.gasUrl) {
           syncSectionsToGoogleSheets(false);

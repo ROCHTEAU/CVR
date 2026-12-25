@@ -313,14 +313,50 @@
             <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 class="text-xl font-bold text-vr-navy">Organisation du raid</h2>
-                <p class="text-xs text-slate-500">Définissez les sections, points GPS, portes horaires et balises (max. 40 par section).</p>
+                <p class="text-xs text-slate-500">Définissez les sections, points GPS, kilométrages mini/maxi, portes horaires et balises (1 à 10 pts, max. 40).</p>
               </div>
-              <button onclick="openSectionModal()"
-                class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-vr-navy text-white text-sm font-semibold hover:bg-vr-dark transition shadow-sm">
-                <i data-lucide="plus" class="w-4 h-4"></i> Ajouter une section
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="syncSectionsToGoogleSheets(true)"
+                  class="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 transition">
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i> Synchro Sheet
+                </button>
+                <button onclick="openSectionModal()"
+                  class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-vr-navy text-white text-sm font-semibold hover:bg-vr-dark transition shadow-sm">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Ajouter une section
+                </button>
+              </div>
             </div>
-            <div id="gestion-sections-list" class="space-y-4"></div>
+
+            <!-- Horaires globaux du raid & statut synchro auto 60s -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Heure de départ du raid</label>
+                  <input id="raid-start-time" type="time" onchange="saveRaidGlobalTimes()"
+                    class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-vr-navy" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Heure de fin du raid</label>
+                  <input id="raid-end-time" type="time" onchange="saveRaidGlobalTimes()"
+                    class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-vr-navy" />
+                </div>
+              </div>
+              <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Synchro auto sections (60s) : <strong id="org-last-sync" class="text-vr-navy">En attente</strong></span>
+              </div>
+            </div>
+
+            <!-- Légende des couleurs -->
+            <div class="flex flex-wrap items-center gap-3 px-2 text-xs font-semibold text-slate-700">
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-white border border-slate-300 inline-block"></span> Mini = Maxi (&gt; 0 km)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-gray-200 border border-gray-300 inline-block"></span> Mini ≠ Maxi (Mini &gt; 0)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-orange-100 border border-orange-300 inline-block"></span> Mini = 0 km &amp; Maxi &gt; 0</span>
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-yellow-100 border border-yellow-300 inline-block"></span> Mini = 0 &amp; Maxi = 0</span>
+            </div>
+
+            <!-- Tableau récapitulatif -->
+            <div id="gestion-sections-list" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
           </div>
 
           <!-- 2.B Inscriptions -->
@@ -525,19 +561,32 @@
               <option>Autre</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kilométrage (km)</label>
-            <input id="sec-distance" type="number" step="0.1" min="0" placeholder="8.5"
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-vr-navy focus:outline-none" />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Km Mini</label>
+              <input id="sec-distance-min" type="number" step="0.1" min="0" placeholder="0"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-vr-navy focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Km Maxi</label>
+              <input id="sec-distance-max" type="number" step="0.1" min="0" placeholder="0"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-vr-navy focus:outline-none" />
+            </div>
           </div>
         </div>
 
         <!-- Départ / Arrivée GPS -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
           <div class="space-y-2">
-            <h4 class="text-xs font-bold text-emerald-700 uppercase flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Lieu de départ
-            </h4>
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-emerald-700 uppercase flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Lieu de départ
+              </h4>
+              <button type="button" onclick="openMapPicker('start')"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition">
+                <i data-lucide="map-pin" class="w-3 h-3"></i> Choisir sur la carte
+              </button>
+            </div>
             <input id="sec-start-name" type="text" placeholder="Nom du lieu" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
             <div class="grid grid-cols-2 gap-2">
               <input id="sec-start-lat" type="number" step="any" placeholder="Latitude (46.7667)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
@@ -545,9 +594,15 @@
             </div>
           </div>
           <div class="space-y-2">
-            <h4 class="text-xs font-bold text-rose-700 uppercase flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Lieu d'arrivée
-            </h4>
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-rose-700 uppercase flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Lieu d'arrivée
+              </h4>
+              <button type="button" onclick="openMapPicker('end')"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 transition">
+                <i data-lucide="map-pin" class="w-3 h-3"></i> Choisir sur la carte
+              </button>
+            </div>
             <input id="sec-end-name" type="text" placeholder="Nom du lieu" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
             <div class="grid grid-cols-2 gap-2">
               <input id="sec-end-lat" type="number" step="any" placeholder="Latitude" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
@@ -556,37 +611,66 @@
           </div>
         </div>
 
-        <!-- Options Visibilité & Porte horaire -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+        <!-- Options Visibilité & Portes horaires (Ouverture / Fermeture) -->
+        <div class="flex flex-col gap-3 bg-slate-50/60 p-3.5 rounded-xl border border-slate-200">
           <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
             <input id="sec-visible" type="checkbox" class="w-4 h-4 accent-vr-navy rounded" />
             Rendre visible dans « Où voir les coureurs »
           </label>
-          <div class="flex items-center gap-2">
-            <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
-              <input id="sec-cutoff-enabled" type="checkbox" onchange="toggleCutoffInput()" class="w-4 h-4 accent-vr-navy rounded" />
-              Porte horaire de fermeture :
-            </label>
-            <input id="sec-cutoff-time" type="time" disabled class="px-2.5 py-1 rounded-lg border border-slate-300 text-sm disabled:opacity-40" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200">
+              <label class="text-xs font-bold text-emerald-700 uppercase">Porte d'ouverture</label>
+              <input id="sec-open-time" type="time" class="px-2 py-1 rounded-lg border border-slate-300 text-sm font-medium" />
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200">
+              <label class="text-xs font-bold text-rose-700 uppercase">Porte de fermeture</label>
+              <input id="sec-cutoff-time" type="time" class="px-2 py-1 rounded-lg border border-slate-300 text-sm font-medium" />
+            </div>
           </div>
         </div>
 
         <!-- Balises (max 40) -->
         <div class="border-t border-slate-200 pt-4 space-y-3">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-600 uppercase">Balises de la section (max 40)</label>
+            <label class="text-xs font-bold text-slate-600 uppercase">Balises de la section (max 40, de 1 à 10 pts)</label>
             <div class="flex items-center gap-2">
               <span class="text-xs text-slate-500">Nombre :</span>
               <input id="sec-balises-count" type="number" min="0" max="40" value="0" onchange="generateBaliseInputs()"
                 class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 text-sm font-semibold text-center" />
             </div>
           </div>
-          <div id="sec-balises-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+          <div id="sec-balises-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1"></div>
         </div>
       </div>
       <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-2 bg-slate-50 rounded-b-2xl">
         <button onclick="closeSectionModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200">Annuler</button>
         <button onclick="saveSectionForm()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-vr-navy text-white hover:bg-vr-dark">Enregistrer la section</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODALE SÉLECTEUR DE CARTE GPS ======================= -->
+  <div id="map-picker-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[55] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="map-picker-title" class="font-bold text-vr-navy text-base">Choisir un point sur la carte</h3>
+          <p class="text-xs text-slate-500">Cliquez sur la carte pour placer le marqueur GPS, puis validez.</p>
+        </div>
+        <button onclick="closeMapPicker()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="relative">
+        <div id="picker-map" class="w-full h-[380px] sm:h-[440px]"></div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50">
+        <div class="text-xs font-mono text-slate-600">
+          Coordonnées sélectionnées :
+          <strong id="picker-coords-display" class="text-vr-navy">Aucune</strong>
+        </div>
+        <div class="flex items-center gap-2 justify-end">
+          <button onclick="closeMapPicker()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200">Annuler</button>
+          <button onclick="confirmMapPicker()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-vr-navy text-white hover:bg-vr-dark">Valider ce point</button>
+        </div>
       </div>
     </div>
   </div>
@@ -663,13 +747,17 @@
         gasUrl: '',
         pwdGestion: '1234',
         pwdAdmin: 'admin2026',
-        lastSync: null
+        lastSync: null,
+        raidStartTime: '09:00',
+        raidEndTime: '17:00'
       },
       sections: [
         {
           id: 'sec-1',
           name: 'Section 1 - Trail des Vallées',
           type: 'Trail / Course à pied',
+          distanceMin: 7.5,
+          distanceMax: 7.5,
           distance: 7.5,
           startName: 'Village Départ - Le Poiré-sur-Vie',
           startLat: 46.7667,
@@ -678,18 +766,21 @@
           endLat: 46.7540,
           endLng: -1.5290,
           visible: true,
+          openTime: '09:00',
           cutoffEnabled: true,
           cutoffTime: '10:30',
           balises: [
-            { num: '101', code: '31' },
-            { num: '102', code: '32' },
-            { num: '103', code: '33' }
+            { num: '101', code: '31', points: 2 },
+            { num: '102', code: '32', points: 3 },
+            { num: '103', code: '33', points: 5 }
           ]
         },
         {
           id: 'sec-2',
           name: 'Section 2 - VTT Forêt d’Aizenay',
           type: 'VTT',
+          distanceMin: 15.0,
+          distanceMax: 18.2,
           distance: 18.2,
           startName: 'Moulin à Vent',
           startLat: 46.7540,
@@ -698,19 +789,22 @@
           endLat: 46.7385,
           endLng: -1.5760,
           visible: true,
+          openTime: '10:00',
           cutoffEnabled: true,
           cutoffTime: '12:45',
           balises: [
-            { num: '201', code: '41' },
-            { num: '202', code: '42' },
-            { num: '203', code: '43' },
-            { num: '204', code: '44' }
+            { num: '201', code: '41', points: 1 },
+            { num: '202', code: '42', points: 2 },
+            { num: '203', code: '43', points: 3 },
+            { num: '204', code: '44', points: 4 }
           ]
         },
         {
           id: 'sec-3',
           name: 'Section 3 - Canoë Descente de la Vie',
           type: 'Canoë / Kayak',
+          distanceMin: 0,
+          distanceMax: 4.8,
           distance: 4.8,
           startName: 'Base Canoë La Vie',
           startLat: 46.7385,
@@ -719,11 +813,12 @@
           endLat: 46.7612,
           endLng: -1.5120,
           visible: true,
+          openTime: '12:00',
           cutoffEnabled: false,
           cutoffTime: '',
           balises: [
-            { num: '301', code: '51' },
-            { num: '302', code: '52' }
+            { num: '301', code: '51', points: 5 },
+            { num: '302', code: '52', points: 5 }
           ]
         }
       ],
@@ -1103,38 +1198,152 @@
     }
 
     // ---------- 2.A ORGANISATION DU RAID ----------
-    function renderGestionSections() {
-      const list = document.getElementById('gestion-sections-list');
-      if (!state.sections.length) {
-        list.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">Aucune section définie. Cliquez sur « Ajouter une section ».</div>`;
-        return;
-      }
-      list.innerHTML = state.sections.map(s => `
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="font-bold text-vr-navy text-base">${s.name}</h3>
-              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">${s.type}</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-vr-navy text-xs font-bold">${s.distance} km</span>
-              ${s.visible ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Visible carte</span>' : '<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold">Masquée carte</span>'}
-              ${s.cutoffEnabled ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">PH : ${s.cutoffTime}</span>` : ''}
-            </div>
-            <p class="text-xs text-slate-500">
-              <strong>Départ :</strong> ${s.startName} (${s.startLat}, ${s.startLng}) &rarr;
-              <strong>Arrivée :</strong> ${s.endName} (${s.endLat}, ${s.endLng})
-            </p>
-            <p class="text-xs text-slate-600"><strong>Balises :</strong> ${(s.balises || []).length} configurée(s)</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="openSectionModal('${s.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-vr-navy hover:text-white text-slate-700 text-xs font-bold transition">Modifier</button>
-            <button onclick="deleteSection('${s.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 text-xs font-bold transition">Supprimer</button>
-          </div>
-        </div>
-      `).join('');
+    let pickerMap = null;
+    let pickerMarker = null;
+    let pickerTarget = 'start';
+    let pickerSelectedCoords = null;
+
+    function parseTimeToMinutes(t) {
+      if (!t || !t.includes(':')) return null;
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
     }
 
-    function toggleCutoffInput() {
-      document.getElementById('sec-cutoff-time').disabled = !document.getElementById('sec-cutoff-enabled').checked;
+    function formatMinutesToTime(totalMin) {
+      if (totalMin === null || isNaN(totalMin)) return '--:--';
+      const norm = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+      const h = String(Math.floor(norm / 60)).padStart(2, '0');
+      const m = String(norm % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function saveRaidGlobalTimes() {
+      state.config.raidStartTime = document.getElementById('raid-start-time').value || '';
+      state.config.raidEndTime = document.getElementById('raid-end-time').value || '';
+      saveState(false);
+      renderGestionSections();
+      showToast('Horaires globaux du raid mis à jour', 'success');
+    }
+
+    function renderGestionSections() {
+      const startInput = document.getElementById('raid-start-time');
+      const endInput = document.getElementById('raid-end-time');
+      if (startInput) startInput.value = state.config.raidStartTime || '09:00';
+      if (endInput) endInput.value = state.config.raidEndTime || '17:00';
+
+      const list = document.getElementById('gestion-sections-list');
+      if (!state.sections.length) {
+        list.innerHTML = `<div class="p-8 text-center text-slate-500">Aucune section définie. Cliquez sur « Ajouter une section ».</div>`;
+        return;
+      }
+
+      const raidStartMin = parseTimeToMinutes(state.config.raidStartTime);
+      const raidEndMin = parseTimeToMinutes(state.config.raidEndTime);
+      const totalDuration = (raidStartMin !== null && raidEndMin !== null && raidEndMin > raidStartMin)
+        ? (raidEndMin - raidStartMin) : null;
+      const totalRaidKmMax = state.sections.reduce((acc, s) => {
+        const mx = parseFloat(s.distanceMax ?? s.distance ?? 0) || 0;
+        return acc + mx;
+      }, 0);
+
+      let cumulMin = 0;
+      let cumulMax = 0;
+      let totalBalises = 0;
+      let totalPoints = 0;
+
+      const rowsHtml = state.sections.map((s, idx) => {
+        const kmMin = parseFloat(s.distanceMin ?? s.distance ?? 0) || 0;
+        const kmMax = parseFloat(s.distanceMax ?? s.distance ?? 0) || 0;
+        cumulMin += kmMin;
+        cumulMax += kmMax;
+
+        // Coloration automatique selon les règles demandées
+        let rowBg = 'bg-white';
+        if (kmMin === 0 && kmMax === 0) rowBg = 'bg-yellow-100';
+        else if (kmMin === 0 && kmMax > 0) rowBg = 'bg-orange-100';
+        else if (kmMin !== kmMax) rowBg = 'bg-gray-200';
+
+        // Temps de passage conseillés
+        let advisedTime = '—';
+        if (totalDuration !== null && totalRaidKmMax > 0) {
+          const startRatio = (cumulMax - kmMax) / totalRaidKmMax;
+          const endRatio = cumulMax / totalRaidKmMax;
+          advisedTime = `${formatMinutesToTime(raidStartMin + startRatio * totalDuration)} → ${formatMinutesToTime(raidStartMin + endRatio * totalDuration)}`;
+        } else if (s.openTime || s.cutoffTime) {
+          advisedTime = `${s.openTime || '--:--'} → ${s.cutoffTime || '--:--'}`;
+        }
+
+        const balises = s.balises || [];
+        const secPoints = balises.reduce((acc, b) => acc + (parseInt(b.points, 10) || 1), 0);
+        totalBalises += balises.length;
+        totalPoints += secPoints;
+
+        return `
+          <tr class="${rowBg} border-b border-slate-200/80 transition hover:brightness-95 align-top">
+            <td class="px-3.5 py-3">
+              <div class="font-bold text-vr-navy text-sm">${idx + 1}. ${s.name}</div>
+              <div class="mt-1 flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded-full bg-white/80 border border-slate-300 text-[11px] font-semibold text-slate-700">${s.type}</span>
+                ${s.visible ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Visible</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-semibold">Masquée</span>'}
+              </div>
+            </td>
+            <td class="px-3.5 py-3 text-xs text-slate-700 space-y-1">
+              <div><span class="font-bold text-emerald-700">D :</span> ${s.startName || '—'}<br><span class="font-mono text-[10px] text-slate-500">${!isNaN(s.startLat) ? s.startLat : ''}, ${!isNaN(s.startLng) ? s.startLng : ''}</span></div>
+              <div><span class="font-bold text-rose-700">A :</span> ${s.endName || '—'}<br><span class="font-mono text-[10px] text-slate-500">${!isNaN(s.endLat) ? s.endLat : ''}, ${!isNaN(s.endLng) ? s.endLng : ''}</span></div>
+            </td>
+            <td class="px-3.5 py-3 text-right font-mono text-xs font-bold whitespace-nowrap">
+              <div>${kmMin.toFixed(1)} km</div>
+              <div class="text-slate-600">${kmMax.toFixed(1)} km</div>
+            </td>
+            <td class="px-3.5 py-3 text-right font-mono text-xs font-extrabold text-vr-navy whitespace-nowrap">${cumulMin.toFixed(1)} km</td>
+            <td class="px-3.5 py-3 text-right font-mono text-xs font-extrabold text-vr-navy whitespace-nowrap">${cumulMax.toFixed(1)} km</td>
+            <td class="px-3.5 py-3 text-xs space-y-1 whitespace-nowrap">
+              <div><span class="font-bold text-emerald-700">Ouv. :</span> ${s.openTime || '—'}</div>
+              <div><span class="font-bold text-rose-700">Ferm. :</span> ${s.cutoffTime || '—'}</div>
+              <div class="text-[11px] text-vr-navy font-semibold pt-0.5">Conseillé : ${advisedTime}</div>
+            </td>
+            <td class="px-3.5 py-3 text-center font-mono text-xs font-bold text-slate-800 whitespace-nowrap">${balises.length}</td>
+            <td class="px-3.5 py-3 text-center font-mono text-xs font-extrabold text-vr-navy whitespace-nowrap">${secPoints}</td>
+            <td class="px-3.5 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="openSectionModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-vr-navy hover:text-white text-slate-700 border border-slate-300 text-xs font-bold transition">Modifier</button>
+              <button onclick="deleteSection('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 text-xs font-bold transition">Suppr.</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      list.innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                <th class="px-3.5 py-3">Section / Activité</th>
+                <th class="px-3.5 py-3">Départ / Arrivée GPS</th>
+                <th class="px-3.5 py-3 text-right">Km Mini / Maxi</th>
+                <th class="px-3.5 py-3 text-right">Cumul Mini</th>
+                <th class="px-3.5 py-3 text-right">Cumul Maxi</th>
+                <th class="px-3.5 py-3">Portes &amp; Horaires</th>
+                <th class="px-3.5 py-3 text-center">Nb balises</th>
+                <th class="px-3.5 py-3 text-center">Nb points</th>
+                <th class="px-3.5 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr class="bg-vr-navy text-white text-xs font-extrabold">
+                <td colspan="2" class="px-3.5 py-3 uppercase tracking-wider">Total du raid (${state.sections.length} sections)</td>
+                <td class="px-3.5 py-3 text-right font-mono">${cumulMin.toFixed(1)} / ${cumulMax.toFixed(1)} km</td>
+                <td class="px-3.5 py-3 text-right font-mono">${cumulMin.toFixed(1)} km</td>
+                <td class="px-3.5 py-3 text-right font-mono">${cumulMax.toFixed(1)} km</td>
+                <td class="px-3.5 py-3">${state.config.raidStartTime || '--:--'} → ${state.config.raidEndTime || '--:--'}</td>
+                <td class="px-3.5 py-3 text-center font-mono">${totalBalises}</td>
+                <td class="px-3.5 py-3 text-center font-mono">${totalPoints}</td>
+                <td class="px-3.5 py-3"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
     }
 
     function generateBaliseInputs(existing = []) {
@@ -1142,12 +1351,16 @@
       const container = document.getElementById('sec-balises-container');
       let html = '';
       for (let i = 0; i < count; i++) {
-        const b = existing[i] || { num: String(i + 1), code: '' };
+        const b = existing[i] || { num: String(i + 1), code: '', points: 1 };
+        const pts = Math.min(10, Math.max(1, parseInt(b.points, 10) || 1));
         html += `
           <div class="flex items-center gap-1.5 bg-slate-50 p-2 rounded-lg border border-slate-200">
             <span class="text-xs font-bold text-slate-400 w-5">${i + 1}.</span>
-            <input type="text" data-balise-num="${i}" value="${b.num}" placeholder="N°" class="w-1/2 px-2 py-1 rounded border border-slate-300 text-xs" />
-            <input type="text" data-balise-code="${i}" value="${b.code}" placeholder="Code" class="w-1/2 px-2 py-1 rounded border border-slate-300 text-xs" />
+            <input type="text" data-balise-num="${i}" value="${b.num}" placeholder="N°" class="w-1/3 px-2 py-1 rounded border border-slate-300 text-xs" />
+            <input type="text" data-balise-code="${i}" value="${b.code}" placeholder="Code" class="w-1/3 px-2 py-1 rounded border border-slate-300 text-xs" />
+            <select data-balise-pts="${i}" title="Points (1 à 10)" class="w-1/3 px-1.5 py-1 rounded border border-slate-300 text-xs font-bold text-vr-navy bg-white">
+              ${[1,2,3,4,5,6,7,8,9,10].map(p => `<option value="${p}" ${p === pts ? 'selected' : ''}>${p} pt${p > 1 ? 's' : ''}</option>`).join('')}
+            </select>
           </div>
         `;
       }
@@ -1160,7 +1373,8 @@
       document.getElementById('sec-id').value = sec ? sec.id : '';
       document.getElementById('sec-name').value = sec ? sec.name : '';
       document.getElementById('sec-type').value = sec ? sec.type : 'VTT';
-      document.getElementById('sec-distance').value = sec ? sec.distance : '';
+      document.getElementById('sec-distance-min').value = sec ? (sec.distanceMin ?? sec.distance ?? 0) : '';
+      document.getElementById('sec-distance-max').value = sec ? (sec.distanceMax ?? sec.distance ?? 0) : '';
       document.getElementById('sec-start-name').value = sec ? sec.startName : '';
       document.getElementById('sec-start-lat').value = sec ? sec.startLat : '';
       document.getElementById('sec-start-lng').value = sec ? sec.startLng : '';
@@ -1168,9 +1382,8 @@
       document.getElementById('sec-end-lat').value = sec ? sec.endLat : '';
       document.getElementById('sec-end-lng').value = sec ? sec.endLng : '';
       document.getElementById('sec-visible').checked = sec ? !!sec.visible : true;
-      document.getElementById('sec-cutoff-enabled').checked = sec ? !!sec.cutoffEnabled : false;
-      document.getElementById('sec-cutoff-time').value = sec ? sec.cutoffTime : '';
-      toggleCutoffInput();
+      document.getElementById('sec-open-time').value = sec ? (sec.openTime || '') : '';
+      document.getElementById('sec-cutoff-time').value = sec ? (sec.cutoffTime || '') : '';
 
       const balises = sec ? (sec.balises || []) : [];
       document.getElementById('sec-balises-count').value = balises.length;
@@ -1198,13 +1411,21 @@
       for (let i = 0; i < count; i++) {
         const num = document.querySelector(`[data-balise-num="${i}"]`)?.value.trim() || String(i + 1);
         const code = document.querySelector(`[data-balise-code="${i}"]`)?.value.trim() || '';
-        balises.push({ num, code });
+        const points = Math.min(10, Math.max(1, parseInt(document.querySelector(`[data-balise-pts="${i}"]`)?.value || '1', 10)));
+        balises.push({ num, code, points });
       }
+
+      const dMin = parseFloat(document.getElementById('sec-distance-min').value) || 0;
+      const dMax = parseFloat(document.getElementById('sec-distance-max').value) || 0;
+      const openTime = document.getElementById('sec-open-time').value || '';
+      const cutoffTime = document.getElementById('sec-cutoff-time').value || '';
 
       const data = {
         id, name,
         type: document.getElementById('sec-type').value,
-        distance: parseFloat(document.getElementById('sec-distance').value) || 0,
+        distanceMin: dMin,
+        distanceMax: dMax,
+        distance: dMax || dMin,
         startName: document.getElementById('sec-start-name').value.trim(),
         startLat: parseFloat(document.getElementById('sec-start-lat').value),
         startLng: parseFloat(document.getElementById('sec-start-lng').value),
@@ -1212,8 +1433,9 @@
         endLat: parseFloat(document.getElementById('sec-end-lat').value),
         endLng: parseFloat(document.getElementById('sec-end-lng').value),
         visible: document.getElementById('sec-visible').checked,
-        cutoffEnabled: document.getElementById('sec-cutoff-enabled').checked,
-        cutoffTime: document.getElementById('sec-cutoff-time').value,
+        openTime,
+        cutoffEnabled: !!cutoffTime,
+        cutoffTime,
         balises
       };
 
@@ -1225,6 +1447,102 @@
       closeSectionModal();
       renderGestionSections();
       showToast('Section enregistrée', 'success');
+    }
+
+    function openMapPicker(target) {
+      pickerTarget = target;
+      document.getElementById('map-picker-title').textContent = target === 'start'
+        ? 'Choisir le lieu de départ sur la carte'
+        : 'Choisir le lieu d’arrivée sur la carte';
+
+      const modal = document.getElementById('map-picker-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const curLat = parseFloat(document.getElementById(target === 'start' ? 'sec-start-lat' : 'sec-end-lat').value);
+      const curLng = parseFloat(document.getElementById(target === 'start' ? 'sec-start-lng' : 'sec-end-lng').value);
+      const hasCoords = !isNaN(curLat) && !isNaN(curLng);
+      const initialCenter = hasCoords ? [curLat, curLng] : [46.7667, -1.5083];
+
+      setTimeout(() => {
+        if (!pickerMap) {
+          const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; CartoDB' });
+          const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' });
+          const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri' });
+          pickerMap = L.map('picker-map', { center: initialCenter, zoom: 13, layers: [carto] });
+          L.control.layers({ 'CartoDB Voyager': carto, 'OpenStreetMap': osm, 'Esri Satellite': esri }).addTo(pickerMap);
+
+          pickerMap.on('click', (e) => {
+            pickerSelectedCoords = { lat: Number(e.latlng.lat.toFixed(6)), lng: Number(e.latlng.lng.toFixed(6)) };
+            if (pickerMarker) pickerMarker.setLatLng(e.latlng);
+            else pickerMarker = L.marker(e.latlng).addTo(pickerMap);
+            document.getElementById('picker-coords-display').textContent = `${pickerSelectedCoords.lat}, ${pickerSelectedCoords.lng}`;
+          });
+        } else {
+          pickerMap.invalidateSize();
+          pickerMap.setView(initialCenter, 13);
+        }
+
+        if (hasCoords) {
+          pickerSelectedCoords = { lat: Number(curLat.toFixed(6)), lng: Number(curLng.toFixed(6)) };
+          if (pickerMarker) pickerMarker.setLatLng([curLat, curLng]);
+          else pickerMarker = L.marker([curLat, curLng]).addTo(pickerMap);
+          document.getElementById('picker-coords-display').textContent = `${pickerSelectedCoords.lat}, ${pickerSelectedCoords.lng}`;
+        } else {
+          pickerSelectedCoords = null;
+          if (pickerMarker) { pickerMap.removeLayer(pickerMarker); pickerMarker = null; }
+          document.getElementById('picker-coords-display').textContent = 'Cliquez sur la carte';
+        }
+      }, 120);
+      lucide.createIcons();
+    }
+
+    function closeMapPicker() {
+      const modal = document.getElementById('map-picker-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmMapPicker() {
+      if (!pickerSelectedCoords) {
+        showToast('Veuillez cliquer sur la carte pour choisir un point.', 'error');
+        return;
+      }
+      document.getElementById(pickerTarget === 'start' ? 'sec-start-lat' : 'sec-end-lat').value = pickerSelectedCoords.lat;
+      document.getElementById(pickerTarget === 'start' ? 'sec-start-lng' : 'sec-end-lng').value = pickerSelectedCoords.lng;
+      closeMapPicker();
+      showToast('Coordonnées GPS mises à jour', 'success');
+    }
+
+    async function syncSectionsToGoogleSheets(manual = false) {
+      if (!state.config.gasUrl) {
+        if (manual) showToast('Configurez l’URL Google Apps Script dans Administration.', 'error');
+        return;
+      }
+      try {
+        await fetch(state.config.gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'sync_sections',
+            raidStartTime: state.config.raidStartTime,
+            raidEndTime: state.config.raidEndTime,
+            sections: state.sections,
+            payload: state
+          })
+        });
+        const nowStr = new Date().toLocaleTimeString('fr-FR');
+        state.config.lastSync = new Date().toLocaleString('fr-FR');
+        const orgSyncEl = document.getElementById('org-last-sync');
+        if (orgSyncEl) orgSyncEl.textContent = nowStr;
+        saveState(false);
+        updateSyncStatusUI();
+        if (manual) showToast('Sections synchronisées vers Google Sheets !', 'success');
+      } catch (err) {
+        console.error(err);
+        if (manual) showToast('Erreur lors de la synchronisation.', 'error');
+      }
     }
 
     function deleteSection(id) {
@@ -1389,6 +1707,12 @@
       switchMainSection('public');
       switchPublicTab('sponsors');
       switchGestionTab('organisation');
+      // Synchronisation automatique des sections toutes les 60 secondes
+      setInterval(() => {
+        if (state.config.gasUrl) {
+          syncSectionsToGoogleSheets(false);
+        }
+      }, 60000);
       lucide.createIcons();
     });
   </script>

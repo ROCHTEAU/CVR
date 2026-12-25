@@ -35,11 +35,11 @@
   </script>
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
 
   <!-- Leaflet.js (Carte interactive) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 
   <style>
     body { background-color: #F4F6FA; color: #111111; }
@@ -195,6 +195,8 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <input id="live-search-input" type="text" oninput="renderLiveRanking()" placeholder="Rechercher équipe / dossard..."
+              class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-vr-navy" />
             <select id="live-filter-cat" onchange="renderLiveRanking()"
               class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-vr-navy">
               <option value="ALL">Toutes catégories</option>
@@ -267,7 +269,9 @@
           </div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div id="public-map" class="w-full h-[500px] sm:h-[580px]"></div>
+          <div id="public-map" class="w-full h-[500px] sm:h-[580px] flex items-center justify-center text-slate-500 text-sm">
+            Chargement de la carte...
+          </div>
         </div>
       </div>
     </section>
@@ -346,8 +350,8 @@
               <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-yellow-100 border border-yellow-300 inline-block"></span> Mini = 0 &amp; Maxi = 0</span>
             </div>
 
-            <!-- Tableau récapitulatif -->
-            <div id="gestion-sections-list" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
+            <!-- Tableau récapitulatif pleine largeur -->
+            <div id="gestion-sections-list" class="w-full bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
           </div>
 
           <!-- 2.B Inscriptions -->
@@ -390,8 +394,8 @@
           </div>
 
           <!-- 2.C Chronométrage -->
-          <div id="gcontent-chronometrage" class="hidden">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center space-y-4">
+          <div id="gcontent-chronometrage" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center space-y-4">
               <div class="w-16 h-16 rounded-2xl bg-vr-bg text-vr-navy mx-auto flex items-center justify-center">
                 <i data-lucide="timer" class="w-8 h-8"></i>
               </div>
@@ -892,16 +896,31 @@
     let map = null;
     let mapMarkersLayer = null;
 
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) { console.warn(e); }
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) },
+            sections: Array.isArray(parsed.sections) ? parsed.sections : JSON.parse(JSON.stringify(DEFAULT_STATE.sections)),
+            teams: Array.isArray(parsed.teams) ? parsed.teams : JSON.parse(JSON.stringify(DEFAULT_STATE.teams))
+          };
+        }
       } catch (e) { console.error(e); }
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
     function saveState(triggerCloud = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
       if (triggerCloud && state.config.gasUrl) {
         syncWithGoogleSheets(false);
       }
@@ -947,7 +966,7 @@
         document.getElementById('admin-pwd-admin').value = state.config.pwdAdmin || 'admin2026';
         updateSyncStatusUI();
       }
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function openAuthModal(target) {
@@ -1005,8 +1024,8 @@
 
       if (tab === 'live') renderLiveRanking();
       if (tab === 'suivi') { populateSuiviSelect(); renderSuiviDetail(); }
-      if (tab === 'carte') setTimeout(initOrUpdateMap, 100);
-      lucide.createIcons();
+      if (tab === 'carte') setTimeout(initOrUpdateMap, 120);
+      refreshIcons();
     }
 
     function renderSponsors() {
@@ -1035,13 +1054,18 @@
 
     function renderLiveRanking() {
       const cat = document.getElementById('live-filter-cat').value;
+      const q = (document.getElementById('live-search-input')?.value || '').trim().toLowerCase();
       const body = document.getElementById('live-ranking-body');
-      let list = [...state.teams].filter(t => cat === 'ALL' || t.cat === cat);
+      let list = [...state.teams].filter(t => {
+        const catOk = cat === 'ALL' || t.cat === cat;
+        const qOk = !q || t.name.toLowerCase().includes(q) || String(t.bib).toLowerCase().includes(q);
+        return catOk && qOk;
+      });
       list.sort((a, b) => (b.points || 0) - (a.points || 0) || (a.time || '').localeCompare(b.time || ''));
       document.getElementById('live-last-sync').textContent = new Date().toLocaleTimeString('fr-FR');
 
       if (!list.length) {
-        body.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Aucune équipe dans cette catégorie.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Aucune équipe trouvée.</td></tr>`;
         return;
       }
 
@@ -1123,7 +1147,7 @@
         return `
           <tr class="border-b border-slate-100 last:border-0">
             <td class="px-4 py-3 font-semibold text-slate-900">${sec.name}</td>
-            <td class="px-4 py-3 text-slate-500">${sec.type} &bull; ${sec.distance} km</td>
+            <td class="px-4 py-3 text-slate-500">${sec.type} &bull; ${sec.distanceMax ?? sec.distance ?? 0} km</td>
             <td class="px-4 py-3"><div class="flex flex-wrap gap-1.5">${balisesHtml || '<span class="text-xs text-slate-400">Aucune balise</span>'}</div></td>
           </tr>
         `;
@@ -1170,7 +1194,13 @@
     }
 
     function initOrUpdateMap() {
+      const mapEl = document.getElementById('public-map');
+      if (!window.L) {
+        mapEl.innerHTML = '<div class="p-6 text-center text-slate-500">Carte indisponible hors ligne (Leaflet non chargé).</div>';
+        return;
+      }
       if (!map) {
+        mapEl.textContent = '';
         const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' });
         const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; CartoDB' });
         const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri' });
@@ -1223,7 +1253,7 @@
           btn.className = 'w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left text-slate-600 hover:bg-slate-100';
         }
       });
-      lucide.createIcons();
+      refreshIcons();
     }
 
     let pickerMap = null;
@@ -1268,6 +1298,17 @@
       const fullVal = document.getElementById('sec-dur-full').value;
       document.getElementById('sec-dur-medium').value = fullVal;
       document.getElementById('sec-dur-mini').value = fullVal;
+    }
+
+    function moveSection(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= state.sections.length) return;
+      const temp = state.sections[index];
+      state.sections[index] = state.sections[targetIndex];
+      state.sections[targetIndex] = temp;
+      saveState();
+      renderGestionSections();
+      showToast(direction < 0 ? 'Section montée' : 'Section descendue', 'info');
     }
 
     function renderGestionSections() {
@@ -1322,6 +1363,9 @@
         totalBalises += balises.length;
         totalPoints += secPoints;
 
+        const isFirst = idx === 0;
+        const isLast = idx === state.sections.length - 1;
+
         return `
           <tr class="${rowBg} border-b border-slate-200/80 transition hover:brightness-95 align-top">
             <td class="px-3 py-3">
@@ -1362,17 +1406,23 @@
               <div class="font-bold text-slate-800">${formatMinutesToTime(raidStartMin + startMini)} → ${formatMinutesToTime(raidStartMin + cumulDurMini)}</div>
               <div class="text-slate-500">(+${durMini} min)</div>
             </td>
-            <td class="px-3 py-3 text-right whitespace-nowrap space-x-1">
-              <button onclick="openSectionModal('${s.id}')" class="px-2 py-1.5 rounded-lg bg-white hover:bg-vr-navy hover:text-white text-slate-700 border border-slate-300 text-xs font-bold transition">Modifier</button>
-              <button onclick="deleteSection('${s.id}')" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 text-xs font-bold transition">Suppr.</button>
+            <td class="px-3 py-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="moveSection(${idx}, -1)" ${isFirst ? 'disabled' : ''} title="Monter"
+                  class="px-2 py-1.5 rounded-lg bg-white hover:bg-vr-navy hover:text-white text-slate-700 border border-slate-300 text-xs font-bold transition disabled:opacity-35 disabled:pointer-events-none">↑</button>
+                <button onclick="moveSection(${idx}, 1)" ${isLast ? 'disabled' : ''} title="Descendre"
+                  class="px-2 py-1.5 rounded-lg bg-white hover:bg-vr-navy hover:text-white text-slate-700 border border-slate-300 text-xs font-bold transition disabled:opacity-35 disabled:pointer-events-none">↓</button>
+                <button onclick="openSectionModal('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-vr-navy hover:text-white text-slate-700 border border-slate-300 text-xs font-bold transition">Modifier</button>
+                <button onclick="deleteSection('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 text-xs font-bold transition">Suppr.</button>
+              </div>
             </td>
           </tr>
         `;
       }).join('');
 
       list.innerHTML = `
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+        <div class="w-full overflow-x-auto">
+          <table class="w-full min-w-[1180px] text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                 <th class="px-3 py-3">Section</th>
@@ -1465,7 +1515,7 @@
       const modal = document.getElementById('section-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function closeSectionModal() {
@@ -1535,6 +1585,10 @@
     }
 
     function openMapPicker(target) {
+      if (!window.L) {
+        showToast('Carte indisponible (Leaflet non chargé).', 'error');
+        return;
+      }
       pickerTarget = target;
       document.getElementById('map-picker-title').textContent = target === 'start'
         ? 'Choisir le lieu de départ sur la carte'
@@ -1579,7 +1633,7 @@
           document.getElementById('picker-coords-display').textContent = 'Cliquez sur la carte';
         }
       }, 120);
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function closeMapPicker() {
@@ -1794,7 +1848,7 @@
           syncSectionsToGoogleSheets(false);
         }
       }, 60000);
-      lucide.createIcons();
+      refreshIcons();
     });
   </script>
 </body>

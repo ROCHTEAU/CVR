@@ -275,9 +275,9 @@
             <!-- Légende des couleurs -->
             <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-700">
               <span class="text-slate-400 uppercase font-bold tracking-wider">Légende :</span>
-              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-yellow-100 border border-yellow-300 inline-block"></span> Section : Km mini = 0 &amp; maxi = 0</span>
-              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-orange-100 border border-orange-300 inline-block"></span> Section : Km mini = 0 &amp; maxi &gt; 0</span>
-              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-gray-200 border border-gray-300 inline-block"></span> Section : Km mini ≠ maxi (&gt; 0)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-yellow-300 border border-yellow-500 inline-block"></span> Section : Km mini = 0 &amp; maxi = 0</span>
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-orange-300 border border-orange-500 inline-block"></span> Section : Km mini = 0 &amp; maxi &gt; 0</span>
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-300 border border-slate-500 inline-block"></span> Section : Km mini ≠ maxi (&gt; 0)</span>
               <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-white border border-slate-300 inline-block"></span> Section : Km mini = maxi (&gt; 0)</span>
               <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-black border border-slate-700 inline-block"></span> PC Course (numérotation séparée)</span>
             </div>
@@ -1285,9 +1285,9 @@
     }
 
     function getSectionRowBg(kmMin, kmMax) {
-      if (kmMin === 0 && kmMax === 0) return 'bg-yellow-100';
-      if (kmMin === 0 && kmMax > 0) return 'bg-orange-100';
-      if (kmMin !== kmMax) return 'bg-gray-200';
+      if (kmMin === 0 && kmMax === 0) return 'bg-yellow-300';
+      if (kmMin === 0 && kmMax > 0) return 'bg-orange-300';
+      if (kmMin !== kmMax) return 'bg-slate-300';
       return 'bg-white';
     }
 
@@ -1383,6 +1383,13 @@
           p.mini ? `<span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">Mi</span>` : ''
         ].filter(Boolean).join(' ');
 
+        const openBadge = it.openTime
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-300 text-blue-700 font-bold"><span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>${it.openTime}</span>`
+          : `<span class="text-slate-500">—</span>`;
+        const closeBadge = it.closeTime
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-red-50 border border-red-300 text-red-700 font-bold"><span class="w-2 h-2 rounded-full bg-red-600 shrink-0"></span>${it.closeTime}</span>`
+          : `<span class="text-slate-500">—</span>`;
+
         const upBtn = `<button onclick="moveItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Monter" class="px-1.5 py-1 rounded bg-white hover:bg-vr-navy hover:text-white text-slate-700 border border-slate-300 text-xs font-bold disabled:opacity-30">↑</button>`;
         const downBtn = `<button onclick="moveItem(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} title="Descendre" class="px-1.5 py-1 rounded bg-white hover:bg-vr-navy hover:text-white text-slate-700 border border-slate-300 text-xs font-bold disabled:opacity-30">↓</button>`;
 
@@ -1396,10 +1403,10 @@
             <td class="px-2 py-2.5 font-semibold text-slate-700 whitespace-nowrap">${it.type}</td>
             <td class="px-2 py-2.5 text-right font-mono whitespace-nowrap">${kmMin.toFixed(1)} / ${kmMax.toFixed(1)}</td>
             <td class="px-2 py-2.5 text-right font-mono text-slate-600 whitespace-nowrap">${cumulKmMin.toFixed(1)} / ${cumulKmMax.toFixed(1)}</td>
-            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap">${p.full ? `${formatMinToTime(startMin + cumulDurFull)} <span class="text-slate-400">(${durF}m)</span>` : '—'}</td>
-            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap">${p.medium ? `${formatMinToTime(startMin + cumulDurMed)} <span class="text-slate-400">(${durM}m)</span>` : '—'}</td>
-            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap">${p.mini ? `${formatMinToTime(startMin + cumulDurMini)} <span class="text-slate-400">(${durMi}m)</span>` : '—'}</td>
-            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap">${it.openTime || '—'} / ${it.closeTime || '—'}</td>
+            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap">${p.full ? `${formatMinToTime(startMin + cumulDurFull)} <span class="text-slate-500">(${durF}m)</span>` : '—'}</td>
+            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap">${p.medium ? `${formatMinToTime(startMin + cumulDurMed)} <span class="text-slate-500">(${durM}m)</span>` : '—'}</td>
+            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap">${p.mini ? `${formatMinToTime(startMin + cumulDurMini)} <span class="text-slate-500">(${durMi}m)</span>` : '—'}</td>
+            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap"><div class="inline-flex items-center gap-1">${openBadge}<span class="text-slate-500">/</span>${closeBadge}</div></td>
             <td class="px-2 py-2.5 text-center font-mono font-bold text-vr-navy">${nbBalises}</td>
             <td class="px-2 py-2.5 text-center font-mono font-bold text-indigo-700">${pts}</td>
             <td class="px-2 py-2.5 text-right whitespace-nowrap">

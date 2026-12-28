@@ -691,6 +691,12 @@
   <!-- ======================= JAVASCRIPT ======================= -->
   <script>
     const STORAGE_KEY = 'cvr_vendee_raid_v3_multiraid';
+    const SHARED_ADMIN_KEY = 'cvr_shared_admin_config_v1';
+    const LEGACY_STORAGE_KEYS = [
+      'cvr_vendee_raid_v3_multiraid',
+      'cvr_vendee_raid_v2_multiraid',
+      'cvr_vendee_raid_v1'
+    ];
     const GAS_PREFIX = 'https://script.google.com/';
 
     const APPS_SCRIPT_CODE = `function doPost(e) {
@@ -710,24 +716,39 @@
       sheet.clear();
       sheet.appendRow(['RAID', raid.name || '', 'Date', raid.date || '', 'Départ', (raid.config && raid.config.startTime) || '', 'Fin', (raid.config && raid.config.endTime) || '']);
       sheet.appendRow([]);
-      sheet.appendRow(['=== ORGANISATION DU RAID (SECTIONS & PC) ===']);
-      sheet.appendRow(['Type', 'N°/PC', 'Nom', 'Activité/Resp', 'KmMin/Bénévoles', 'KmMax/Lieu', 'Parcours', 'Durées(F/M/Mi)', 'Ouv.', 'Ferm.', 'NbBalises/Visible', 'Points/GPS']);
+      sheet.appendRow(['=== ORGANISATION DU RAID (SECTIONS & PC - DETAILS COMPLETS) ===']);
+      sheet.appendRow(['Ordre', 'Type', 'Id', 'N°/PC', 'Nom', 'Activité/Resp', 'KmMin/Bénévoles', 'KmMax/Lieu', 'Parcours', 'Durées(F/M/Mi)', 'Ouv.', 'Ferm.', 'NbBalises/Visible', 'Points/GPS', 'Balises (Num:Code:Pts)', 'JSON_ITEM']);
       (raid.items || []).forEach(function(it, i) {
         if (it.kind === 'pc') {
-          sheet.appendRow(['PC', 'PC ' + it.pcNumber, it.name || '', it.responsable || '', it.volunteers || 0, it.locationName || '', '', '', '', '', it.visible ? 'Visible' : 'Masqué', (it.lat || '') + ',' + (it.lng || '')]);
+          sheet.appendRow([
+            i + 1, 'PC', it.id || '', 'PC ' + it.pcNumber, it.name || '',
+            it.responsable || '', it.volunteers || 0, it.locationName || '',
+            '', '', '', '', it.visible ? 'Visible' : 'Masqué',
+            (it.lat || '') + ',' + (it.lng || ''), '', JSON.stringify(it)
+          ]);
         } else {
           const p = it.parcours || {};
           const pStr = [p.full ? 'F' : '', p.medium ? 'M' : '', p.mini ? 'Mi' : ''].filter(Boolean).join('/');
-          const pts = (it.balises || []).reduce(function(a, b) { return a + (parseInt(b.points, 10) || 1); }, 0);
-          sheet.appendRow(['SECTION', i + 1, it.name || '', it.type || '', it.kmMin || 0, it.kmMax || 0, pStr, (it.durFull || 0) + '/' + (it.durMedium || 0) + '/' + (it.durMini || 0), it.openTime || '', it.closeTime || '', (it.balises || []).length, pts]);
+          const balises = it.balises || [];
+          const pts = balises.reduce(function(a, b) { return a + (parseInt(b.points, 10) || 1); }, 0);
+          const balStr = balises.map(function(b) { return (b.num || '') + ':' + (b.code || '') + ':' + (b.points || 1); }).join(' | ');
+          sheet.appendRow([
+            i + 1, 'SECTION', it.id || '', 'S' + (i + 1), it.name || '',
+            it.type || '', it.kmMin || 0, it.kmMax || 0, pStr,
+            (it.durFull || 0) + '/' + (it.durMedium || 0) + '/' + (it.durMini || 0),
+            it.openTime || '', it.closeTime || '', balises.length, pts, balStr, JSON.stringify(it)
+          ]);
         }
       });
       sheet.appendRow([]);
       sheet.appendRow(['=== INSCRIPTIONS / EQUIPES ===']);
-      sheet.appendRow(['Dossard', 'Équipe', 'Équipiers', 'Catégorie', 'Doigt', 'Contact', 'Statut', 'Points', 'Temps', 'Pénalités']);
+      sheet.appendRow(['Dossard', 'Équipe', 'Équipiers', 'Catégorie', 'Doigt', 'Contact', 'Statut', 'Points', 'Temps', 'Pénalités', 'JSON_TEAM']);
       (raid.teams || []).forEach(function(t) {
-        sheet.appendRow([t.bib || '', t.name || '', t.members || '', t.cat || '', t.chip || '', t.contact || '', t.status || '', t.points || 0, t.time || '', t.penalty || '']);
+        sheet.appendRow([t.bib || '', t.name || '', t.members || '', t.cat || '', t.chip || '', t.contact || '', t.status || '', t.points || 0, t.time || '', t.penalty || '', JSON.stringify(t)]);
       });
+      sheet.appendRow([]);
+      sheet.appendRow(['=== SAUVEGARDE COMPLETE DU RAID (JSON) ===']);
+      sheet.appendRow(['JSON_FULL_RAID', JSON.stringify(raid)]);
     });
     return ContentService.createTextOutput(JSON.stringify({ status: 'ok', raidsCount: raids.length })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -831,16 +852,64 @@
     }
 
     function loadState() {
+      const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      let sharedAdmin = null;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.raids) && parsed.raids.length) {
-            return { ...DEFAULT_STATE, ...parsed, activeRaidId: parsed.activeRaidId || parsed.raids[0].id };
-          }
-        }
+        const rawShared = localStorage.getItem(SHARED_ADMIN_KEY);
+        if (rawShared) sharedAdmin = JSON.parse(rawShared);
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+      let parsed = null;
+      for (const key of LEGACY_STORAGE_KEYS) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const candidate = JSON.parse(raw);
+          if (candidate && Array.isArray(candidate.raids) && candidate.raids.length) {
+            parsed = candidate;
+            break;
+          }
+        } catch (e) {}
+      }
+
+      const merged = {
+        ...base,
+        ...(parsed || {}),
+        gasUrl: (sharedAdmin && sharedAdmin.gasUrl) || (parsed && parsed.gasUrl) || base.gasUrl,
+        pwdGestion: (sharedAdmin && sharedAdmin.pwdGestion) || (parsed && parsed.pwdGestion) || base.pwdGestion,
+        pwdAdmin: (sharedAdmin && sharedAdmin.pwdAdmin) || (parsed && parsed.pwdAdmin) || base.pwdAdmin,
+        raids: (parsed && Array.isArray(parsed.raids) && parsed.raids.length) ? parsed.raids : base.raids
+      };
+
+      // Fusionne d'éventuels raids supplémentaires conservés dans la sauvegarde partagée
+      if (sharedAdmin && Array.isArray(sharedAdmin.raids) && sharedAdmin.raids.length) {
+        const existingIds = new Set(merged.raids.map(r => r.id));
+        sharedAdmin.raids.forEach(r => {
+          if (r && r.id && !existingIds.has(r.id)) {
+            merged.raids.push(r);
+            existingIds.add(r.id);
+          }
+        });
+      }
+
+      merged.activeRaidId = (sharedAdmin && sharedAdmin.activeRaidId) || merged.activeRaidId || merged.raids[0].id;
+      if (!merged.raids.some(r => r.id === merged.activeRaidId)) {
+        merged.activeRaidId = merged.raids[0].id;
+      }
+      return merged;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(SHARED_ADMIN_KEY, JSON.stringify({
+          gasUrl: state.gasUrl || '',
+          pwdGestion: state.pwdGestion || '1234',
+          pwdAdmin: state.pwdAdmin || 'admin2026',
+          activeRaidId: state.activeRaidId,
+          raids: state.raids
+        }));
+      } catch (e) {}
     }
 
     function saveState() {
@@ -1791,11 +1860,24 @@
         if (manual) showToast('URL Google Apps Script invalide ou absente.', 'error');
         return;
       }
+      const activeRaid = getActiveRaid();
       const payload = {
         action: 'syncMultiRaid',
         timestamp: new Date().toISOString(),
         activeRaidId: state.activeRaidId,
-        raids: state.raids
+        activeRaidName: activeRaid ? activeRaid.name : '',
+        raids: state.raids.map(r => ({
+          ...r,
+          config: { ...(r.config || {}) },
+          items: (r.items || []).map(it => ({
+            ...it,
+            parcours: it.parcours ? { ...it.parcours } : undefined,
+            balises: Array.isArray(it.balises) ? it.balises.map(b => ({ ...b })) : undefined
+          })),
+          teams: Array.isArray(r.teams) ? r.teams.map(t => ({ ...t, details: t.details ? { ...t.details } : {} })) : [],
+          sponsors: Array.isArray(r.sponsors) ? r.sponsors.map(s => ({ ...s })) : [],
+          timingLogs: Array.isArray(r.timingLogs) ? r.timingLogs.map(l => ({ ...l })) : []
+        }))
       };
       try {
         await fetch(url, {
@@ -1808,7 +1890,7 @@
         state.lastSyncStatus = 'ok';
         saveState();
         updateSyncStatusUI();
-        if (manual) showToast('Synchronisation Multi-Raids envoyée !', 'success');
+        if (manual) showToast('Synchronisation complète (Sections, PC & données) envoyée !', 'success');
       } catch (err) {
         state.lastSyncStatus = 'error';
         saveState();

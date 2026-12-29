@@ -231,19 +231,39 @@
               </div>
               <!-- Résumé fixe du raid en cours entre le titre et les boutons -->
               <div id="org-sticky-summary" class="flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button onclick="openSectionModal()"
-                  class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition shadow-sm">
-                  <i data-lucide="plus" class="w-4 h-4"></i> Ajouter une Section
-                </button>
-                <button onclick="openPcModal()"
-                  class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition shadow-sm">
-                  <i data-lucide="flag" class="w-4 h-4"></i> Ajouter un PC Course
-                </button>
-                <button onclick="syncWithGoogleSheets(true)"
-                  class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold hover:bg-emerald-100 transition">
-                  <i data-lucide="refresh-cw" class="w-4 h-4"></i> Synchroniser maintenant
-                </button>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="openSectionModal()"
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Ajouter une Section
+                  </button>
+                  <button onclick="openPcModal()"
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition shadow-sm">
+                    <i data-lucide="flag" class="w-4 h-4"></i> Ajouter un PC Course
+                  </button>
+                  <button onclick="syncWithGoogleSheets(true)"
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold hover:bg-emerald-100 transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Synchroniser maintenant
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="printRaidPdf('raidbook')" title="Imprimer Raid Book (Sections + PC sans localisations)"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700 transition shadow-sm">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Raid Book
+                  </button>
+                  <button onclick="printRaidPdf('resppc')" title="Imprimer Responsables PC (tous les PC avec localisations)"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-600 transition shadow-sm">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Resp. PC
+                  </button>
+                  <button onclick="printRaidPdf('balises')" title="Imprimer Balises & Codes (Sections uniquement)"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-sky-700 text-white text-xs font-bold hover:bg-sky-600 transition shadow-sm">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Balises & Codes
+                  </button>
+                  <button onclick="printRaidPdf('suiveur')" title="Imprimer Raid Book Suiveur (PC visibles uniquement)"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-600 transition shadow-sm">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Suiveur
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1252,6 +1272,186 @@
       saveState();
       renderOrganisationTable();
       showToast('Horaires globaux enregistrés', 'success');
+    }
+
+    function escapeHtmlPdf(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function printRaidPdf(mode) {
+      const raid = getActiveRaid();
+      if (!raid) return;
+      const items = raid.items || [];
+      const startMin = parseTimeToMin(raid.config.startTime) ?? 540;
+      const nowStr = new Date().toLocaleString('fr-FR');
+
+      const titles = {
+        raidbook: 'Raid Book — Organisation complète (Sections + PC)',
+        resppc: 'Fiche Responsables PC — Tous les PC Courses',
+        balises: 'Récapitulatif des Balises & Codes — Sections',
+        suiveur: 'Raid Book Suiveur — PC Courses ouverts au public'
+      };
+
+      let bodyHtml = '';
+      if (mode === 'raidbook') {
+        let secCounter = 0;
+        let cumulKmMin = 0, cumulKmMax = 0;
+        let cumulDurFull = 0, cumulDurMed = 0, cumulDurMini = 0;
+        const rows = items.map(it => {
+          if (it.kind === 'pc') {
+            return `
+              <tr class="pc-row">
+                <td><strong>PC ${escapeHtmlPdf(it.pcNumber)}</strong></td>
+                <td colspan="2"><strong>${escapeHtmlPdf(it.name)}</strong><div class="sub">Resp. : ${escapeHtmlPdf(it.responsable || '—')} &bull; Bénévoles : ${escapeHtmlPdf(it.volunteers ?? 0)}</div></td>
+                <td colspan="8" style="color:#cbd5e1;font-style:italic;">PC Course (localisation masquée sur le Raid Book)</td>
+              </tr>`;
+          }
+          secCounter++;
+          const kmMin = parseFloat(it.kmMin) || 0;
+          const kmMax = parseFloat(it.kmMax) || 0;
+          const p = it.parcours || { full: true, medium: true, mini: true };
+          const nbBalises = (it.balises || []).length;
+          const pts = (it.balises || []).reduce((acc, b) => acc + (parseInt(b.points, 10) || 1), 0);
+          const durF = parseInt(it.durFull, 10) || 0;
+          const durM = it.lockDurations ? durF : (parseInt(it.durMedium, 10) || 0);
+          const durMi = it.lockDurations ? durF : (parseInt(it.durMini, 10) || 0);
+          cumulKmMin += kmMin; cumulKmMax += kmMax;
+          if (p.full) cumulDurFull += durF;
+          if (p.medium) cumulDurMed += durM;
+          if (p.mini) cumulDurMini += durMi;
+          const pTxt = [p.full ? 'F' : '', p.medium ? 'M' : '', p.mini ? 'Mi' : ''].filter(Boolean).join('/');
+          return `
+            <tr>
+              <td><strong>S${secCounter}</strong></td>
+              <td><strong>${escapeHtmlPdf(it.name)}</strong> <span class="badge">${escapeHtmlPdf(pTxt)}</span></td>
+              <td>${escapeHtmlPdf(it.type)}</td>
+              <td class="right">${kmMin.toFixed(1)} / ${kmMax.toFixed(1)}</td>
+              <td class="right">${cumulKmMin.toFixed(1)} / ${cumulKmMax.toFixed(1)}</td>
+              <td class="center">${p.full ? `${formatMinToTime(startMin + cumulDurFull)} (${durF}m)` : '—'}</td>
+              <td class="center">${p.medium ? `${formatMinToTime(startMin + cumulDurMed)} (${durM}m)` : '—'}</td>
+              <td class="center">${p.mini ? `${formatMinToTime(startMin + cumulDurMini)} (${durMi}m)` : '—'}</td>
+              <td class="center"><span class="open">${escapeHtmlPdf(it.openTime || '—')}</span> / <span class="close">${escapeHtmlPdf(it.closeTime || '—')}</span></td>
+              <td class="center">${nbBalises}</td>
+              <td class="center">${pts}</td>
+            </tr>`;
+        }).join('');
+        bodyHtml = `
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th><th>Nom / Parcours</th><th>Activité</th>
+                <th class="right">Km Min/Max</th><th class="right">Cumul</th>
+                <th class="center">Full</th><th class="center">Medium</th><th class="center">Mini</th>
+                <th class="center">Ouv / Ferm</th><th class="center">Balises</th><th class="center">Points</th>
+              </tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="11" class="center">Aucun élément</td></tr>'}</tbody>
+          </table>`;
+      } else if (mode === 'resppc' || mode === 'suiveur') {
+        const pcs = items.filter(it => it.kind === 'pc' && (mode === 'resppc' || !!it.visible));
+        const rows = pcs.map(pc => {
+          const coords = (!isNaN(parseFloat(pc.lat)) && !isNaN(parseFloat(pc.lng)))
+            ? `${Number(pc.lat).toFixed(5)}, ${Number(pc.lng).toFixed(5)}`
+            : '—';
+          return `
+            <tr>
+              <td><strong>PC ${escapeHtmlPdf(pc.pcNumber)}</strong></td>
+              <td><strong>${escapeHtmlPdf(pc.name)}</strong></td>
+              <td>${escapeHtmlPdf(pc.responsable || '—')}</td>
+              <td class="center">${escapeHtmlPdf(pc.volunteers ?? 0)}</td>
+              <td>${escapeHtmlPdf(pc.locationName || '—')}</td>
+              <td class="mono">${coords}</td>
+              <td class="center">${pc.visible ? 'Visible' : 'Masqué'}</td>
+            </tr>`;
+        }).join('');
+        bodyHtml = `
+          <table>
+            <thead>
+              <tr>
+                <th>N° PC</th><th>Nom du PC</th><th>Responsable</th>
+                <th class="center">Bénévoles</th><th>Lieu</th><th>Coordonnées GPS</th><th class="center">Visibilité</th>
+              </tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="7" class="center">Aucun PC à afficher</td></tr>'}</tbody>
+          </table>`;
+      } else if (mode === 'balises') {
+        const sections = items.filter(it => it.kind === 'section');
+        bodyHtml = sections.map((sec, idx) => {
+          const balises = Array.isArray(sec.balises) ? sec.balises : [];
+          const totalPts = balises.reduce((a, b) => a + (parseInt(b.points, 10) || 1), 0);
+          const p = sec.parcours || { full: true, medium: true, mini: true };
+          const pTxt = [p.full ? 'Full' : '', p.medium ? 'Medium' : '', p.mini ? 'Mini' : ''].filter(Boolean).join(' / ');
+          const bRows = balises.map(b => `
+            <tr>
+              <td class="mono"><strong>${escapeHtmlPdf(b.num || '—')}</strong></td>
+              <td class="mono">${escapeHtmlPdf(b.code || '—')}</td>
+              <td class="center"><strong>${escapeHtmlPdf(b.points ?? 1)}</strong></td>
+            </tr>`).join('');
+          return `
+            <div class="sec-block">
+              <h3>S${idx + 1} — ${escapeHtmlPdf(sec.name)} <span class="badge">${escapeHtmlPdf(sec.type)}</span> <span class="badge">${escapeHtmlPdf(pTxt)}</span></h3>
+              <p class="meta">Balises : <b>${balises.length}</b> &bull; Total points : <b>${totalPts}</b> &bull; Km : <b>${(parseFloat(sec.kmMin) || 0).toFixed(1)} / ${(parseFloat(sec.kmMax) || 0).toFixed(1)}</b></p>
+              <table>
+                <thead><tr><th>N° Balise</th><th>Code Balise</th><th class="center">Points</th></tr></thead>
+                <tbody>${bRows || '<tr><td colspan="3" class="center">Aucune balise définie</td></tr>'}</tbody>
+              </table>
+            </div>`;
+        }).join('') || '<p>Aucune section configurée.</p>';
+      }
+
+      const htmlDoc = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtmlPdf(titles[mode])} — ${escapeHtmlPdf(raid.name)}</title>
+  <style>
+    @page { size: A4 landscape; margin: 12mm; }
+    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; font-size: 11px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #232A7A; padding-bottom: 8px; margin-bottom: 14px; }
+    .header h1 { margin: 0; font-size: 18px; color: #232A7A; }
+    .header p { margin: 2px 0 0; font-size: 11px; color: #475569; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 7px; text-align: left; vertical-align: middle; }
+    th { background: #232A7A; color: #fff; font-size: 10px; text-transform: uppercase; }
+    tr.pc-row td { background: #111827; color: #fff; border-color: #374151; }
+    .right { text-align: right; }
+    .center { text-align: center; }
+    .mono { font-family: monospace; }
+    .sub { font-size: 10px; color: #cbd5e1; margin-top: 2px; }
+    .badge { display: inline-block; padding: 1px 5px; border-radius: 4px; background: #e0e7ff; color: #232A7A; font-size: 9px; font-weight: bold; }
+    .open { color: #1d4ed8; font-weight: bold; }
+    .close { color: #b91c1c; font-weight: bold; }
+    .sec-block { break-inside: avoid; margin-bottom: 14px; }
+    .sec-block h3 { margin: 0 0 3px; font-size: 13px; color: #232A7A; }
+    .sec-block .meta { margin: 0 0 6px; font-size: 10px; color: #475569; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>${escapeHtmlPdf(titles[mode])}</h1>
+      <p><b>${escapeHtmlPdf(raid.name)}</b>${raid.date ? ' &bull; ' + escapeHtmlPdf(raid.date) : ''} &bull; Horaires : ${escapeHtmlPdf(raid.config.startTime || '—')} → ${escapeHtmlPdf(raid.config.endTime || '—')}</p>
+    </div>
+    <div style="text-align:right;font-size:10px;color:#64748b;">Généré le ${escapeHtmlPdf(nowStr)}</div>
+  </div>
+  ${bodyHtml}
+</body>
+</html>`;
+
+      const win = window.open('', '_blank', 'width=1100,height=750');
+      if (!win) {
+        showToast('Autorisez les fenêtres pop-up pour imprimer en PDF.', 'error');
+        return;
+      }
+      win.document.open();
+      win.document.write(htmlDoc);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { win.print(); }, 250);
     }
 
     function moveItem(index, dir) {

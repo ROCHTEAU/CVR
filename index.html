@@ -1324,8 +1324,15 @@
           if (p.medium) cumulDurMed += durM;
           if (p.mini) cumulDurMini += durMi;
           const pTxt = [p.full ? 'F' : '', p.medium ? 'M' : '', p.mini ? 'Mi' : ''].filter(Boolean).join('/');
+          const rowClass = (kmMin === 0 && kmMax === 0)
+            ? 'sec-yellow'
+            : (kmMin === 0 && kmMax > 0)
+              ? 'sec-orange'
+              : (kmMin !== kmMax)
+                ? 'sec-gray'
+                : 'sec-white';
           return `
-            <tr>
+            <tr class="${rowClass}">
               <td><strong>S${secCounter}</strong></td>
               <td><strong>${escapeHtmlPdf(it.name)}</strong> <span class="badge">${escapeHtmlPdf(pTxt)}</span></td>
               <td>${escapeHtmlPdf(it.type)}</td>
@@ -1351,8 +1358,8 @@
             </thead>
             <tbody>${rows || '<tr><td colspan="11" class="center">Aucun élément</td></tr>'}</tbody>
           </table>`;
-      } else if (mode === 'resppc' || mode === 'suiveur') {
-        const pcs = items.filter(it => it.kind === 'pc' && (mode === 'resppc' || !!it.visible));
+      } else if (mode === 'resppc') {
+        const pcs = items.filter(it => it.kind === 'pc');
         const rows = pcs.map(pc => {
           const coords = (!isNaN(parseFloat(pc.lat)) && !isNaN(parseFloat(pc.lng)))
             ? `${Number(pc.lat).toFixed(5)}, ${Number(pc.lng).toFixed(5)}`
@@ -1378,9 +1385,65 @@
             </thead>
             <tbody>${rows || '<tr><td colspan="7" class="center">Aucun PC à afficher</td></tr>'}</tbody>
           </table>`;
+      } else if (mode === 'suiveur') {
+        // Pré-calcul des numéros et horaires (début/fin) de chaque section dans l'ordre du raid
+        let sIdx = 0;
+        let curMinFull = startMin;
+        const enriched = items.map(it => {
+          if (it.kind === 'pc') return { ...it, _isPc: true };
+          sIdx++;
+          const durF = parseInt(it.durFull, 10) || 0;
+          const p = it.parcours || { full: true, medium: true, mini: true };
+          const secStart = formatMinToTime(curMinFull);
+          const secEnd = formatMinToTime(curMinFull + (p.full ? durF : 0));
+          if (p.full) curMinFull += durF;
+          return { ...it, _isPc: false, _secNum: 'S' + sIdx, _secStart: secStart, _secEnd: secEnd };
+        });
+
+        const rows = enriched.map((it, idx) => {
+          if (!it._isPc || !it.visible) return '';
+          let prevSec = null;
+          for (let j = idx - 1; j >= 0; j--) {
+            if (!enriched[j]._isPc) { prevSec = enriched[j]; break; }
+          }
+          let nextSec = null;
+          for (let j = idx + 1; j < enriched.length; j++) {
+            if (!enriched[j]._isPc) { nextSec = enriched[j]; break; }
+          }
+          const coords = (!isNaN(parseFloat(it.lat)) && !isNaN(parseFloat(it.lng)))
+            ? `${Number(it.lat).toFixed(5)}, ${Number(it.lng).toFixed(5)}`
+            : '—';
+          const prevTxt = prevSec
+            ? `<b>${prevSec._secNum}</b> (${escapeHtmlPdf(prevSec.name)})<br/><span class="mono">Fin : <b>${prevSec._secEnd}</b></span>`
+            : '—';
+          const nextTxt = nextSec
+            ? `<b>${nextSec._secNum}</b> (${escapeHtmlPdf(nextSec.name)})<br/><span class="mono">Début : <b>${nextSec._secStart}</b></span>`
+            : '—';
+          return `
+            <tr>
+              <td><strong>PC ${escapeHtmlPdf(it.pcNumber)}</strong></td>
+              <td><strong>${escapeHtmlPdf(it.name)}</strong></td>
+              <td>${escapeHtmlPdf(it.responsable || '—')}</td>
+              <td>${prevTxt}</td>
+              <td>${nextTxt}</td>
+              <td>${escapeHtmlPdf(it.locationName || '—')}</td>
+              <td class="mono">${coords}</td>
+            </tr>`;
+        }).join('');
+        bodyHtml = `
+          <table>
+            <thead>
+              <tr>
+                <th>N° PC</th><th>Nom du PC</th><th>Responsable</th>
+                <th>Section précédente (Fin)</th><th>Section suivante (Début)</th>
+                <th>Lieu</th><th>Coordonnées GPS</th>
+              </tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="7" class="center">Aucun PC visible à afficher</td></tr>'}</tbody>
+          </table>`;
       } else if (mode === 'balises') {
         const sections = items.filter(it => it.kind === 'section');
-        bodyHtml = sections.map((sec, idx) => {
+        const blocksHtml = sections.map((sec, idx) => {
           const balises = Array.isArray(sec.balises) ? sec.balises : [];
           const totalPts = balises.reduce((a, b) => a + (parseInt(b.points, 10) || 1), 0);
           const p = sec.parcours || { full: true, medium: true, mini: true };
@@ -1401,6 +1464,7 @@
               </table>
             </div>`;
         }).join('') || '<p>Aucune section configurée.</p>';
+        bodyHtml = `<div class="balises-grid">${blocksHtml}</div>`;
       }
 
       const htmlDoc = `<!DOCTYPE html>
@@ -1418,6 +1482,10 @@
     th, td { border: 1px solid #cbd5e1; padding: 6px 7px; text-align: left; vertical-align: middle; }
     th { background: #232A7A; color: #fff; font-size: 10px; text-transform: uppercase; }
     tr.pc-row td { background: #111827; color: #fff; border-color: #374151; }
+    tr.sec-yellow td { background: #fde047; }
+    tr.sec-orange td { background: #fdba74; }
+    tr.sec-gray td { background: #cbd5e1; }
+    tr.sec-white td { background: #ffffff; }
     .right { text-align: right; }
     .center { text-align: center; }
     .mono { font-family: monospace; }
@@ -1425,9 +1493,12 @@
     .badge { display: inline-block; padding: 1px 5px; border-radius: 4px; background: #e0e7ff; color: #232A7A; font-size: 9px; font-weight: bold; }
     .open { color: #1d4ed8; font-weight: bold; }
     .close { color: #b91c1c; font-weight: bold; }
-    .sec-block { break-inside: avoid; margin-bottom: 14px; }
-    .sec-block h3 { margin: 0 0 3px; font-size: 13px; color: #232A7A; }
-    .sec-block .meta { margin: 0 0 6px; font-size: 10px; color: #475569; }
+    .balises-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: start; }
+    .sec-block { break-inside: avoid; margin-bottom: 0; border: 1px solid #cbd5e1; padding: 6px; border-radius: 6px; }
+    .sec-block h3 { margin: 0 0 3px; font-size: 11px; color: #232A7A; }
+    .sec-block .meta { margin: 0 0 5px; font-size: 9px; color: #475569; }
+    .sec-block table { margin-bottom: 0; font-size: 10px; }
+    .sec-block th, .sec-block td { padding: 3px 5px; }
   </style>
 </head>
 <body>

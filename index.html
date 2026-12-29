@@ -851,11 +851,18 @@
         return;
       }
       let secCount = 0;
+      const normalizeSectionColor = (c) => {
+        const v = String(c || 'white').trim().toLowerCase();
+        if (v === 'jaune' || v === 'yellow') return 'yellow';
+        if (v === 'orange') return 'orange';
+        if (v === 'gris' || v === 'gray' || v === 'grey') return 'gray';
+        return 'white';
+      };
       const colorMap = {
-        yellow: 'bg-yellow-300 text-slate-900',
-        orange: 'bg-orange-300 text-slate-900',
-        gray: 'bg-slate-300 text-slate-900',
-        white: 'bg-white text-slate-900'
+        yellow: { cls: 'bg-yellow-300 text-slate-900', bg: '#fde047' },
+        orange: { cls: 'bg-orange-300 text-slate-900', bg: '#fdba74' },
+        gray: { cls: 'bg-slate-300 text-slate-900', bg: '#cbd5e1' },
+        white: { cls: 'bg-white text-slate-900', bg: '#ffffff' }
       };
       body.innerHTML = items.map((it) => {
         if (it.kind === 'pc') {
@@ -877,10 +884,11 @@
         secCount++;
         const p = it.parcours || { full: true, medium: true, mini: true };
         const pTxt = [p.full ? 'F' : '', p.medium ? 'M' : '', p.mini ? 'Mi' : ''].filter(Boolean).join(' / ');
-        const rowCls = colorMap[it.color] || colorMap.white;
+        const colKey = normalizeSectionColor(it.color);
+        const colCfg = colorMap[colKey] || colorMap.white;
         const balCount = Array.isArray(it.balises) ? it.balises.length : 0;
         return `
-          <tr class="${rowCls} border-b border-slate-300/80">
+          <tr class="${colCfg.cls} border-b border-slate-300/80" style="background-color: ${colCfg.bg};">
             <td class="px-3 py-2.5 font-mono font-bold">S${secCount}</td>
             <td class="px-3 py-2.5 font-bold">${it.name || '—'} <span class="ml-1 px-1.5 py-0.5 rounded bg-black/10 text-[10px]">${it.type || ''}</span></td>
             <td class="px-3 py-2.5 font-mono text-xs">${it.kmMin || 0} – ${it.kmMax || 0} km</td>
@@ -1501,7 +1509,11 @@
             return `<tr class="pc-row"><td><strong>PC ${it.pcNumber || ''}</strong></td><td><strong>${escapeHtmlPdf(it.name)}</strong></td><td>Resp : ${escapeHtmlPdf(it.responsable || '—')}</td><td>${it.volunteers ?? 0} bén.</td><td>—</td></tr>`;
           }
           sIdx++;
-          const c = { yellow: 'sec-yellow', orange: 'sec-orange', gray: 'sec-gray', white: 'sec-white' }[it.color] || 'sec-white';
+          const cv = String(it.color || 'white').trim().toLowerCase();
+          const c = (cv === 'jaune' || cv === 'yellow') ? 'sec-yellow'
+            : (cv === 'orange') ? 'sec-orange'
+            : (cv === 'gris' || cv === 'gray' || cv === 'grey') ? 'sec-gray'
+            : 'sec-white';
           return `<tr class="${c}"><td><strong>S${sIdx}</strong></td><td><strong>${escapeHtmlPdf(it.name)}</strong> (${escapeHtmlPdf(it.type)})</td><td>${it.kmMin || 0} - ${it.kmMax || 0} km</td><td>${(it.balises || []).length} bal.</td><td><span class="open">${escapeHtmlPdf(it.openTime || '')}</span> / <span class="close">${escapeHtmlPdf(it.closeTime || '')}</span></td></tr>`;
         }).join('');
         bodyHtml = `<table><thead><tr><th>N°</th><th>Nom</th><th>Détails</th><th>Balises / Bén.</th><th>Portes</th></tr></thead><tbody>${rows}</tbody></table>`;

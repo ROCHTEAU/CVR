@@ -3,214 +3,146 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chronométrages Vendée Raid (CVR) - Raid Aventure Pays de Vie</title>
-  <!-- Favicon SVG Rose des vents Vendée Raid -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,2 60,38 98,50 60,62 50,98 40,62 2,50 40,38' fill='%23232A7A'/%3E%3Cpolygon points='50,15 56,44 85,50 56,56 50,85 44,56 15,50 44,44' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23111111'/%3E%3C/svg%3E" />
-  <!-- Tailwind CSS -->
+  <title>Chronométrages Vendée Raid (CVR)</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            vr: {
-              navy: '#232A7A',
-              dark: '#161B52',
-              light: '#EEF0FB'
-            }
+            'vr-navy': '#232A7A',
+            'vr-dark': '#181E5A',
+            'vr-light': '#EEF0FF',
+            'vr-accent': '#F59E0B'
           }
         }
       }
     };
   </script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest" defer></script>
-  <!-- Leaflet CSS / JS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-    .leaflet-container { z-index: 10; }
+    html, body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen w-full max-w-none flex flex-col">
+<body class="bg-slate-100 text-slate-900 min-h-screen w-full overflow-x-hidden">
 
-  <!-- ======================= HEADER PLEINE LARGEUR ======================= -->
-  <header class="w-full max-w-none bg-vr-navy text-white shadow-md sticky top-0 z-40">
+  <!-- ======================= HEADER GLOBAL ======================= -->
+  <header class="bg-vr-navy text-white shadow-md sticky top-0 z-30 w-full">
     <div class="w-full max-w-none px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Logo & Titre -->
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow shrink-0">
-          <svg viewBox="0 0 100 100" class="w-full h-full">
-            <polygon points="50,2 60,38 98,50 60,62 50,98 40,62 2,50 40,38" fill="#232A7A"/>
-            <polygon points="50,15 56,44 85,50 56,56 50,85 44,56 15,50 44,44" fill="#ffffff"/>
-            <polygon points="50,2 50,50 40,38" fill="#161B52"/>
-            <polygon points="98,50 50,50 60,38" fill="#161B52"/>
-            <polygon points="50,98 50,50 60,62" fill="#161B52"/>
-            <polygon points="2,50 50,50 40,62" fill="#161B52"/>
-            <circle cx="50" cy="50" r="7" fill="#111111"/>
+        <!-- Logo d'origine CVR -->
+        <div class="w-11 h-11 rounded-xl bg-white p-1 shadow-sm flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Chronométrages Vendée Raid">
+            <rect width="64" height="64" rx="14" fill="#232A7A"/>
+            <circle cx="32" cy="34" r="18" fill="none" stroke="#F59E0B" stroke-width="4"/>
+            <rect x="27" y="9" width="10" height="4" rx="2" fill="#F59E0B"/>
+            <path d="M32 34 L32 23 M32 34 L40 39" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M18 46 L27 36 L34 42 L41 33 L47 46 Z" fill="#FFFFFF" opacity="0.22"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-black tracking-tight leading-tight">Chronométrages Vendée Raid (CVR)</h1>
-          <p class="text-[11px] sm:text-xs text-indigo-200 font-medium">Raid Aventure Pays de Vie &bull; <span id="header-raid-name" class="text-white font-bold">—</span></p>
+          <h1 class="text-base sm:text-lg font-black leading-tight tracking-tight">Chronométrages Vendée Raid</h1>
+          <p class="text-[11px] sm:text-xs text-indigo-200 flex items-center gap-2">
+            <span>Raid actif :</span>
+            <strong id="header-raid-name" class="text-white">—</strong>
+            <button onclick="openRaidSelectorModal()" class="underline hover:text-amber-300 font-semibold">Changer</button>
+          </p>
         </div>
       </div>
 
-      <!-- Navigation principale (3 grandes parties) -->
-      <nav class="flex flex-wrap items-center gap-2">
-        <button onclick="switchMainSection('public')" id="nav-main-public"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-vr-navy shadow-sm flex items-center gap-1.5">
-          <i data-lucide="globe" class="w-4 h-4"></i> Public
+      <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="switchMainTab('accueil')" id="tab-accueil"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-vr-navy transition">
+          Accueil
         </button>
-        <button onclick="requestSectionAccess('gestion')" id="nav-main-gestion"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white/10 text-white hover:bg-white/20 flex items-center gap-1.5">
-          <i data-lucide="flag" class="w-4 h-4"></i> Gestion de course
+        <button onclick="switchMainTab('gestion')" id="tab-gestion"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> Gestion de course
         </button>
-        <button onclick="requestSectionAccess('admin')" id="nav-main-admin"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white/10 text-white hover:bg-white/20 flex items-center gap-1.5">
+        <button onclick="switchMainTab('admin')" id="tab-admin"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5">
           <i data-lucide="settings" class="w-4 h-4"></i> Administration
-        </button>
-        <button onclick="openStartupRaidModal()" title="Changer de raid"
-          class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-800 hover:bg-indigo-700 text-white border border-indigo-500/40 flex items-center gap-1">
-          <i data-lucide="compass" class="w-3.5 h-3.5"></i> Changer de raid
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- ======================= CONTENU PRINCIPAL PLEINE LARGEUR ======================= -->
-  <main class="w-full max-w-none flex-1 p-3 sm:p-5">
+  <!-- ======================= CONTENU PRINCIPAL ======================= -->
+  <main class="w-full max-w-none p-4 sm:p-6">
 
-    <!-- ========================================================= -->
-    <!-- 1. PARTIE PUBLIQUE                                        -->
-    <!-- ========================================================= -->
-    <section id="section-public" class="w-full max-w-none space-y-4">
-      <!-- Onglets en haut -->
-      <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-2">
-        <button onclick="switchPublicTab('sponsors')" id="ptab-sponsors"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-vr-navy text-white transition flex items-center gap-1.5">
-          <i data-lucide="award" class="w-4 h-4"></i> Sponsors
-        </button>
-        <button onclick="switchPublicTab('live')" id="ptab-live"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
-          <i data-lucide="trophy" class="w-4 h-4"></i> Live Course
-        </button>
-        <button onclick="switchPublicTab('suivi')" id="ptab-suivi"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
-          <i data-lucide="search" class="w-4 h-4"></i> Suivi d'équipe
-        </button>
-        <button onclick="switchPublicTab('carte')" id="ptab-carte"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
-          <i data-lucide="map-pin" class="w-4 h-4"></i> Où voir les coureurs
-        </button>
-      </div>
-
-      <!-- 1.A Sponsors -->
-      <div id="pcontent-sponsors" class="w-full max-w-none space-y-4">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <h2 class="text-xl font-black text-vr-navy mb-1">Nos Partenaires & Sponsors</h2>
-          <p class="text-sm text-slate-500">Merci à tous les partenaires qui soutiennent le Raid Aventure Pays de Vie.</p>
-          <div id="sponsors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5"></div>
+    <!-- 1. ACCUEIL -->
+    <section id="view-accueil" class="w-full max-w-none space-y-5">
+      <div class="bg-gradient-to-r from-vr-navy to-vr-dark text-white rounded-2xl p-6 sm:p-8 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-1.5 shadow-lg flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Chronométrages Vendée Raid">
+              <rect width="64" height="64" rx="14" fill="#232A7A"/>
+              <circle cx="32" cy="34" r="18" fill="none" stroke="#F59E0B" stroke-width="4"/>
+              <rect x="27" y="9" width="10" height="4" rx="2" fill="#F59E0B"/>
+              <path d="M32 34 L32 23 M32 34 L40 39" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M18 46 L27 36 L34 42 L41 33 L47 46 Z" fill="#FFFFFF" opacity="0.22"/>
+            </svg>
+          </div>
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-bold mb-2">Chronométrages Vendée Raid</span>
+            <h2 id="accueil-raid-title" class="text-2xl sm:text-3xl font-black text-white">—</h2>
+            <p class="text-sm text-indigo-100 mt-1">
+              Date : <strong id="accueil-raid-date" class="text-white">—</strong> &bull;
+              Départ : <strong id="accueil-raid-start" class="text-white">—</strong> &bull;
+              Fin : <strong id="accueil-raid-end" class="text-white">—</strong>
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchMainTab('gestion')"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-900 text-sm font-black hover:bg-amber-400 transition shadow-sm flex items-center gap-2">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ouvrir la gestion
+          </button>
+          <button onclick="openRaidSelectorModal()"
+            class="px-4 py-2.5 rounded-xl bg-white/15 text-white border border-white/25 text-sm font-bold hover:bg-white/25 transition">
+            Sélectionner un raid
+          </button>
         </div>
       </div>
 
-      <!-- 1.B Live Course -->
-      <div id="pcontent-live" class="hidden w-full max-w-none space-y-4">
-        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-xl font-black text-vr-navy">Live Course - Classement</h2>
-              <p class="text-xs text-slate-500">Classement provisoire en direct du raid sélectionné.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="live-search-input" type="text" oninput="renderLiveRanking()" placeholder="Rechercher équipe / dossard..."
-                class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-vr-navy" />
-              <select id="live-filter-cat" onchange="renderLiveRanking()"
-                class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-vr-navy">
-                <option value="ALL">Toutes catégories</option>
-                <option value="Homme">Homme</option>
-                <option value="Femme">Femme</option>
-                <option value="Mixte">Mixte</option>
-              </select>
-            </div>
-          </div>
-          <div class="overflow-x-auto w-full">
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th class="px-3 py-3">Rang</th>
-                  <th class="px-3 py-3">Dossard</th>
-                  <th class="px-3 py-3">Équipe</th>
-                  <th class="px-3 py-3">Catégorie</th>
-                  <th class="px-3 py-3 text-center">Points</th>
-                  <th class="px-3 py-3 text-center">Temps</th>
-                  <th class="px-3 py-3 text-center">Pénalité</th>
-                  <th class="px-3 py-3 text-center">Statut</th>
-                </tr>
-              </thead>
-              <tbody id="live-ranking-body"></tbody>
-            </table>
-          </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">Sections</p>
+          <p id="stat-sections" class="text-3xl font-black text-vr-navy mt-1">0</p>
         </div>
-      </div>
-
-      <!-- 1.C Suivi d'équipe -->
-      <div id="pcontent-suivi" class="hidden w-full max-w-none space-y-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex flex-col md:flex-row gap-3">
-            <div class="relative flex-1">
-              <input id="suivi-search-input" type="text" oninput="renderSuiviSearch()" placeholder="Rechercher une équipe par nom ou n° de dossard..."
-                class="w-full pl-4 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-vr-navy" />
-              <div id="suivi-search-results" class="mt-1 space-y-1"></div>
-            </div>
-            <select id="suivi-team-select" onchange="selectedSuiviTeamId = this.value; renderSuiviDetail();"
-              class="md:w-72 px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-vr-navy focus:outline-none focus:ring-2 focus:ring-vr-navy">
-            </select>
-          </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">PC Courses</p>
+          <p id="stat-pcs" class="text-3xl font-black text-slate-900 mt-1">0</p>
         </div>
-        <div id="suivi-detail-container" class="w-full max-w-none"></div>
-      </div>
-
-      <!-- 1.D Où voir les coureurs -->
-      <div id="pcontent-carte" class="hidden w-full max-w-none space-y-4">
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-xl font-black text-vr-navy">Où voir les coureurs ?</h2>
-              <p class="text-xs text-slate-500">Retrouvez sur la carte les PC Courses ouverts au public (cases « Visible pour les suiveurs » cochées).</p>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-              <span id="public-pc-count">0</span> point(s) visible(s)
-            </span>
-          </div>
-          <div id="public-map" class="w-full h-[460px] rounded-xl border border-slate-200 overflow-hidden bg-slate-100"></div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">Bénévoles</p>
+          <p id="stat-volunteers" class="text-3xl font-black text-emerald-700 mt-1">0</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 uppercase">Équipes inscrites</p>
+          <p id="stat-teams" class="text-3xl font-black text-amber-600 mt-1">0</p>
         </div>
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 2. PARTIE GESTION DE COURSE (menu gauche)                 -->
-    <!-- ========================================================= -->
-    <section id="section-gestion" class="hidden w-full max-w-none">
-      <div class="flex flex-col lg:flex-row gap-4 w-full max-w-none items-start">
+    <!-- 2. GESTION DE COURSE -->
+    <section id="view-gestion" class="hidden w-full max-w-none">
+      <div class="flex flex-col lg:flex-row gap-4 w-full max-w-none">
         <!-- Menu latéral gauche -->
-        <aside class="w-full lg:w-56 shrink-0 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-1.5">
-          <p class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">Gestion de course</p>
+        <aside class="w-full lg:w-60 shrink-0 bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-1 h-fit">
           <button onclick="switchGestionTab('organisation')" id="gtab-organisation"
             class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-vr-navy text-white transition flex items-center gap-2">
-            <i data-lucide="list-ordered" class="w-4 h-4"></i> Organisation du raid
+            <i data-lucide="map" class="w-4 h-4"></i> Organisation du raid
           </button>
           <button onclick="switchGestionTab('inscriptions')" id="gtab-inscriptions"
             class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4"></i> Inscriptions
+          </button>
+          <button onclick="switchGestionTab('benevoles')" id="gtab-benevoles"
+            class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+            <i data-lucide="heart-handshake" class="w-4 h-4"></i> Gestion des bénévoles
           </button>
           <button onclick="switchGestionTab('chronometrage')" id="gtab-chronometrage"
             class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
@@ -218,121 +150,102 @@
           </button>
         </aside>
 
-        <!-- Zone principale extensible pleine largeur -->
+        <!-- Contenu principal Gestion -->
         <div class="flex-1 min-w-0 w-full max-w-none space-y-4">
 
           <!-- 2.A Organisation du raid -->
-          <div id="gcontent-organisation" class="w-full max-w-none space-y-3">
-            <!-- Bandeau fixe / sticky avec titre, résumé du raid actif et actions -->
-            <div class="sticky top-[68px] z-20 bg-white/95 backdrop-blur-sm p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <div>
-                <h2 class="text-lg sm:text-xl font-bold text-vr-navy">Organisation du raid</h2>
-                <p class="text-xs text-slate-500">Enchaînement des sections (parcours Full / Medium / Mini) et des PC Courses intercalés.</p>
-              </div>
-              <!-- Résumé fixe du raid en cours entre le titre et les boutons -->
-              <div id="org-sticky-summary" class="flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></div>
+          <div id="gcontent-organisation" class="w-full max-w-none space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-xl font-black text-vr-navy">Organisation du raid</h2>
+                  <p class="text-xs text-slate-500">Sections (couleurs vives) et PC Courses (fond noir / texte blanc).</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded bg-yellow-300 text-slate-900 border border-yellow-400">Jaune</span>
+                  <span class="px-2 py-0.5 rounded bg-orange-300 text-slate-900 border border-orange-400">Orange</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-300 text-slate-900 border border-slate-400">Gris</span>
+                  <span class="px-2 py-0.5 rounded bg-white text-slate-900 border border-slate-300">Blanc</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-900 text-white">PC Course</span>
+                </div>
+              </div>
+
+              <!-- Barre d'actions + Boutons PDF à droite -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
                 <div class="flex flex-wrap items-center gap-2">
                   <button onclick="openSectionModal()"
-                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition shadow-sm">
-                    <i data-lucide="plus" class="w-4 h-4"></i> Ajouter une Section
+                    class="px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition shadow-sm">
+                    + Ajouter une section
                   </button>
                   <button onclick="openPcModal()"
-                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition shadow-sm">
-                    <i data-lucide="flag" class="w-4 h-4"></i> Ajouter un PC Course
-                  </button>
-                  <button onclick="syncWithGoogleSheets(true)"
-                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold hover:bg-emerald-100 transition">
-                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Synchroniser maintenant
+                    class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition shadow-sm">
+                    + Ajouter un PC Course
                   </button>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <button onclick="printRaidPdf('raidbook')" title="Imprimer Raid Book (Sections + PC sans localisations)"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700 transition shadow-sm">
+                  <button onclick="printRaidPdf('raidbook')" title="Imprimer le Raid Book complet"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-600 transition shadow-sm">
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Raid Book
                   </button>
-                  <button onclick="printRaidPdf('resppc')" title="Imprimer Responsables PC (tous les PC avec localisations)"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-600 transition shadow-sm">
+                  <button onclick="printRaidPdf('resppc')" title="Imprimer la fiche Responsables PC"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700 transition shadow-sm">
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Resp. PC
                   </button>
-                  <button onclick="printRaidPdf('balises')" title="Imprimer Balises & Codes (Sections uniquement)"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-sky-700 text-white text-xs font-bold hover:bg-sky-600 transition shadow-sm">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Balises & Codes
+                  <button onclick="printRaidPdf('balises')" title="Imprimer les balises & codes (3 colonnes)"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold hover:bg-blue-600 transition shadow-sm">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Balises
                   </button>
                   <button onclick="printRaidPdf('suiveur')" title="Imprimer Raid Book Suiveur (PC visibles uniquement)"
                     class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-600 transition shadow-sm">
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Suiveur
                   </button>
+                  <button onclick="printRaidPdf('poseurs')" title="Imprimer les fiches par Team Poseurs / Dépose"
+                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-500 transition shadow-sm">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Poseurs
+                  </button>
                 </div>
               </div>
-            </div>
 
-            <!-- Horaires globaux & statut synchro -->
-            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
-                <label class="flex items-center gap-1.5 font-bold text-slate-700">
-                  Départ du raid :
-                  <input id="raid-start-time" type="time" onchange="saveRaidGlobalTimes()"
-                    class="px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono font-bold text-vr-navy" />
-                </label>
-                <label class="flex items-center gap-1.5 font-bold text-slate-700">
-                  Fin du raid :
-                  <input id="raid-end-time" type="time" onchange="saveRaidGlobalTimes()"
-                    class="px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono font-bold text-vr-navy" />
-                </label>
+              <!-- Tableau Organisation -->
+              <div class="overflow-x-auto w-full tab-scroll">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[820px]">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-[11px] uppercase text-slate-600">
+                      <th class="px-3 py-2.5">N°</th>
+                      <th class="px-3 py-2.5">Nom / Activité</th>
+                      <th class="px-3 py-2.5">Détails / Km / Resp.</th>
+                      <th class="px-3 py-2.5">Parcours / Visibilité</th>
+                      <th class="px-3 py-2.5">Portes horaires</th>
+                      <th class="px-3 py-2.5 text-center">Balises / Bén.</th>
+                      <th class="px-3 py-2.5 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="organisation-table-body"></tbody>
+                </table>
               </div>
-              <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                <span id="org-sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                <span>Synchro Google Sheet : <b id="org-last-sync">Non configuré</b></span>
-              </div>
-            </div>
-
-            <!-- Tableau récapitulatif pleine largeur -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden w-full max-w-none">
-              <div id="gestion-items-list" class="overflow-x-auto w-full"></div>
-            </div>
-
-            <!-- Légende des couleurs -->
-            <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-700">
-              <span class="text-slate-400 uppercase font-bold tracking-wider">Légende :</span>
-              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-yellow-300 border border-yellow-500 inline-block"></span> Section : Km mini = 0 &amp; maxi = 0</span>
-              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-orange-300 border border-orange-500 inline-block"></span> Section : Km mini = 0 &amp; maxi &gt; 0</span>
-              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-300 border border-slate-500 inline-block"></span> Section : Km mini ≠ maxi (&gt; 0)</span>
-              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-white border border-slate-300 inline-block"></span> Section : Km mini = maxi (&gt; 0)</span>
-              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-black border border-slate-700 inline-block"></span> PC Course (numérotation séparée)</span>
             </div>
           </div>
 
           <!-- 2.B Inscriptions -->
           <div id="gcontent-inscriptions" class="hidden w-full max-w-none space-y-4">
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 class="text-xl font-bold text-vr-navy">Inscriptions (<span id="teams-count">0</span> équipes)</h2>
-                  <p class="text-xs text-slate-500">Liste des équipes inscrites sur le raid actif.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button onclick="openTeamModal()"
-                    class="px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition">
-                    + Ajouter une équipe
-                  </button>
-                  <button onclick="exportTeamsCSV()"
-                    class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold hover:bg-slate-200 transition">
-                    Exporter CSV
-                  </button>
-                </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl font-black text-vr-navy">Inscriptions (<span id="teams-count">0</span>)</h2>
+                <button onclick="openTeamModal()"
+                  class="px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition">
+                  + Ajouter une équipe
+                </button>
               </div>
               <div class="overflow-x-auto w-full">
                 <table class="w-full text-left border-collapse text-sm">
                   <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-                      <th class="px-3 py-3">Dossard</th>
-                      <th class="px-3 py-3">Équipe</th>
-                      <th class="px-3 py-3">Équipiers</th>
-                      <th class="px-3 py-3">Catégorie</th>
-                      <th class="px-3 py-3">Doigt</th>
-                      <th class="px-3 py-3">Contact</th>
-                      <th class="px-3 py-3 text-right">Actions</th>
+                      <th class="px-3 py-2.5">Dossard</th>
+                      <th class="px-3 py-2.5">Équipe</th>
+                      <th class="px-3 py-2.5">Équipiers</th>
+                      <th class="px-3 py-2.5">Catégorie</th>
+                      <th class="px-3 py-2.5">Statut</th>
+                      <th class="px-3 py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody id="gestion-teams-body"></tbody>
@@ -341,246 +254,188 @@
             </div>
           </div>
 
-          <!-- 2.C Chronométrage -->
-          <div id="gcontent-chronometrage" class="hidden w-full max-w-none">
-            <div class="bg-white p-10 rounded-2xl border border-slate-200 shadow-sm text-center space-y-2">
-              <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-vr-navy mx-auto flex items-center justify-center">
-                <i data-lucide="timer" class="w-6 h-6"></i>
+          <!-- 2.C Gestion des bénévoles + Groupes de bénévoles -->
+          <div id="gcontent-benevoles" class="hidden w-full max-w-none space-y-4">
+            <!-- Listing bénévoles -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-xl font-black text-vr-navy">Gestion des bénévoles (<span id="volunteers-count">0</span>)</h2>
+                  <p class="text-xs text-slate-500">Les responsables PC sont automatiquement reliés à ce listing (avec recherche et ajout direct depuis la fiche PC).</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="syncPcResponsablesToVolunteers(true)"
+                    class="px-3.5 py-2 rounded-xl bg-indigo-50 text-vr-navy border border-indigo-200 text-xs sm:text-sm font-bold hover:bg-indigo-100 transition">
+                    Importer les resp. PC
+                  </button>
+                  <button onclick="openVolunteerModal()"
+                    class="px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition">
+                    + Ajouter un bénévole
+                  </button>
+                </div>
               </div>
-              <h2 class="text-xl font-bold text-vr-navy">Module Chronométrage</h2>
-              <p class="text-sm text-slate-500 max-w-md mx-auto">Cet espace est prêt pour accueillir l'import des doigts électroniques et le pointage manuel lors de la prochaine étape.</p>
+              <div class="overflow-x-auto w-full">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                      <th class="px-3 py-3">Nom</th>
+                      <th class="px-3 py-3">Prénom</th>
+                      <th class="px-3 py-3">Type de bénévole</th>
+                      <th class="px-3 py-3">Téléphone</th>
+                      <th class="px-3 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gestion-volunteers-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Groupes de bénévoles -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-lg font-black text-vr-navy">Groupes de bénévoles (<span id="volunteer-groups-count">0</span>)</h3>
+                  <p class="text-xs text-slate-500">Rassemblez des bénévoles déjà référencés par équipe ou par mission (ex : Team Poseur 1, PC Centre, Ravito...).</p>
+                </div>
+                <button onclick="openVolunteerGroupModal()"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-600 transition">
+                  + Créer un groupe
+                </button>
+              </div>
+              <div id="volunteer-groups-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
             </div>
           </div>
+
+          <!-- 2.D Chronométrage -->
+          <div id="gcontent-chronometrage" class="hidden w-full max-w-none">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+              <h2 class="text-xl font-black text-vr-navy mb-2">Chronométrage</h2>
+              <p class="text-sm text-slate-600">Module de chronométrage prêt pour la saisie des temps et des balises par équipe.</p>
+            </div>
+          </div>
+
         </div>
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 3. PARTIE ADMINISTRATION                                  -->
-    <!-- ========================================================= -->
-    <section id="section-admin" class="hidden w-full max-w-none space-y-5">
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 w-full max-w-none">
-        <!-- Gestion des Raids (Multi-Raids) -->
-        <div class="xl:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-vr-navy flex items-center justify-center">
-              <i data-lucide="layers" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h3 class="font-bold text-vr-navy">Gestion des Raids (Multi-Raids)</h3>
-              <p class="text-xs text-slate-500">Sélectionnez le raid actif ou créez un nouveau raid. Tout le site s'adapte immédiatement au raid choisi.</p>
-            </div>
+    <!-- 3. ADMINISTRATION -->
+    <section id="view-admin" class="hidden w-full max-w-none space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Multi-raids -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-lg font-black text-vr-navy">Gestion des raids</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="admin-raid-select" onchange="selectRaid(this.value)"
+              class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold"></select>
+            <button onclick="deleteActiveRaid()"
+              class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold hover:bg-rose-100 transition">
+              Supprimer ce raid
+            </button>
           </div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <label class="block text-xs font-bold text-slate-600 uppercase">Choisir un raid existant (actif)</label>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <select id="admin-raid-select" onchange="selectActiveRaid(this.value)"
-                  class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-vr-navy focus:outline-none focus:ring-2 focus:ring-vr-navy">
-                </select>
-                <button onclick="deleteSelectedRaid()"
-                  class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition whitespace-nowrap">
-                  Supprimer le raid
-                </button>
-              </div>
+          <div class="border-t border-slate-100 pt-3 space-y-2">
+            <p class="text-xs font-bold text-slate-600 uppercase">Créer un nouveau raid</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="new-raid-name" type="text" placeholder="Nom du raid" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="new-raid-date" type="date" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <label class="block text-xs font-bold text-slate-600 uppercase">Créer un nouveau raid</label>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input id="admin-new-raid-name" type="text" placeholder="Ex : Vendée Raid 2027"
-                  class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-vr-navy" />
-                <input id="admin-new-raid-date" type="date"
-                  class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-vr-navy" />
-                <button onclick="createNewRaid()"
-                  class="px-4 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold hover:bg-vr-dark transition whitespace-nowrap">
-                  + Créer un raid
-                </button>
-              </div>
-            </div>
+            <button onclick="createNewRaid()"
+              class="px-4 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold hover:bg-vr-dark transition">
+              + Créer le raid
+            </button>
           </div>
         </div>
 
-        <!-- Synchronisation Google Sheets -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <i data-lucide="sheet" class="w-5 h-5"></i>
+        <!-- Synchronisation & Codes -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-lg font-black text-vr-navy">Paramètres &amp; Synchronisation</h2>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">URL Google Apps Script (Web App)</label>
+            <input id="admin-sheet-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Code Gestion de course</label>
+              <input id="admin-code-gestion" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
             </div>
             <div>
-              <h3 class="font-bold text-vr-navy">Google Sheets & Apps Script</h3>
-              <p class="text-xs text-slate-500">Synchronisation automatique multi-raids toutes les 60 secondes.</p>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Code Administration</label>
+              <input id="admin-code-admin" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
             </div>
           </div>
-          <div class="space-y-2">
-            <label class="block text-xs font-bold text-slate-600 uppercase">URL de l'application Web Google Apps Script</label>
-            <input id="admin-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-vr-navy" />
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="saveGasUrl()"
-              class="px-4 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition">
-              Enregistrer l'URL
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="saveAdminSettings()"
+              class="px-4 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold hover:bg-vr-dark transition">
+              Enregistrer
             </button>
-            <button onclick="syncWithGoogleSheets(true)"
-              class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition">
+            <button onclick="syncToGoogleSheet(true)"
+              class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-600 transition">
               Synchroniser maintenant
             </button>
-            <button onclick="copyAppsScriptCode()"
-              class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold hover:bg-slate-200 transition">
-              Copier le code Apps Script
-            </button>
           </div>
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-            <p>Statut : <span id="sync-status-badge" class="font-bold text-amber-700">Non configuré</span></p>
-            <p>Dernière synchro : <b id="sync-last-time">Jamais</b></p>
-            <p id="sync-detail-msg" class="text-slate-500">Renseignez une URL Google Apps Script valide pour activer la sauvegarde cloud.</p>
-          </div>
-        </div>
-
-        <!-- Mots de passe -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
-              <i data-lucide="key-round" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h3 class="font-bold text-vr-navy">Codes d'accès & Sécurité</h3>
-              <p class="text-xs text-slate-500">Modifiez les mots de passe des espaces protégés.</p>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Code Gestion de course</label>
-              <input id="admin-pwd-gestion" type="text"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Code Administration</label>
-              <input id="admin-pwd-admin" type="text"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-bold" />
-            </div>
-          </div>
-          <button onclick="savePasswords()"
-            class="px-4 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition">
-            Mettre à jour les codes
-          </button>
+          <p id="sync-status" class="text-xs text-slate-500">Synchronisation automatique toutes les 60 secondes si l'URL est renseignée.</p>
         </div>
       </div>
     </section>
+
   </main>
 
-  <!-- ======================= MODALE SÉLECTION DU RAID AU DÉMARRAGE ======================= -->
-  <div id="startup-raid-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
+  <!-- ======================= MODALE SÉLECTION RAID ======================= -->
+  <div id="raid-selector-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-vr-navy text-white flex items-center justify-center shrink-0">
-          <i data-lucide="compass" class="w-6 h-6"></i>
-        </div>
-        <div>
-          <h3 class="font-black text-vr-navy text-lg">Quel raid souhaitez-vous suivre ?</h3>
-          <p class="text-xs text-slate-500">Chronométrages Vendée Raid (CVR)</p>
-        </div>
-      </div>
-      <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-600 uppercase">Sélectionnez un raid</label>
-        <select id="startup-raid-select"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-vr-navy focus:outline-none focus:ring-2 focus:ring-vr-navy">
-        </select>
-      </div>
-      <button onclick="confirmStartupRaid()"
-        class="w-full py-2.5 rounded-xl bg-vr-navy text-white text-sm font-bold hover:bg-vr-dark transition shadow-sm">
-        Accéder au raid
-      </button>
-    </div>
-  </div>
-
-  <!-- ======================= MODALE CODE D'ACCÈS ======================= -->
-  <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
-      <h3 id="auth-modal-title" class="text-lg font-black text-vr-navy">Accès protégé</h3>
-      <input id="auth-modal-input" type="password" placeholder="Entrez le code..."
-        onkeydown="if(event.key==='Enter') submitAuthModal()"
-        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-vr-navy" />
-      <p id="auth-modal-error" class="hidden text-xs font-bold text-rose-600">Code incorrect.</p>
-      <div class="flex justify-end gap-2">
-        <button onclick="closeAuthModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
-        <button onclick="submitAuthModal()" class="px-4 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold">Déverrouiller</button>
+      <h3 class="text-lg font-black text-vr-navy">Choisir un raid</h3>
+      <div id="raid-selector-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      <div class="flex justify-end">
+        <button onclick="closeRaidSelectorModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Fermer</button>
       </div>
     </div>
   </div>
 
   <!-- ======================= MODALE SECTION ======================= -->
-  <div id="section-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="section-modal-title" class="text-lg font-black text-vr-navy">Nouvelle Section</h3>
-        <button onclick="closeSectionModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
+  <div id="section-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 my-8 max-h-[90vh] overflow-y-auto">
+      <h3 id="section-modal-title" class="text-lg font-black text-vr-navy">Section</h3>
       <input type="hidden" id="sec-id" />
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nom de la section</label>
-          <input id="sec-name" type="text" placeholder="Ex : Trail des Vallées" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nom de la section *</label>
+          <input id="sec-name" type="text" placeholder="Ex : CO Forêt de Mervent" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Type d'activité</label>
-          <select id="sec-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold">
-            <option>Trail</option>
-            <option>VTT</option>
-            <option>Canoë</option>
-            <option>Course d'orientation</option>
-            <option>Run & Bike</option>
-            <option>Biathlon</option>
-            <option>Tir à l'arc</option>
-            <option>Autre</option>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Discipline / Type</label>
+          <input id="sec-type" type="text" placeholder="Ex : CO, VTT, Trail, Kayak..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Couleur</label>
+          <select id="sec-color" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold">
+            <option value="white">Blanc</option>
+            <option value="yellow">Jaune</option>
+            <option value="orange">Orange</option>
+            <option value="gray">Gris</option>
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Kilométrage Mini (km)</label>
-          <input id="sec-km-min" type="number" step="0.1" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          <label class="block text-xs font-bold text-slate-600 mb-1">Km Min</label>
+          <input id="sec-km-min" type="number" step="0.1" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Kilométrage Maxi (km)</label>
-          <input id="sec-km-max" type="number" step="0.1" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+          <label class="block text-xs font-bold text-slate-600 mb-1">Km Max</label>
+          <input id="sec-km-max" type="number" step="0.1" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
         </div>
-      </div>
-
-      <!-- Parcours concernés -->
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-        <span class="block text-xs font-bold text-slate-600 uppercase">Parcours où cette section est comptabilisée</span>
-        <div class="flex flex-wrap gap-4 text-sm font-bold text-vr-navy">
-          <label class="flex items-center gap-2 cursor-pointer"><input id="sec-parcours-full" type="checkbox" checked class="w-4 h-4 accent-vr-navy" /> Full Raid</label>
-          <label class="flex items-center gap-2 cursor-pointer"><input id="sec-parcours-medium" type="checkbox" checked class="w-4 h-4 accent-indigo-600" /> Medium Raid</label>
-          <label class="flex items-center gap-2 cursor-pointer"><input id="sec-parcours-mini" type="checkbox" checked class="w-4 h-4 accent-sky-600" /> Mini Raid</label>
-        </div>
-      </div>
-
-      <!-- Durées conseillées -->
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-600 uppercase">Durées conseillées (minutes)</span>
-          <label class="flex items-center gap-1.5 text-xs font-bold text-vr-navy cursor-pointer">
-            <input id="sec-lock-dur" type="checkbox" onchange="toggleLockDurations()" class="w-4 h-4 accent-vr-navy" />
-            Même horaire pour les 3 (base Full Raid)
-          </label>
-        </div>
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-500 mb-1">Full Raid</label>
-            <input id="sec-dur-full" type="number" min="0" value="45" oninput="syncLockedDurations()" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-mono" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-500 mb-1">Medium Raid</label>
-            <input id="sec-dur-medium" type="number" min="0" value="45" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-mono disabled:bg-slate-200" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-500 mb-1">Mini Raid</label>
-            <input id="sec-dur-mini" type="number" min="0" value="45" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-mono disabled:bg-slate-200" />
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Parcours</label>
+          <div class="flex items-center gap-2 pt-2 text-xs font-bold">
+            <label class="flex items-center gap-1"><input type="checkbox" id="sec-p-full" checked /> F</label>
+            <label class="flex items-center gap-1"><input type="checkbox" id="sec-p-medium" checked /> M</label>
+            <label class="flex items-center gap-1"><input type="checkbox" id="sec-p-mini" checked /> Mi</label>
           </div>
         </div>
       </div>
 
-      <!-- Portes horaires -->
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Porte d'ouverture</label>
@@ -592,91 +447,184 @@
         </div>
       </div>
 
-      <!-- Balises (max 40) -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-600 uppercase">Balises (max 40) — 1 à 10 points</span>
-          <button onclick="addBaliseRow()" class="px-3 py-1 rounded-lg bg-vr-light text-vr-navy text-xs font-bold hover:bg-indigo-100">+ Ajouter balise</button>
+      <!-- Logistique Poseurs & Dépose -->
+      <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-3">
+        <span class="block text-xs font-bold text-amber-800 uppercase">Logistique Balises — Poseurs &amp; Dépose (PDF Poseurs uniquement)</span>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Team Poseur</label>
+            <select id="sec-poseur-team" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
+              <option value="">Aucune</option>
+              <option value="1">Team Poseur 1</option>
+              <option value="2">Team Poseur 2</option>
+              <option value="3">Team Poseur 3</option>
+              <option value="4">Team Poseur 4</option>
+              <option value="5">Team Poseur 5</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Heure de pose</label>
+            <input id="sec-poseur-time" type="time" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Temps de pose (min)</label>
+            <input id="sec-poseur-duration" type="number" min="0" placeholder="ex: 45" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono" />
+          </div>
         </div>
-        <div id="sec-balises-container" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Team Dépose</label>
+            <select id="sec-depose-team" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
+              <option value="">Aucune</option>
+              <option value="1">Team Dépose 1</option>
+              <option value="2">Team Dépose 2</option>
+              <option value="3">Team Dépose 3</option>
+              <option value="4">Team Dépose 4</option>
+              <option value="5">Team Dépose 5</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Heure de dépose</label>
+            <input id="sec-depose-time" type="time" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Temps de dépose (min)</label>
+            <input id="sec-depose-duration" type="number" min="0" placeholder="ex: 30" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono" />
+          </div>
+        </div>
       </div>
 
-      <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+      <!-- Balises -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-600 uppercase">Balises</span>
+          <button type="button" onclick="addBaliseRow()" class="px-2.5 py-1 rounded-lg bg-vr-light text-vr-navy text-xs font-bold">+ Balise</button>
+        </div>
+        <div id="sec-balises-container" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeSectionModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
-        <button onclick="saveSectionForm()" class="px-5 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold hover:bg-vr-dark">Enregistrer la section</button>
+        <button onclick="saveSectionForm()" class="px-4 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold">Enregistrer</button>
       </div>
     </div>
   </div>
 
   <!-- ======================= MODALE PC COURSE ======================= -->
-  <div id="pc-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="pc-modal-title" class="text-lg font-black text-vr-navy">Nouveau PC Course</h3>
-        <button onclick="closePcModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
+  <div id="pc-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-3 my-8">
+      <h3 id="pc-modal-title" class="text-lg font-black text-vr-navy">PC Course</h3>
       <input type="hidden" id="pc-id" />
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+      <div class="grid grid-cols-3 gap-3">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">N° PC</label>
-          <input id="pc-number" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold" />
+          <input id="pc-number" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
         </div>
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nom du PC</label>
-          <input id="pc-name" type="text" placeholder="Ex : PC Moulin à Vent" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nom du responsable PC</label>
-          <input id="pc-resp" type="text" placeholder="Ex : Jean Dupont" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nb Bénévoles</label>
-          <input id="pc-volunteers" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+        <div class="col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nom du PC *</label>
+          <input id="pc-name" type="text" placeholder="Ex : PC Parking Plage" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
       </div>
 
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="text-xs font-bold text-slate-600 uppercase">Lieu unique du PC</label>
-          <label class="flex items-center gap-1.5 text-xs font-bold text-emerald-700 cursor-pointer">
-            <input id="pc-visible" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
-            Visible pour les suiveurs
+      <!-- Responsable PC connecté aux bénévoles -->
+      <div class="space-y-1.5 relative">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-bold text-slate-600">Responsable PC (recherche dans les bénévoles)</label>
+          <button type="button" onclick="openVolunteerModalFromPc()"
+            class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold hover:bg-emerald-100">
+            + Ajouter un bénévole
+          </button>
+        </div>
+        <input id="pc-responsable" type="text" autocomplete="off"
+          onfocus="renderPcVolunteerDropdown()"
+          oninput="renderPcVolunteerDropdown()"
+          placeholder="Rechercher ou saisir un bénévole..."
+          class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <div id="pc-volunteer-dropdown"
+          class="hidden absolute left-0 right-0 z-20 bg-white border border-slate-200 rounded-xl shadow-lg max-h-44 overflow-y-auto mt-1"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nb bénévoles</label>
+          <input id="pc-volunteers" type="number" min="0" value="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+        </div>
+        <div class="flex items-end pb-2">
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+            <input id="pc-visible" type="checkbox" checked class="w-4 h-4 rounded" />
+            Visible suiveurs / public
           </label>
         </div>
-        <input id="pc-location-name" type="text" placeholder="Ex : Place de l'Église, Le Poiré-sur-Vie" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-        <div class="grid grid-cols-2 gap-2">
-          <input id="pc-lat" type="number" step="0.00001" placeholder="Latitude (ex : 46.754)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-white" />
-          <input id="pc-lng" type="number" step="0.00001" placeholder="Longitude (ex : -1.529)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono bg-white" />
-        </div>
-        <button onclick="openMapPickerModal()" class="w-full py-2 rounded-xl bg-vr-light text-vr-navy border border-indigo-200 text-xs font-bold hover:bg-indigo-100 transition flex items-center justify-center gap-1.5">
-          <i data-lucide="map-pin" class="w-4 h-4"></i> Choisir / rechercher ce lieu sur la carte
-        </button>
       </div>
 
-      <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Lieu / Adresse</label>
+        <input id="pc-location" type="text" placeholder="Ex : Salle polyvalente, Mervent" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
         <button onclick="closePcModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
-        <button onclick="savePcForm()" class="px-5 py-2 rounded-xl bg-black text-white text-sm font-bold hover:bg-slate-800">Enregistrer le PC</button>
+        <button onclick="savePcForm()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">Enregistrer</button>
       </div>
     </div>
   </div>
 
-  <!-- ======================= MODALE CARTE PICKER (NOMINATIM) ======================= -->
-  <div id="map-picker-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-black text-vr-navy">Rechercher et placer le PC sur la carte</h3>
-        <button onclick="closeMapPickerModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+  <!-- ======================= MODALE BÉNÉVOLE ======================= -->
+  <div id="volunteer-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-3">
+      <h3 id="volunteer-modal-title" class="text-lg font-black text-vr-navy">Bénévole</h3>
+      <input type="hidden" id="vol-id" />
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nom *</label>
+          <input id="vol-lastname" type="text" placeholder="Ex : Dupont" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Prénom *</label>
+          <input id="vol-firstname" type="text" placeholder="Ex : Jean" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
       </div>
-      <div class="flex gap-2">
-        <input id="map-search-input" type="text" placeholder="Ex : Le Poiré-sur-Vie, Vendée..."
-          onkeydown="if(event.key==='Enter') searchLocationOnMap()"
-          class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        <button onclick="searchLocationOnMap()" class="px-4 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold">Rechercher</button>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Type de bénévole *</label>
+        <input id="vol-type" type="text" list="vol-type-suggestions" placeholder="Ex : Responsable PC, Poseur, Signaleur..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <datalist id="vol-type-suggestions">
+          <option value="Responsable PC"></option>
+          <option value="Poseur / Déposeur"></option>
+          <option value="Signaleur"></option>
+          <option value="Ravitaillement"></option>
+          <option value="Chronométrage"></option>
+          <option value="Logistique"></option>
+        </datalist>
       </div>
-      <div id="picker-map" class="w-full h-80 rounded-xl border border-slate-200 overflow-hidden"></div>
-      <div class="flex items-center justify-between text-xs text-slate-600">
-        <span id="picker-coords-label" class="font-mono">Cliquez sur la carte pour placer le point.</span>
-        <button onclick="confirmMapPicker()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Valider ce lieu</button>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Téléphone (facultatif)</label>
+        <input id="vol-phone" type="tel" placeholder="Ex : 06 12 34 56 78" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeVolunteerModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
+        <button onclick="saveVolunteerForm()" class="px-4 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODALE GROUPE DE BÉNÉVOLES ======================= -->
+  <div id="volunteer-group-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-3 my-8">
+      <h3 id="volunteer-group-modal-title" class="text-lg font-black text-vr-navy">Groupe de bénévoles</h3>
+      <input type="hidden" id="vg-id" />
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Nom du groupe *</label>
+        <input id="vg-name" type="text" placeholder="Ex : Team Poseur 1, Ravito Mervent..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Bénévoles du groupe</label>
+        <input id="vg-search" type="text" oninput="renderVolunteerGroupChecklist()" placeholder="Filtrer les bénévoles..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs mb-2" />
+        <div id="vg-members-list" class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl p-2 space-y-1 bg-slate-50"></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeVolunteerGroupModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
+        <button onclick="saveVolunteerGroupForm()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-bold">Enregistrer le groupe</button>
       </div>
     </div>
   </div>
@@ -686,18 +634,22 @@
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-3">
       <h3 class="text-lg font-black text-vr-navy">Équipe</h3>
       <input type="hidden" id="team-id" />
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-3 gap-2">
         <input id="team-bib" type="text" placeholder="Dossard" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
-        <select id="team-cat" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold">
-          <option>Homme</option>
-          <option>Femme</option>
-          <option>Mixte</option>
+        <input id="team-name" type="text" placeholder="Nom équipe *" class="col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <input id="team-members" type="text" placeholder="Équipiers" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="team-cat" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          <option value="Full">Full Raid</option>
+          <option value="Medium">Medium Raid</option>
+          <option value="Mini">Mini Raid</option>
+        </select>
+        <select id="team-status" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          <option value="Validé">Validé</option>
+          <option value="En attente">En attente</option>
         </select>
       </div>
-      <input id="team-name" type="text" placeholder="Nom de l'équipe" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-      <input id="team-members" type="text" placeholder="Équipiers" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-      <input id="team-chip" type="text" placeholder="N° doigt électronique" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
-      <input id="team-contact" type="text" placeholder="Email / Tél." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeTeamModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
         <button onclick="saveTeamForm()" class="px-4 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold">Enregistrer</button>
@@ -708,408 +660,150 @@
   <!-- Toast notifications -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-[80] space-y-2"></div>
 
-  <!-- ======================= JAVASCRIPT ======================= -->
   <script>
     const STORAGE_KEY = 'cvr_vendee_raid_v3_multiraid';
     const SHARED_ADMIN_KEY = 'cvr_shared_admin_config_v1';
-    const LEGACY_STORAGE_KEYS = [
-      'cvr_vendee_raid_v3_multiraid',
-      'cvr_vendee_raid_v2_multiraid',
-      'cvr_vendee_raid_v1'
-    ];
-    const GAS_PREFIX = 'https://script.google.com/';
 
-    const APPS_SCRIPT_CODE = `function doPost(e) {
-  try {
-    const body = JSON.parse(e.postData.contents);
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const raids = Array.isArray(body.raids) ? body.raids : [];
-    let indexSheet = ss.getSheetByName('CVR_INDEX');
-    if (!indexSheet) indexSheet = ss.insertSheet('CVR_INDEX');
-    indexSheet.clear();
-    indexSheet.appendRow(['Action', 'Timestamp', 'ActiveRaidId', 'NbRaids']);
-    indexSheet.appendRow([body.action || 'syncMultiRaid', body.timestamp || new Date().toISOString(), body.activeRaidId || '', raids.length]);
-    raids.forEach(function(raid) {
-      const safeName = String(raid.name || raid.id || 'Raid').replace(/[\\\\\\/\\?\\*\\[\\]:]/g, '_').substring(0, 95);
-      let sheet = ss.getSheetByName(safeName);
-      if (!sheet) sheet = ss.insertSheet(safeName);
-      sheet.clear();
-      sheet.appendRow(['RAID', raid.name || '', 'Date', raid.date || '', 'Départ', (raid.config && raid.config.startTime) || '', 'Fin', (raid.config && raid.config.endTime) || '']);
-      sheet.appendRow([]);
-      sheet.appendRow(['=== ORGANISATION DU RAID (SECTIONS & PC - DETAILS COMPLETS) ===']);
-      sheet.appendRow(['Ordre', 'Type', 'Id', 'N°/PC', 'Nom', 'Activité/Resp', 'KmMin/Bénévoles', 'KmMax/Lieu', 'Parcours', 'Durées(F/M/Mi)', 'Ouv.', 'Ferm.', 'NbBalises/Visible', 'Points/GPS', 'Balises (Num:Code:Pts)', 'JSON_ITEM']);
-      (raid.items || []).forEach(function(it, i) {
-        if (it.kind === 'pc') {
-          sheet.appendRow([
-            i + 1, 'PC', it.id || '', 'PC ' + it.pcNumber, it.name || '',
-            it.responsable || '', it.volunteers || 0, it.locationName || '',
-            '', '', '', '', it.visible ? 'Visible' : 'Masqué',
-            (it.lat || '') + ',' + (it.lng || ''), '', JSON.stringify(it)
-          ]);
-        } else {
-          const p = it.parcours || {};
-          const pStr = [p.full ? 'F' : '', p.medium ? 'M' : '', p.mini ? 'Mi' : ''].filter(Boolean).join('/');
-          const balises = it.balises || [];
-          const pts = balises.reduce(function(a, b) { return a + (parseInt(b.points, 10) || 1); }, 0);
-          const balStr = balises.map(function(b) { return (b.num || '') + ':' + (b.code || '') + ':' + (b.points || 1); }).join(' | ');
-          sheet.appendRow([
-            i + 1, 'SECTION', it.id || '', 'S' + (i + 1), it.name || '',
-            it.type || '', it.kmMin || 0, it.kmMax || 0, pStr,
-            (it.durFull || 0) + '/' + (it.durMedium || 0) + '/' + (it.durMini || 0),
-            it.openTime || '', it.closeTime || '', balises.length, pts, balStr, JSON.stringify(it)
-          ]);
-        }
-      });
-      sheet.appendRow([]);
-      sheet.appendRow(['=== INSCRIPTIONS / EQUIPES ===']);
-      sheet.appendRow(['Dossard', 'Équipe', 'Équipiers', 'Catégorie', 'Doigt', 'Contact', 'Statut', 'Points', 'Temps', 'Pénalités', 'JSON_TEAM']);
-      (raid.teams || []).forEach(function(t) {
-        sheet.appendRow([t.bib || '', t.name || '', t.members || '', t.cat || '', t.chip || '', t.contact || '', t.status || '', t.points || 0, t.time || '', t.penalty || '', JSON.stringify(t)]);
-      });
-      sheet.appendRow([]);
-      sheet.appendRow(['=== SAUVEGARDE COMPLETE DU RAID (JSON) ===']);
-      sheet.appendRow(['JSON_FULL_RAID', JSON.stringify(raid)]);
-    });
-    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', raidsCount: raids.length })).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
-  }
-}`;
-
-    const DEFAULT_SPONSORS = [
-      { name: 'Super U Le Poiré-sur-Vie', role: 'Partenaire Principal', color: 'bg-vr-navy' },
-      { name: 'Crédit Mutuel Océan', role: 'Partenaire Officiel', color: 'bg-indigo-700' },
-      { name: 'Intersport Challans', role: 'Partenaire Équipement', color: 'bg-sky-700' },
-      { name: 'Vendée Conseil', role: 'Soutien Institutionnel', color: 'bg-slate-800' }
-    ];
-
-    const DEFAULT_STATE = {
-      gasUrl: '',
-      pwdGestion: '1234',
-      pwdAdmin: 'admin2026',
-      lastSync: null,
-      lastSyncStatus: 'idle',
-      activeRaidId: 'raid-2026',
-      raids: [
-        {
-          id: 'raid-2026',
-          name: 'Vendée Raid 2026',
-          date: '2026-06-14',
-          config: { startTime: '09:00', endTime: '17:00', sameForAll: false },
-          items: [
-            {
-              id: 'sec-1', kind: 'section', name: 'Trail des Vallées', type: 'Trail',
-              kmMin: 7.5, kmMax: 7.5, parcours: { full: true, medium: true, mini: true },
-              lockDurations: false, durFull: 60, durMedium: 50, durMini: 40,
-              openTime: '09:00', closeTime: '10:30',
-              balises: [
-                { num: '101', code: '31', points: 2 },
-                { num: '102', code: '32', points: 3 },
-                { num: '103', code: '33', points: 5 }
-              ]
-            },
-            {
-              id: 'pc-1', kind: 'pc', pcNumber: 1, name: 'PC Moulin à Vent',
-              responsable: 'Jean Dupont', volunteers: 6,
-              locationName: 'Moulin à Vent, Le Poiré-sur-Vie',
-              lat: 46.7540, lng: -1.5290, visible: true
-            },
-            {
-              id: 'sec-2', kind: 'section', name: 'VTT Forêt d’Aizenay', type: 'VTT',
-              kmMin: 15.0, kmMax: 18.5, parcours: { full: true, medium: true, mini: false },
-              lockDurations: true, durFull: 90, durMedium: 90, durMini: 90,
-              openTime: '10:00', closeTime: '12:45',
-              balises: [
-                { num: '201', code: '41', points: 2 },
-                { num: '202', code: '42', points: 3 },
-                { num: '203', code: '43', points: 4 }
-              ]
-            }
-          ],
-          teams: [
-            {
-              id: 't-101', bib: '101', name: 'Les Loups du Vie', members: 'Lucas Martin / Thomas Bernard',
-              cat: 'Homme', chip: '801001', contact: 'lucas.m@example.fr', status: 'En course',
-              points: 90, time: '02:14:35', penalty: '00:00',
-              details: { 'sec-1': ['101', '102', '103'], 'sec-2': ['201', '202', '203'] }
-            },
-            {
-              id: 't-102', bib: '102', name: 'Vendée Flash Mixte', members: 'Camille Leroy / Julien Petit',
-              cat: 'Mixte', chip: '801002', contact: 'camille.l@example.fr', status: 'En course',
-              points: 80, time: '02:21:10', penalty: '00:05',
-              details: { 'sec-1': ['101', '102', '103'], 'sec-2': ['201', '203'] }
-            }
-          ],
-          sponsors: DEFAULT_SPONSORS,
-          timingLogs: []
-        }
-      ]
+    let state = {
+      activeRaidId: null,
+      sheetUrl: '',
+      codes: { gestion: '1234', admin: 'admin2026' },
+      raids: []
     };
-
-    let state = loadState();
-    let unlocked = { gestion: false, admin: false };
-    let pendingAuthTarget = null;
-    let selectedSuiviTeamId = null;
-    let publicMap = null, publicMarkersLayer = null;
-    let pickerMap = null, pickerMarker = null, pickerTempCoords = null;
+    let pendingVolunteerToPc = false;
+    let selectedGroupMemberIds = new Set();
 
     function refreshIcons() {
-      try { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); } catch (e) {}
+      try { if (window.lucide) lucide.createIcons(); } catch (e) {}
     }
 
     function showToast(msg, type = 'info') {
       const c = document.getElementById('toast-container');
-      const div = document.createElement('div');
+      if (!c) return;
+      const el = document.createElement('div');
       const colors = {
-        success: 'bg-emerald-600 text-white',
+        success: 'bg-emerald-700 text-white',
         error: 'bg-rose-600 text-white',
-        info: 'bg-vr-navy text-white'
+        info: 'bg-slate-900 text-white'
       };
-      div.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold transition ${colors[type] || colors.info}`;
-      div.textContent = msg;
-      c.appendChild(div);
-      setTimeout(() => div.remove(), 3200);
+      el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function createDefaultRaid() {
+      return {
+        id: 'raid-default-1',
+        name: 'Vendée Raid 2026',
+        date: '2026-06-14',
+        config: { startTime: '08:00', endTime: '18:00' },
+        items: [
+          {
+            id: 'sec-1', kind: 'section', name: 'CO Forêt de Mervent', type: 'CO',
+            color: 'yellow', kmMin: 4, kmMax: 6,
+            parcours: { full: true, medium: true, mini: true },
+            openTime: '08:15', closeTime: '10:30',
+            poseurTeam: '1', poseurTime: '06:30', poseurDuration: '45',
+            deposeTeam: '1', deposeTime: '11:00', deposeDuration: '30',
+            balises: [
+              { num: '31', code: 'A12', points: 2 },
+              { num: '32', code: 'B04', points: 1 }
+            ]
+          },
+          {
+            id: 'pc-1', kind: 'pc', pcNumber: 1, name: 'PC Barrage de Mervent',
+            responsable: 'Jean Dupont', volunteers: 3, visible: true,
+            locationName: 'Parking du Barrage, Mervent'
+          }
+        ],
+        teams: [],
+        volunteers: [
+          { id: 'vol-1', lastName: 'Dupont', firstName: 'Jean', type: 'Responsable PC', phone: '06 12 34 56 78' }
+        ],
+        volunteerGroups: [],
+        timingLogs: [],
+        sponsors: []
+      };
     }
 
     function loadState() {
-      const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      let sharedAdmin = null;
+      let loaded = null;
       try {
-        const rawShared = localStorage.getItem(SHARED_ADMIN_KEY);
-        if (rawShared) sharedAdmin = JSON.parse(rawShared);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) loaded = JSON.parse(raw);
       } catch (e) {}
-
-      let parsed = null;
-      for (const key of LEGACY_STORAGE_KEYS) {
-        try {
-          const raw = localStorage.getItem(key);
-          if (!raw) continue;
-          const candidate = JSON.parse(raw);
-          if (candidate && Array.isArray(candidate.raids) && candidate.raids.length) {
-            parsed = candidate;
-            break;
-          }
-        } catch (e) {}
+      if (loaded && Array.isArray(loaded.raids) && loaded.raids.length) {
+        state = loaded;
+      } else {
+        const def = createDefaultRaid();
+        state = {
+          activeRaidId: def.id,
+          sheetUrl: '',
+          codes: { gestion: '1234', admin: 'admin2026' },
+          raids: [def]
+        };
       }
-
-      const merged = {
-        ...base,
-        ...(parsed || {}),
-        gasUrl: (sharedAdmin && sharedAdmin.gasUrl) || (parsed && parsed.gasUrl) || base.gasUrl,
-        pwdGestion: (sharedAdmin && sharedAdmin.pwdGestion) || (parsed && parsed.pwdGestion) || base.pwdGestion,
-        pwdAdmin: (sharedAdmin && sharedAdmin.pwdAdmin) || (parsed && parsed.pwdAdmin) || base.pwdAdmin,
-        raids: (parsed && Array.isArray(parsed.raids) && parsed.raids.length) ? parsed.raids : base.raids
-      };
-
-      // Fusionne d'éventuels raids supplémentaires conservés dans la sauvegarde partagée
-      if (sharedAdmin && Array.isArray(sharedAdmin.raids) && sharedAdmin.raids.length) {
-        const existingIds = new Set(merged.raids.map(r => r.id));
-        sharedAdmin.raids.forEach(r => {
-          if (r && r.id && !existingIds.has(r.id)) {
-            merged.raids.push(r);
-            existingIds.add(r.id);
-          }
-        });
+      try {
+        const shared = JSON.parse(localStorage.getItem(SHARED_ADMIN_KEY) || 'null');
+        if (shared) {
+          if (shared.sheetUrl && !state.sheetUrl) state.sheetUrl = shared.sheetUrl;
+          if (shared.codes) state.codes = Object.assign({ gestion: '1234', admin: 'admin2026' }, shared.codes, state.codes);
+        }
+      } catch (e) {}
+      if (!state.activeRaidId || !state.raids.some(r => r.id === state.activeRaidId)) {
+        state.activeRaidId = state.raids[0].id;
       }
-
-      merged.activeRaidId = (sharedAdmin && sharedAdmin.activeRaidId) || merged.activeRaidId || merged.raids[0].id;
-      if (!merged.raids.some(r => r.id === merged.activeRaidId)) {
-        merged.activeRaidId = merged.raids[0].id;
-      }
-      return merged;
+      saveState();
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         localStorage.setItem(SHARED_ADMIN_KEY, JSON.stringify({
-          gasUrl: state.gasUrl || '',
-          pwdGestion: state.pwdGestion || '1234',
-          pwdAdmin: state.pwdAdmin || 'admin2026',
-          activeRaidId: state.activeRaidId,
-          raids: state.raids
+          sheetUrl: state.sheetUrl || '',
+          codes: state.codes || { gestion: '1234', admin: 'admin2026' }
         }));
       } catch (e) {}
     }
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-
     function getActiveRaid() {
-      let r = state.raids.find(x => x.id === state.activeRaidId);
-      if (!r && state.raids.length) {
-        r = state.raids[0];
-        state.activeRaidId = r.id;
-      }
-      return r;
+      return state.raids.find(r => r.id === state.activeRaidId) || state.raids[0] || null;
     }
 
-    function isValidGasUrl(url) {
-      return typeof url === 'string' && url.trim().startsWith(GAS_PREFIX);
+    function ensureVolunteersArray(raid) {
+      if (!raid) return [];
+      if (!Array.isArray(raid.volunteers)) raid.volunteers = [];
+      return raid.volunteers;
     }
 
-    function parseTimeToMin(t) {
-      if (!t || !t.includes(':')) return null;
-      const [h, m] = t.split(':').map(Number);
-      return isNaN(h) || isNaN(m) ? null : h * 60 + m;
+    function ensureVolunteerGroupsArray(raid) {
+      if (!raid) return [];
+      if (!Array.isArray(raid.volunteerGroups)) raid.volunteerGroups = [];
+      return raid.volunteerGroups;
     }
 
-    function formatMinToTime(totalMin) {
-      const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
-      const h = Math.floor(m / 60);
-      const mm = m % 60;
-      return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-    }
-
-    // ================= MULTI-RAIDS =================
-    function populateRaidSelectors() {
-      const html = state.raids.map(r => `<option value="${r.id}">${r.name}${r.date ? ' (' + r.date + ')' : ''}</option>`).join('');
-      const s1 = document.getElementById('startup-raid-select');
-      const s2 = document.getElementById('admin-raid-select');
-      if (s1) { s1.innerHTML = html; s1.value = state.activeRaidId; }
-      if (s2) { s2.innerHTML = html; s2.value = state.activeRaidId; }
-      const hr = document.getElementById('header-raid-name');
-      const active = getActiveRaid();
-      if (hr && active) hr.textContent = active.name;
-    }
-
-    function selectActiveRaid(id) {
-      if (!state.raids.some(r => r.id === id)) return;
-      state.activeRaidId = id;
-      selectedSuiviTeamId = null;
-      saveState();
-      populateRaidSelectors();
-      renderSponsors();
-      renderLiveRanking();
-      populateSuiviSelect();
-      renderSuiviDetail();
-      renderOrganisationTable();
-      renderGestionTeams();
-      if (publicMap) initOrUpdatePublicMap();
-      showToast(`Raid actif : ${getActiveRaid().name}`, 'info');
-    }
-
-    function createNewRaid() {
-      const name = document.getElementById('admin-new-raid-name').value.trim();
-      const date = document.getElementById('admin-new-raid-date').value || '';
-      if (!name) { showToast('Veuillez saisir un nom de raid.', 'error'); return; }
-      const newRaid = {
-        id: 'raid-' + Date.now(),
-        name,
-        date,
-        config: { startTime: '09:00', endTime: '17:00', sameForAll: false },
-        items: [],
-        teams: [],
-        sponsors: [...DEFAULT_SPONSORS],
-        timingLogs: []
-      };
-      state.raids.push(newRaid);
-      document.getElementById('admin-new-raid-name').value = '';
-      document.getElementById('admin-new-raid-date').value = '';
-      selectActiveRaid(newRaid.id);
-      showToast(`Nouveau raid « ${name} » créé !`, 'success');
-    }
-
-    function deleteSelectedRaid() {
-      if (state.raids.length <= 1) {
-        showToast('Impossible de supprimer le dernier raid restant.', 'error');
-        return;
-      }
-      const select = document.getElementById('admin-raid-select');
-      const targetId = (select && select.value) || state.activeRaidId;
-      const targetRaid = state.raids.find(r => r.id === targetId);
-      if (!targetRaid) return;
-
-      state.raids = state.raids.filter(r => r.id !== targetId);
-      if (state.activeRaidId === targetId) {
-        state.activeRaidId = state.raids[0].id;
-      }
-      selectedSuiviTeamId = null;
-      saveState();
-      populateRaidSelectors();
-      selectActiveRaid(state.activeRaidId);
-      showToast(`Raid « ${targetRaid.name} » supprimé.`, 'info');
-    }
-
-    function openStartupRaidModal() {
-      populateRaidSelectors();
-      const m = document.getElementById('startup-raid-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-      refreshIcons();
-    }
-
-    function confirmStartupRaid() {
-      const id = document.getElementById('startup-raid-select').value;
-      selectActiveRaid(id);
-      const m = document.getElementById('startup-raid-modal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    // ================= NAVIGATION & AUTH =================
-    function switchMainSection(target) {
-      ['public', 'gestion', 'admin'].forEach(k => {
-        document.getElementById(`section-${k}`).classList.toggle('hidden', k !== target);
-        const btn = document.getElementById(`nav-main-${k}`);
-        btn.className = k === target
-          ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-vr-navy shadow-sm flex items-center gap-1.5'
-          : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white/10 text-white hover:bg-white/20 flex items-center gap-1.5';
-      });
-      if (target === 'gestion') renderOrganisationTable();
-      if (target === 'admin') {
-        populateRaidSelectors();
-        document.getElementById('admin-gas-url').value = state.gasUrl || '';
-        document.getElementById('admin-pwd-gestion').value = state.pwdGestion || '1234';
-        document.getElementById('admin-pwd-admin').value = state.pwdAdmin || 'admin2026';
-        updateSyncStatusUI();
-      }
-      refreshIcons();
-    }
-
-    function requestSectionAccess(target) {
-      if (unlocked[target]) { switchMainSection(target); return; }
-      pendingAuthTarget = target;
-      document.getElementById('auth-modal-title').textContent = target === 'gestion' ? 'Accès Gestion de course' : 'Accès Administration';
-      document.getElementById('auth-modal-input').value = '';
-      document.getElementById('auth-modal-error').classList.add('hidden');
-      const m = document.getElementById('auth-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-      setTimeout(() => document.getElementById('auth-modal-input').focus(), 50);
-    }
-
-    function closeAuthModal() {
-      const m = document.getElementById('auth-modal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    function submitAuthModal() {
-      const val = document.getElementById('auth-modal-input').value;
-      const expected = pendingAuthTarget === 'gestion' ? state.pwdGestion : state.pwdAdmin;
-      if (val === expected) {
-        unlocked[pendingAuthTarget] = true;
-        closeAuthModal();
-        switchMainSection(pendingAuthTarget);
-      } else {
-        document.getElementById('auth-modal-error').classList.remove('hidden');
-      }
-    }
-
-    function switchPublicTab(tab) {
-      ['sponsors', 'live', 'suivi', 'carte'].forEach(k => {
-        document.getElementById(`pcontent-${k}`).classList.toggle('hidden', k !== tab);
-        const btn = document.getElementById(`ptab-${k}`);
+    function switchMainTab(tab) {
+      ['accueil', 'gestion', 'admin'].forEach(k => {
+        document.getElementById(`view-${k}`).classList.toggle('hidden', k !== tab);
+        const btn = document.getElementById(`tab-${k}`);
         btn.className = k === tab
-          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-vr-navy text-white transition flex items-center gap-1.5'
-          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5';
+          ? 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-vr-navy transition flex items-center gap-1.5'
+          : 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5';
       });
-      if (tab === 'live') renderLiveRanking();
-      if (tab === 'suivi') { populateSuiviSelect(); renderSuiviDetail(); }
-      if (tab === 'carte') setTimeout(initOrUpdatePublicMap, 120);
+      if (tab === 'accueil') renderAccueil();
+      if (tab === 'gestion') {
+        renderOrganisationTable();
+        syncPcResponsablesToVolunteers(false);
+        renderVolunteers();
+        renderVolunteerGroups();
+      }
+      if (tab === 'admin') renderAdmin();
       refreshIcons();
     }
 
     function switchGestionTab(tab) {
-      ['organisation', 'inscriptions', 'chronometrage'].forEach(k => {
+      ['organisation', 'inscriptions', 'benevoles', 'chronometrage'].forEach(k => {
         document.getElementById(`gcontent-${k}`).classList.toggle('hidden', k !== tab);
         const btn = document.getElementById(`gtab-${k}`);
         btn.className = k === tab
@@ -1118,676 +812,156 @@
       });
       if (tab === 'organisation') renderOrganisationTable();
       if (tab === 'inscriptions') renderGestionTeams();
+      if (tab === 'benevoles') {
+        syncPcResponsablesToVolunteers(false);
+        renderVolunteers();
+        renderVolunteerGroups();
+      }
       refreshIcons();
     }
 
-    // ================= 1. PUBLIC =================
-    function renderSponsors() {
-      const raid = getActiveRaid();
-      const list = (raid && Array.isArray(raid.sponsors) && raid.sponsors.length) ? raid.sponsors : DEFAULT_SPONSORS;
-      document.getElementById('sponsors-grid').innerHTML = list.map(s => `
-        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col items-center text-center gap-2">
-          <div class="w-12 h-12 rounded-xl ${s.color || 'bg-vr-navy'} text-white font-black text-lg flex items-center justify-center">${(s.name || 'S')[0]}</div>
-          <h3 class="font-bold text-vr-navy text-sm">${s.name}</h3>
-          <span class="text-xs text-slate-500">${s.role || 'Partenaire'}</span>
-        </div>
-      `).join('');
-    }
-
-    function renderLiveRanking() {
-      const raid = getActiveRaid();
-      const cat = document.getElementById('live-filter-cat').value;
-      const q = (document.getElementById('live-search-input').value || '').trim().toLowerCase();
-      const body = document.getElementById('live-ranking-body');
-      let list = [...(raid?.teams || [])].filter(t => {
-        if (cat !== 'ALL' && t.cat !== cat) return false;
-        if (q && !t.name.toLowerCase().includes(q) && !String(t.bib).toLowerCase().includes(q)) return false;
-        return true;
-      }).sort((a, b) => (b.points || 0) - (a.points || 0));
-
-      if (!list.length) {
-        body.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Aucune équipe trouvée.</td></tr>`;
-        return;
-      }
-      body.innerHTML = list.map((t, idx) => `
-        <tr class="border-b border-slate-100 hover:bg-slate-50">
-          <td class="px-3 py-3 font-black text-vr-navy">${idx + 1}</td>
-          <td class="px-3 py-3 font-mono font-bold">#${t.bib}</td>
-          <td class="px-3 py-3 font-bold">${t.name}<div class="text-[11px] font-normal text-slate-500">${t.members || ''}</div></td>
-          <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-vr-navy text-xs font-bold">${t.cat}</span></td>
-          <td class="px-3 py-3 text-center font-mono font-black text-vr-navy">${t.points || 0}</td>
-          <td class="px-3 py-3 text-center font-mono">${t.time || '—'}</td>
-          <td class="px-3 py-3 text-center font-mono text-rose-600">${t.penalty || '00:00'}</td>
-          <td class="px-3 py-3 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">${t.status || 'Inscrit'}</span></td>
-        </tr>
-      `).join('');
-    }
-
-    function populateSuiviSelect() {
-      const raid = getActiveRaid();
-      const teams = raid?.teams || [];
-      const sel = document.getElementById('suivi-team-select');
-      sel.innerHTML = teams.map(t => `<option value="${t.id}">#${t.bib} - ${t.name}</option>`).join('');
-      if (!selectedSuiviTeamId && teams.length) selectedSuiviTeamId = teams[0].id;
-      if (selectedSuiviTeamId) sel.value = selectedSuiviTeamId;
-    }
-
-    function renderSuiviSearch() {
-      const raid = getActiveRaid();
-      const q = document.getElementById('suivi-search-input').value.trim().toLowerCase();
-      const res = document.getElementById('suivi-search-results');
-      if (!q) { res.innerHTML = ''; return; }
-      const matches = (raid?.teams || []).filter(t => t.name.toLowerCase().includes(q) || String(t.bib).toLowerCase().includes(q));
-      res.innerHTML = matches.map(t => `
-        <button onclick="selectedSuiviTeamId='${t.id}';document.getElementById('suivi-team-select').value='${t.id}';document.getElementById('suivi-search-results').innerHTML='';renderSuiviDetail();"
-          class="w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-indigo-50 text-xs font-bold text-vr-navy border border-slate-200">
-          #${t.bib} — ${t.name} (${t.cat})
-        </button>
-      `).join('');
-    }
-
-    function renderSuiviDetail() {
-      const raid = getActiveRaid();
-      const teams = raid?.teams || [];
-      const container = document.getElementById('suivi-detail-container');
-      const team = teams.find(t => t.id === selectedSuiviTeamId);
-      if (!team) {
-        container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">Sélectionnez une équipe pour voir ses détails.</div>`;
-        return;
-      }
-      const sorted = [...teams].sort((a, b) => (b.points || 0) - (a.points || 0));
-      const rank = sorted.findIndex(t => t.id === team.id) + 1;
-      const sections = (raid?.items || []).filter(it => it.kind === 'section');
-
-      container.innerHTML = `
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span class="px-2.5 py-0.5 rounded-full bg-vr-navy text-white text-xs font-bold">Dossard #${team.bib}</span>
-              <h3 class="text-2xl font-black text-vr-navy mt-1">${team.name}</h3>
-              <p class="text-xs text-slate-500">${team.members || ''} &bull; ${team.cat}</p>
-            </div>
-            <div class="flex gap-3 text-center">
-              <div class="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200">
-                <p class="text-[10px] font-bold text-slate-400 uppercase">Rang</p>
-                <p class="text-xl font-black text-vr-navy">${rank}<sup>e</sup></p>
-              </div>
-              <div class="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-200">
-                <p class="text-[10px] font-bold text-indigo-400 uppercase">Points</p>
-                <p class="text-xl font-black text-vr-navy">${team.points || 0}</p>
-              </div>
-              <div class="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200">
-                <p class="text-[10px] font-bold text-slate-400 uppercase">Temps</p>
-                <p class="text-xl font-black font-mono text-vr-navy">${team.time || '—'}</p>
-              </div>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            ${sections.map(s => {
-              const found = (team.details && team.details[s.id]) || [];
-              return `
-                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                  <div class="flex justify-between items-center mb-1">
-                    <span class="font-bold text-xs text-vr-navy">${s.name}</span>
-                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200">${s.type}</span>
-                  </div>
-                  <p class="text-xs text-slate-600">Balises validées : <b>${found.length}</b> / ${(s.balises || []).length}</p>
-                </div>
-              `;
-            }).join('') || '<p class="text-xs text-slate-500">Aucune section configurée.</p>'}
-          </div>
-        </div>
-      `;
-    }
-
-    function initOrUpdatePublicMap() {
-      if (!window.L) return;
-      if (!publicMap) {
-        publicMap = L.map('public-map').setView([46.7540, -1.5290], 11);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(publicMap);
-        publicMarkersLayer = L.layerGroup().addTo(publicMap);
-      }
-      publicMap.invalidateSize();
-      publicMarkersLayer.clearLayers();
-
-      const raid = getActiveRaid();
-      const visiblePcs = (raid?.items || []).filter(it => it.kind === 'pc' && it.visible && !isNaN(parseFloat(it.lat)) && !isNaN(parseFloat(it.lng)));
-      document.getElementById('public-pc-count').textContent = visiblePcs.length;
-
-      const bounds = [];
-      visiblePcs.forEach(pc => {
-        const lat = parseFloat(pc.lat), lng = parseFloat(pc.lng);
-        bounds.push([lat, lng]);
-        L.marker([lat, lng]).addTo(publicMarkersLayer)
-          .bindPopup(`<b>PC ${pc.pcNumber} — ${pc.name}</b><br/>${pc.locationName || ''}<br/>Resp. : ${pc.responsable || '—'}`);
-      });
-      if (bounds.length) publicMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
-    }
-
-    // ================= 2. ORGANISATION DU RAID =================
-    function saveRaidGlobalTimes() {
-      const raid = getActiveRaid();
-      raid.config.startTime = document.getElementById('raid-start-time').value || '09:00';
-      raid.config.endTime = document.getElementById('raid-end-time').value || '17:00';
-      saveState();
-      renderOrganisationTable();
-      showToast('Horaires globaux enregistrés', 'success');
-    }
-
-    function escapeHtmlPdf(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function printRaidPdf(mode) {
+    function renderHeaderAndAccueil() {
       const raid = getActiveRaid();
       if (!raid) return;
+      document.getElementById('header-raid-name').textContent = raid.name;
+      renderAccueil();
+    }
+
+    function renderAccueil() {
+      const raid = getActiveRaid();
+      if (!raid) return;
+      document.getElementById('accueil-raid-title').textContent = raid.name;
+      document.getElementById('accueil-raid-date').textContent = raid.date || '—';
+      document.getElementById('accueil-raid-start').textContent = (raid.config && raid.config.startTime) || '08:00';
+      document.getElementById('accueil-raid-end').textContent = (raid.config && raid.config.endTime) || '18:00';
       const items = raid.items || [];
-      const startMin = parseTimeToMin(raid.config.startTime) ?? 540;
-      const nowStr = new Date().toLocaleString('fr-FR');
-
-      const titles = {
-        raidbook: 'Raid Book — Organisation complète (Sections + PC)',
-        resppc: 'Fiche Responsables PC — Tous les PC Courses',
-        balises: 'Récapitulatif des Balises & Codes — Sections',
-        suiveur: 'Raid Book Suiveur — PC Courses ouverts au public'
-      };
-
-      let bodyHtml = '';
-      if (mode === 'raidbook') {
-        let secCounter = 0;
-        let cumulKmMin = 0, cumulKmMax = 0;
-        let cumulDurFull = 0, cumulDurMed = 0, cumulDurMini = 0;
-        const rows = items.map(it => {
-          if (it.kind === 'pc') {
-            return `
-              <tr class="pc-row">
-                <td><strong>PC ${escapeHtmlPdf(it.pcNumber)}</strong></td>
-                <td colspan="2"><strong>${escapeHtmlPdf(it.name)}</strong><div class="sub">Resp. : ${escapeHtmlPdf(it.responsable || '—')} &bull; Bénévoles : ${escapeHtmlPdf(it.volunteers ?? 0)}</div></td>
-                <td colspan="8" style="color:#cbd5e1;font-style:italic;">PC Course (localisation masquée sur le Raid Book)</td>
-              </tr>`;
-          }
-          secCounter++;
-          const kmMin = parseFloat(it.kmMin) || 0;
-          const kmMax = parseFloat(it.kmMax) || 0;
-          const p = it.parcours || { full: true, medium: true, mini: true };
-          const nbBalises = (it.balises || []).length;
-          const pts = (it.balises || []).reduce((acc, b) => acc + (parseInt(b.points, 10) || 1), 0);
-          const durF = parseInt(it.durFull, 10) || 0;
-          const durM = it.lockDurations ? durF : (parseInt(it.durMedium, 10) || 0);
-          const durMi = it.lockDurations ? durF : (parseInt(it.durMini, 10) || 0);
-          cumulKmMin += kmMin; cumulKmMax += kmMax;
-          if (p.full) cumulDurFull += durF;
-          if (p.medium) cumulDurMed += durM;
-          if (p.mini) cumulDurMini += durMi;
-          const pTxt = [p.full ? 'F' : '', p.medium ? 'M' : '', p.mini ? 'Mi' : ''].filter(Boolean).join('/');
-          const rowClass = (kmMin === 0 && kmMax === 0)
-            ? 'sec-yellow'
-            : (kmMin === 0 && kmMax > 0)
-              ? 'sec-orange'
-              : (kmMin !== kmMax)
-                ? 'sec-gray'
-                : 'sec-white';
-          return `
-            <tr class="${rowClass}">
-              <td><strong>S${secCounter}</strong></td>
-              <td><strong>${escapeHtmlPdf(it.name)}</strong> <span class="badge">${escapeHtmlPdf(pTxt)}</span></td>
-              <td>${escapeHtmlPdf(it.type)}</td>
-              <td class="right">${kmMin.toFixed(1)} / ${kmMax.toFixed(1)}</td>
-              <td class="right">${cumulKmMin.toFixed(1)} / ${cumulKmMax.toFixed(1)}</td>
-              <td class="center">${p.full ? `${formatMinToTime(startMin + cumulDurFull)} (${durF}m)` : '—'}</td>
-              <td class="center">${p.medium ? `${formatMinToTime(startMin + cumulDurMed)} (${durM}m)` : '—'}</td>
-              <td class="center">${p.mini ? `${formatMinToTime(startMin + cumulDurMini)} (${durMi}m)` : '—'}</td>
-              <td class="center"><span class="open">${escapeHtmlPdf(it.openTime || '—')}</span> / <span class="close">${escapeHtmlPdf(it.closeTime || '—')}</span></td>
-              <td class="center">${nbBalises}</td>
-              <td class="center">${pts}</td>
-            </tr>`;
-        }).join('');
-        bodyHtml = `
-          <table>
-            <thead>
-              <tr>
-                <th>N°</th><th>Nom / Parcours</th><th>Activité</th>
-                <th class="right">Km Min/Max</th><th class="right">Cumul</th>
-                <th class="center">Full</th><th class="center">Medium</th><th class="center">Mini</th>
-                <th class="center">Ouv / Ferm</th><th class="center">Balises</th><th class="center">Points</th>
-              </tr>
-            </thead>
-            <tbody>${rows || '<tr><td colspan="11" class="center">Aucun élément</td></tr>'}</tbody>
-          </table>`;
-      } else if (mode === 'resppc') {
-        const pcs = items.filter(it => it.kind === 'pc');
-        const rows = pcs.map(pc => {
-          const coords = (!isNaN(parseFloat(pc.lat)) && !isNaN(parseFloat(pc.lng)))
-            ? `${Number(pc.lat).toFixed(5)}, ${Number(pc.lng).toFixed(5)}`
-            : '—';
-          return `
-            <tr>
-              <td><strong>PC ${escapeHtmlPdf(pc.pcNumber)}</strong></td>
-              <td><strong>${escapeHtmlPdf(pc.name)}</strong></td>
-              <td>${escapeHtmlPdf(pc.responsable || '—')}</td>
-              <td class="center">${escapeHtmlPdf(pc.volunteers ?? 0)}</td>
-              <td>${escapeHtmlPdf(pc.locationName || '—')}</td>
-              <td class="mono">${coords}</td>
-              <td class="center">${pc.visible ? 'Visible' : 'Masqué'}</td>
-            </tr>`;
-        }).join('');
-        bodyHtml = `
-          <table>
-            <thead>
-              <tr>
-                <th>N° PC</th><th>Nom du PC</th><th>Responsable</th>
-                <th class="center">Bénévoles</th><th>Lieu</th><th>Coordonnées GPS</th><th class="center">Visibilité</th>
-              </tr>
-            </thead>
-            <tbody>${rows || '<tr><td colspan="7" class="center">Aucun PC à afficher</td></tr>'}</tbody>
-          </table>`;
-      } else if (mode === 'suiveur') {
-        // Pré-calcul des numéros et horaires (début/fin) de chaque section dans l'ordre du raid
-        let sIdx = 0;
-        let curMinFull = startMin;
-        const enriched = items.map(it => {
-          if (it.kind === 'pc') return { ...it, _isPc: true };
-          sIdx++;
-          const durF = parseInt(it.durFull, 10) || 0;
-          const p = it.parcours || { full: true, medium: true, mini: true };
-          const secStart = formatMinToTime(curMinFull);
-          const secEnd = formatMinToTime(curMinFull + (p.full ? durF : 0));
-          if (p.full) curMinFull += durF;
-          return { ...it, _isPc: false, _secNum: 'S' + sIdx, _secStart: secStart, _secEnd: secEnd };
-        });
-
-        const rows = enriched.map((it, idx) => {
-          if (!it._isPc || !it.visible) return '';
-          let prevSec = null;
-          for (let j = idx - 1; j >= 0; j--) {
-            if (!enriched[j]._isPc) { prevSec = enriched[j]; break; }
-          }
-          let nextSec = null;
-          for (let j = idx + 1; j < enriched.length; j++) {
-            if (!enriched[j]._isPc) { nextSec = enriched[j]; break; }
-          }
-          const coords = (!isNaN(parseFloat(it.lat)) && !isNaN(parseFloat(it.lng)))
-            ? `${Number(it.lat).toFixed(5)}, ${Number(it.lng).toFixed(5)}`
-            : '—';
-          const prevTxt = prevSec
-            ? `<b>${prevSec._secNum}</b> (${escapeHtmlPdf(prevSec.name)})<br/><span class="mono">Fin : <b>${prevSec._secEnd}</b></span>`
-            : '—';
-          const nextTxt = nextSec
-            ? `<b>${nextSec._secNum}</b> (${escapeHtmlPdf(nextSec.name)})<br/><span class="mono">Début : <b>${nextSec._secStart}</b></span>`
-            : '—';
-          return `
-            <tr>
-              <td><strong>PC ${escapeHtmlPdf(it.pcNumber)}</strong></td>
-              <td><strong>${escapeHtmlPdf(it.name)}</strong></td>
-              <td>${escapeHtmlPdf(it.responsable || '—')}</td>
-              <td>${prevTxt}</td>
-              <td>${nextTxt}</td>
-              <td>${escapeHtmlPdf(it.locationName || '—')}</td>
-              <td class="mono">${coords}</td>
-            </tr>`;
-        }).join('');
-        bodyHtml = `
-          <table>
-            <thead>
-              <tr>
-                <th>N° PC</th><th>Nom du PC</th><th>Responsable</th>
-                <th>Section précédente (Fin)</th><th>Section suivante (Début)</th>
-                <th>Lieu</th><th>Coordonnées GPS</th>
-              </tr>
-            </thead>
-            <tbody>${rows || '<tr><td colspan="7" class="center">Aucun PC visible à afficher</td></tr>'}</tbody>
-          </table>`;
-      } else if (mode === 'balises') {
-        const sections = items.filter(it => it.kind === 'section');
-        const blocksHtml = sections.map((sec, idx) => {
-          const balises = Array.isArray(sec.balises) ? sec.balises : [];
-          const totalPts = balises.reduce((a, b) => a + (parseInt(b.points, 10) || 1), 0);
-          const p = sec.parcours || { full: true, medium: true, mini: true };
-          const pTxt = [p.full ? 'Full' : '', p.medium ? 'Medium' : '', p.mini ? 'Mini' : ''].filter(Boolean).join(' / ');
-          const bRows = balises.map(b => `
-            <tr>
-              <td class="mono"><strong>${escapeHtmlPdf(b.num || '—')}</strong></td>
-              <td class="mono">${escapeHtmlPdf(b.code || '—')}</td>
-              <td class="center"><strong>${escapeHtmlPdf(b.points ?? 1)}</strong></td>
-            </tr>`).join('');
-          return `
-            <div class="sec-block">
-              <h3>S${idx + 1} — ${escapeHtmlPdf(sec.name)} <span class="badge">${escapeHtmlPdf(sec.type)}</span> <span class="badge">${escapeHtmlPdf(pTxt)}</span></h3>
-              <p class="meta">Balises : <b>${balises.length}</b> &bull; Total points : <b>${totalPts}</b> &bull; Km : <b>${(parseFloat(sec.kmMin) || 0).toFixed(1)} / ${(parseFloat(sec.kmMax) || 0).toFixed(1)}</b></p>
-              <table>
-                <thead><tr><th>N° Balise</th><th>Code Balise</th><th class="center">Points</th></tr></thead>
-                <tbody>${bRows || '<tr><td colspan="3" class="center">Aucune balise définie</td></tr>'}</tbody>
-              </table>
-            </div>`;
-        }).join('') || '<p>Aucune section configurée.</p>';
-        bodyHtml = `<div class="balises-grid">${blocksHtml}</div>`;
-      }
-
-      const htmlDoc = `<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <title>${escapeHtmlPdf(titles[mode])} — ${escapeHtmlPdf(raid.name)}</title>
-  <style>
-    @page { size: A4 landscape; margin: 12mm; }
-    body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; font-size: 11px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #232A7A; padding-bottom: 8px; margin-bottom: 14px; }
-    .header h1 { margin: 0; font-size: 18px; color: #232A7A; }
-    .header p { margin: 2px 0 0; font-size: 11px; color: #475569; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 7px; text-align: left; vertical-align: middle; }
-    th { background: #232A7A; color: #fff; font-size: 10px; text-transform: uppercase; }
-    tr.pc-row td { background: #111827; color: #fff; border-color: #374151; }
-    tr.sec-yellow td { background: #fde047; }
-    tr.sec-orange td { background: #fdba74; }
-    tr.sec-gray td { background: #cbd5e1; }
-    tr.sec-white td { background: #ffffff; }
-    .right { text-align: right; }
-    .center { text-align: center; }
-    .mono { font-family: monospace; }
-    .sub { font-size: 10px; color: #cbd5e1; margin-top: 2px; }
-    .badge { display: inline-block; padding: 1px 5px; border-radius: 4px; background: #e0e7ff; color: #232A7A; font-size: 9px; font-weight: bold; }
-    .open { color: #1d4ed8; font-weight: bold; }
-    .close { color: #b91c1c; font-weight: bold; }
-    .balises-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: start; }
-    .sec-block { break-inside: avoid; margin-bottom: 0; border: 1px solid #cbd5e1; padding: 6px; border-radius: 6px; }
-    .sec-block h3 { margin: 0 0 3px; font-size: 11px; color: #232A7A; }
-    .sec-block .meta { margin: 0 0 5px; font-size: 9px; color: #475569; }
-    .sec-block table { margin-bottom: 0; font-size: 10px; }
-    .sec-block th, .sec-block td { padding: 3px 5px; }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div>
-      <h1>${escapeHtmlPdf(titles[mode])}</h1>
-      <p><b>${escapeHtmlPdf(raid.name)}</b>${raid.date ? ' &bull; ' + escapeHtmlPdf(raid.date) : ''} &bull; Horaires : ${escapeHtmlPdf(raid.config.startTime || '—')} → ${escapeHtmlPdf(raid.config.endTime || '—')}</p>
-    </div>
-    <div style="text-align:right;font-size:10px;color:#64748b;">Généré le ${escapeHtmlPdf(nowStr)}</div>
-  </div>
-  ${bodyHtml}
-</body>
-</html>`;
-
-      const win = window.open('', '_blank', 'width=1100,height=750');
-      if (!win) {
-        showToast('Autorisez les fenêtres pop-up pour imprimer en PDF.', 'error');
-        return;
-      }
-      win.document.open();
-      win.document.write(htmlDoc);
-      win.document.close();
-      win.focus();
-      setTimeout(() => { win.print(); }, 250);
-    }
-
-    function moveItem(index, dir) {
-      const raid = getActiveRaid();
-      const target = index + dir;
-      if (target < 0 || target >= raid.items.length) return;
-      const tmp = raid.items[index];
-      raid.items[index] = raid.items[target];
-      raid.items[target] = tmp;
-      saveState();
-      renderOrganisationTable();
-    }
-
-    function duplicatePc(index) {
-      const raid = getActiveRaid();
-      const orig = raid.items[index];
-      if (!orig || orig.kind !== 'pc') return;
-      const copy = { ...JSON.parse(JSON.stringify(orig)), id: 'pc-' + Date.now() };
-      raid.items.splice(index + 1, 0, copy);
-      saveState();
-      renderOrganisationTable();
-      showToast(`PC ${orig.pcNumber} dupliqué (même numéro conservé)`, 'success');
-    }
-
-    function deleteItem(id) {
-      const raid = getActiveRaid();
-      raid.items = raid.items.filter(it => it.id !== id);
-      saveState();
-      renderOrganisationTable();
-      showToast('Élément supprimé', 'info');
-    }
-
-    function getSectionRowBg(kmMin, kmMax) {
-      if (kmMin === 0 && kmMax === 0) return 'bg-yellow-300';
-      if (kmMin === 0 && kmMax > 0) return 'bg-orange-300';
-      if (kmMin !== kmMax) return 'bg-slate-300';
-      return 'bg-white';
+      document.getElementById('stat-sections').textContent = items.filter(i => i.kind === 'section').length;
+      document.getElementById('stat-pcs').textContent = items.filter(i => i.kind === 'pc').length;
+      document.getElementById('stat-volunteers').textContent = ensureVolunteersArray(raid).length;
+      document.getElementById('stat-teams').textContent = (raid.teams || []).length;
     }
 
     function renderOrganisationTable() {
       const raid = getActiveRaid();
-      if (!raid) return;
-      document.getElementById('raid-start-time').value = raid.config.startTime || '09:00';
-      document.getElementById('raid-end-time').value = raid.config.endTime || '17:00';
-
+      const body = document.getElementById('organisation-table-body');
+      if (!raid || !body) return;
       const items = raid.items || [];
-      const nbSections = items.filter(it => it.kind === 'section').length;
-      const nbPcs = items.filter(it => it.kind === 'pc').length;
-
-      const summaryEl = document.getElementById('org-sticky-summary');
-      const container = document.getElementById('gestion-items-list');
       if (!items.length) {
-        if (summaryEl) {
-          summaryEl.innerHTML = `<span class="px-2.5 py-0.5 rounded-full bg-vr-navy text-white font-bold">${raid.name}</span><span class="text-slate-600 font-semibold">Horaires : <b>${raid.config.startTime}</b> → <b>${raid.config.endTime}</b></span><span class="text-slate-500">0 section &bull; 0 PC</span>`;
-        }
-        container.innerHTML = `<div class="p-8 text-center text-slate-500">Aucun élément. Ajoutez une Section ou un PC Course.</div>`;
+        body.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Aucune section ni PC Course.</td></tr>`;
         return;
       }
-
-      const startMin = parseTimeToMin(raid.config.startTime) ?? 540;
-      let secCounter = 0;
-      let cumulKmMin = 0, cumulKmMax = 0;
-      let cumulDurFull = 0, cumulDurMed = 0, cumulDurMini = 0;
-
-      const totalsParcours = {
-        full: { kmMin: 0, kmMax: 0, balises: 0, points: 0 },
-        medium: { kmMin: 0, kmMax: 0, balises: 0, points: 0 },
-        mini: { kmMin: 0, kmMax: 0, balises: 0, points: 0 }
+      let secCount = 0;
+      const colorMap = {
+        yellow: 'bg-yellow-300 text-slate-900',
+        orange: 'bg-orange-300 text-slate-900',
+        gray: 'bg-slate-300 text-slate-900',
+        white: 'bg-white text-slate-900'
       };
-
-      const rowsHtml = items.map((it, idx) => {
+      body.innerHTML = items.map((it) => {
         if (it.kind === 'pc') {
-          const upBtn = `<button onclick="moveItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Monter" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-white hover:text-black text-white border border-slate-500 text-xs font-bold disabled:opacity-30">↑</button>`;
-          const downBtn = `<button onclick="moveItem(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} title="Descendre" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-white hover:text-black text-white border border-slate-500 text-xs font-bold disabled:opacity-30">↓</button>`;
-          const visBadge = it.visible
-            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500 text-white text-[10px] font-bold">Visible</span>`
-            : `<span class="px-1.5 py-0.5 rounded bg-slate-600 text-slate-100 text-[10px] font-bold">Masqué</span>`;
-
           return `
-            <tr class="bg-black text-white border-b border-slate-700 hover:bg-slate-900 transition align-middle">
-              <td class="px-2 py-2.5 font-black text-white whitespace-nowrap text-xs">PC ${it.pcNumber}</td>
-              <td class="px-2 py-2.5" colspan="2">
-                <div class="font-bold text-white text-xs sm:text-sm flex items-center gap-1.5 flex-wrap">
-                  <span>${it.name}</span>
-                  ${visBadge}
-                </div>
-                <div class="text-[11px] text-slate-300">
-                  <b>Resp. :</b> ${it.responsable || '—'} &bull; <b>Bénévoles :</b> ${it.volunteers ?? 0}
-                </div>
+            <tr class="bg-slate-900 text-white border-b border-slate-700">
+              <td class="px-3 py-2.5 font-mono font-bold">PC ${it.pcNumber || ''}</td>
+              <td class="px-3 py-2.5 font-bold">${it.name || '—'}</td>
+              <td class="px-3 py-2.5 text-xs">Resp : <strong>${it.responsable || '—'}</strong><br/><span class="text-slate-300">${it.locationName || ''}</span></td>
+              <td class="px-3 py-2.5 text-xs">${it.visible ? '<span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">Visible</span>' : '<span class="px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-bold">Masqué</span>'}</td>
+              <td class="px-3 py-2.5 text-xs text-slate-400">—</td>
+              <td class="px-3 py-2.5 text-center font-mono">${it.volunteers ?? 0} bén.</td>
+              <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                <button onclick="openPcModal('${it.id}')" class="px-2 py-1 rounded bg-white/15 text-white text-xs font-bold mr-1">Modif.</button>
+                <button onclick="duplicateItem('${it.id}')" class="px-2 py-1 rounded bg-white/15 text-white text-xs font-bold mr-1">Dupl.</button>
+                <button onclick="deleteItem('${it.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-xs font-bold">Suppr.</button>
               </td>
-              <td class="px-2 py-2.5 text-[11px] text-slate-200" colspan="5">
-                <b>Lieu :</b> ${it.locationName || '—'}
-                ${(!isNaN(parseFloat(it.lat)) && !isNaN(parseFloat(it.lng))) ? `<span class="font-mono text-slate-400 ml-1">(${Number(it.lat).toFixed(4)}, ${Number(it.lng).toFixed(4)})</span>` : ''}
-              </td>
-              <td class="px-2 py-2.5 text-center text-xs text-slate-400" colspan="3">—</td>
-              <td class="px-2 py-2.5 text-right whitespace-nowrap">
-                <div class="inline-flex items-center gap-1">
-                  ${upBtn}
-                  ${downBtn}
-                  <button onclick="duplicatePc(${idx})" title="Dupliquer ce PC (même numéro)" class="px-2 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">Dupliquer</button>
-                  <button onclick="openPcModal('${it.id}')" class="px-2 py-1 rounded bg-white hover:bg-slate-200 text-black text-[11px] font-bold">Modifier</button>
-                  <button onclick="deleteItem('${it.id}')" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold">Suppr.</button>
-                </div>
-              </td>
-            </tr>
-          `;
+            </tr>`;
         }
-
-        secCounter++;
-        const kmMin = parseFloat(it.kmMin) || 0;
-        const kmMax = parseFloat(it.kmMax) || 0;
+        secCount++;
         const p = it.parcours || { full: true, medium: true, mini: true };
-        const nbBalises = (it.balises || []).length;
-        const pts = (it.balises || []).reduce((acc, b) => acc + (parseInt(b.points, 10) || 1), 0);
-        const durF = parseInt(it.durFull, 10) || 0;
-        const durM = it.lockDurations ? durF : (parseInt(it.durMedium, 10) || 0);
-        const durMi = it.lockDurations ? durF : (parseInt(it.durMini, 10) || 0);
-
-        cumulKmMin += kmMin;
-        cumulKmMax += kmMax;
-        if (p.full) { cumulDurFull += durF; totalsParcours.full.kmMin += kmMin; totalsParcours.full.kmMax += kmMax; totalsParcours.full.balises += nbBalises; totalsParcours.full.points += pts; }
-        if (p.medium) { cumulDurMed += durM; totalsParcours.medium.kmMin += kmMin; totalsParcours.medium.kmMax += kmMax; totalsParcours.medium.balises += nbBalises; totalsParcours.medium.points += pts; }
-        if (p.mini) { cumulDurMini += durMi; totalsParcours.mini.kmMin += kmMin; totalsParcours.mini.kmMax += kmMax; totalsParcours.mini.balises += nbBalises; totalsParcours.mini.points += pts; }
-
-        const bgClass = getSectionRowBg(kmMin, kmMax);
-        const pBadges = [
-          p.full ? `<span class="px-1.5 py-0.5 rounded bg-vr-navy text-white text-[10px] font-bold">F</span>` : '',
-          p.medium ? `<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold">M</span>` : '',
-          p.mini ? `<span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold">Mi</span>` : ''
-        ].filter(Boolean).join(' ');
-
-        const openBadge = it.openTime
-          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-300 text-blue-700 font-bold"><span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>${it.openTime}</span>`
-          : `<span class="text-slate-500">—</span>`;
-        const closeBadge = it.closeTime
-          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-red-50 border border-red-300 text-red-700 font-bold"><span class="w-2 h-2 rounded-full bg-red-600 shrink-0"></span>${it.closeTime}</span>`
-          : `<span class="text-slate-500">—</span>`;
-
-        const upBtn = `<button onclick="moveItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Monter" class="px-1.5 py-1 rounded bg-white hover:bg-vr-navy hover:text-white text-slate-700 border border-slate-300 text-xs font-bold disabled:opacity-30">↑</button>`;
-        const downBtn = `<button onclick="moveItem(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} title="Descendre" class="px-1.5 py-1 rounded bg-white hover:bg-vr-navy hover:text-white text-slate-700 border border-slate-300 text-xs font-bold disabled:opacity-30">↓</button>`;
-
+        const pTxt = [p.full ? 'F' : '', p.medium ? 'M' : '', p.mini ? 'Mi' : ''].filter(Boolean).join(' / ');
+        const rowCls = colorMap[it.color] || colorMap.white;
+        const balCount = Array.isArray(it.balises) ? it.balises.length : 0;
         return `
-          <tr class="${bgClass} border-b border-slate-200 hover:brightness-95 transition align-middle text-xs">
-            <td class="px-2 py-2.5 font-black text-vr-navy whitespace-nowrap">S${secCounter}</td>
-            <td class="px-2 py-2.5">
-              <div class="font-bold text-slate-900">${it.name}</div>
-              <div class="flex items-center gap-1 mt-0.5">${pBadges}</div>
+          <tr class="${rowCls} border-b border-slate-300/80">
+            <td class="px-3 py-2.5 font-mono font-bold">S${secCount}</td>
+            <td class="px-3 py-2.5 font-bold">${it.name || '—'} <span class="ml-1 px-1.5 py-0.5 rounded bg-black/10 text-[10px]">${it.type || ''}</span></td>
+            <td class="px-3 py-2.5 font-mono text-xs">${it.kmMin || 0} – ${it.kmMax || 0} km</td>
+            <td class="px-3 py-2.5 text-xs font-bold">${pTxt || '—'}</td>
+            <td class="px-3 py-2.5 text-xs whitespace-nowrap">
+              ${it.openTime ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold mr-1"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>${it.openTime}</span>` : ''}
+              ${it.closeTime ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-bold"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>${it.closeTime}</span>` : ''}
             </td>
-            <td class="px-2 py-2.5 font-semibold text-slate-700 whitespace-nowrap">${it.type}</td>
-            <td class="px-2 py-2.5 text-right font-mono whitespace-nowrap">${kmMin.toFixed(1)} / ${kmMax.toFixed(1)}</td>
-            <td class="px-2 py-2.5 text-right font-mono text-slate-600 whitespace-nowrap">${cumulKmMin.toFixed(1)} / ${cumulKmMax.toFixed(1)}</td>
-            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap">${p.full ? `${formatMinToTime(startMin + cumulDurFull)} <span class="text-slate-500">(${durF}m)</span>` : '—'}</td>
-            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap">${p.medium ? `${formatMinToTime(startMin + cumulDurMed)} <span class="text-slate-500">(${durM}m)</span>` : '—'}</td>
-            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap">${p.mini ? `${formatMinToTime(startMin + cumulDurMini)} <span class="text-slate-500">(${durMi}m)</span>` : '—'}</td>
-            <td class="px-2 py-2.5 text-center font-mono whitespace-nowrap"><div class="inline-flex items-center gap-1">${openBadge}<span class="text-slate-500">/</span>${closeBadge}</div></td>
-            <td class="px-2 py-2.5 text-center font-mono font-bold text-vr-navy">${nbBalises}</td>
-            <td class="px-2 py-2.5 text-center font-mono font-bold text-indigo-700">${pts}</td>
-            <td class="px-2 py-2.5 text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-1">
-                ${upBtn}
-                ${downBtn}
-                <button onclick="openSectionModal('${it.id}')" class="px-2 py-1 rounded bg-vr-light hover:bg-indigo-100 text-vr-navy text-[11px] font-bold">Modifier</button>
-                <button onclick="deleteItem('${it.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">Suppr.</button>
-              </div>
+            <td class="px-3 py-2.5 text-center font-mono font-bold">${balCount}</td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap">
+              <button onclick="openSectionModal('${it.id}')" class="px-2 py-1 rounded bg-white/80 text-vr-navy text-xs font-bold mr-1">Modif.</button>
+              <button onclick="duplicateItem('${it.id}')" class="px-2 py-1 rounded bg-white/80 text-slate-700 text-xs font-bold mr-1">Dupl.</button>
+              <button onclick="deleteItem('${it.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-xs font-bold">Suppr.</button>
             </td>
-          </tr>
-        `;
+          </tr>`;
       }).join('');
-
-      if (summaryEl) {
-        summaryEl.innerHTML = `
-          <span class="px-2.5 py-0.5 rounded-full bg-vr-navy text-white font-bold">${raid.name}</span>
-          <span class="text-slate-700 font-semibold">Horaires : <b>${raid.config.startTime}</b> → <b>${raid.config.endTime}</b></span>
-          <span class="text-slate-700 font-semibold">${nbSections} section(s) &bull; ${nbPcs} PC</span>
-          <span class="text-vr-navy font-mono font-bold">Full : ${totalsParcours.full.kmMin.toFixed(1)}/${totalsParcours.full.kmMax.toFixed(1)} km</span>
-          <span class="text-indigo-700 font-mono font-bold">Med : ${totalsParcours.medium.kmMin.toFixed(1)}/${totalsParcours.medium.kmMax.toFixed(1)} km</span>
-          <span class="text-sky-700 font-mono font-bold">Mini : ${totalsParcours.mini.kmMin.toFixed(1)}/${totalsParcours.mini.kmMax.toFixed(1)} km</span>
-        `;
-      }
-
-      container.innerHTML = `
-        <table class="w-full min-w-[1100px] text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500 whitespace-nowrap">
-              <th class="px-2 py-3">N°</th>
-              <th class="px-2 py-3">Nom / Parcours</th>
-              <th class="px-2 py-3">Activité</th>
-              <th class="px-2 py-3 text-right">Km Min/Max</th>
-              <th class="px-2 py-3 text-right">Cumul Min/Max</th>
-              <th class="px-2 py-3 text-center">Horaire Full</th>
-              <th class="px-2 py-3 text-center">Horaire Med</th>
-              <th class="px-2 py-3 text-center">Horaire Mini</th>
-              <th class="px-2 py-3 text-center">Portes Ouv/Ferm</th>
-              <th class="px-2 py-3 text-center">Nb balises</th>
-              <th class="px-2 py-3 text-center">Nb points</th>
-              <th class="px-2 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-          <tfoot class="text-[11px] font-bold">
-            <tr class="bg-vr-navy text-white whitespace-nowrap">
-              <td colspan="3" class="px-2 py-2 uppercase">Total Full Raid</td>
-              <td class="px-2 py-2 text-right font-mono">${totalsParcours.full.kmMin.toFixed(1)}/${totalsParcours.full.kmMax.toFixed(1)}</td>
-              <td class="px-2 py-2 text-right font-mono">—</td>
-              <td class="px-2 py-2 text-center font-mono">${formatMinToTime(startMin + cumulDurFull)}</td>
-              <td colspan="3" class="px-2 py-2 text-center"></td>
-              <td class="px-2 py-2 text-center font-mono">${totalsParcours.full.balises}</td>
-              <td class="px-2 py-2 text-center font-mono">${totalsParcours.full.points}</td>
-              <td class="px-2 py-2"></td>
-            </tr>
-            <tr class="bg-indigo-700 text-white whitespace-nowrap">
-              <td colspan="3" class="px-2 py-2 uppercase">Total Medium Raid</td>
-              <td class="px-2 py-2 text-right font-mono">${totalsParcours.medium.kmMin.toFixed(1)}/${totalsParcours.medium.kmMax.toFixed(1)}</td>
-              <td class="px-2 py-2 text-right font-mono">—</td>
-              <td class="px-2 py-2"></td>
-              <td class="px-2 py-2 text-center font-mono">${formatMinToTime(startMin + cumulDurMed)}</td>
-              <td colspan="2" class="px-2 py-2"></td>
-              <td class="px-2 py-2 text-center font-mono">${totalsParcours.medium.balises}</td>
-              <td class="px-2 py-2 text-center font-mono">${totalsParcours.medium.points}</td>
-              <td class="px-2 py-2"></td>
-            </tr>
-            <tr class="bg-sky-700 text-white whitespace-nowrap">
-              <td colspan="3" class="px-2 py-2 uppercase">Total Mini Raid</td>
-              <td class="px-2 py-2 text-right font-mono">${totalsParcours.mini.kmMin.toFixed(1)}/${totalsParcours.mini.kmMax.toFixed(1)}</td>
-              <td class="px-2 py-2 text-right font-mono">—</td>
-              <td colspan="2" class="px-2 py-2"></td>
-              <td class="px-2 py-2 text-center font-mono">${formatMinToTime(startMin + cumulDurMini)}</td>
-              <td class="px-2 py-2"></td>
-              <td class="px-2 py-2 text-center font-mono">${totalsParcours.mini.balises}</td>
-              <td class="px-2 py-2 text-center font-mono">${totalsParcours.mini.points}</td>
-              <td class="px-2 py-2"></td>
-            </tr>
-          </tfoot>
-        </table>
-      `;
     }
 
-    // ---- Modale Section ----
+    function duplicateItem(id) {
+      const raid = getActiveRaid();
+      const idx = raid.items.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const copy = JSON.parse(JSON.stringify(raid.items[idx]));
+      copy.id = (copy.kind === 'pc' ? 'pc-' : 'sec-') + Date.now();
+      raid.items.splice(idx + 1, 0, copy);
+      saveState();
+      renderOrganisationTable();
+      showToast('Élément dupliqué', 'success');
+    }
+
+    function deleteItem(id) {
+      const raid = getActiveRaid();
+      raid.items = raid.items.filter(x => x.id !== id);
+      saveState();
+      renderOrganisationTable();
+      renderAccueil();
+      showToast('Élément supprimé', 'info');
+    }
+
+    // ---- Sections ----
     function openSectionModal(id = null) {
       const raid = getActiveRaid();
-      const sec = id ? raid.items.find(it => it.id === id && it.kind === 'section') : null;
-      document.getElementById('section-modal-title').textContent = sec ? 'Modifier la Section' : 'Nouvelle Section';
+      const sec = id ? raid.items.find(x => x.id === id) : null;
+      document.getElementById('section-modal-title').textContent = sec ? 'Modifier la section' : 'Ajouter une section';
       document.getElementById('sec-id').value = sec ? sec.id : '';
-      document.getElementById('sec-name').value = sec ? sec.name : '';
-      document.getElementById('sec-type').value = sec ? sec.type : 'Trail';
-      document.getElementById('sec-km-min').value = sec ? (sec.kmMin ?? 0) : 0;
-      document.getElementById('sec-km-max').value = sec ? (sec.kmMax ?? 0) : 0;
-      const p = sec?.parcours || { full: true, medium: true, mini: true };
-      document.getElementById('sec-parcours-full').checked = !!p.full;
-      document.getElementById('sec-parcours-medium').checked = !!p.medium;
-      document.getElementById('sec-parcours-mini').checked = !!p.mini;
-      document.getElementById('sec-lock-dur').checked = !!(sec?.lockDurations);
-      document.getElementById('sec-dur-full').value = sec ? (sec.durFull ?? 45) : 45;
-      document.getElementById('sec-dur-medium').value = sec ? (sec.durMedium ?? 45) : 45;
-      document.getElementById('sec-dur-mini').value = sec ? (sec.durMini ?? 45) : 45;
+      document.getElementById('sec-name').value = sec ? (sec.name || '') : '';
+      document.getElementById('sec-type').value = sec ? (sec.type || '') : '';
+      document.getElementById('sec-color').value = sec ? (sec.color || 'white') : 'white';
+      document.getElementById('sec-km-min').value = sec ? (sec.kmMin ?? '') : '';
+      document.getElementById('sec-km-max').value = sec ? (sec.kmMax ?? '') : '';
+      const p = (sec && sec.parcours) || { full: true, medium: true, mini: true };
+      document.getElementById('sec-p-full').checked = !!p.full;
+      document.getElementById('sec-p-medium').checked = !!p.medium;
+      document.getElementById('sec-p-mini').checked = !!p.mini;
       document.getElementById('sec-open-time').value = sec ? (sec.openTime || '') : '';
       document.getElementById('sec-close-time').value = sec ? (sec.closeTime || '') : '';
-      toggleLockDurations();
+      document.getElementById('sec-poseur-team').value = sec ? (sec.poseurTeam || '') : '';
+      document.getElementById('sec-poseur-time').value = sec ? (sec.poseurTime || '') : '';
+      document.getElementById('sec-poseur-duration').value = sec ? (sec.poseurDuration || '') : '';
+      document.getElementById('sec-depose-team').value = sec ? (sec.deposeTeam || '') : '';
+      document.getElementById('sec-depose-time').value = sec ? (sec.deposeTime || '') : '';
+      document.getElementById('sec-depose-duration').value = sec ? (sec.deposeDuration || '') : '';
 
-      const c = document.getElementById('sec-balises-container');
-      c.innerHTML = '';
-      (sec?.balises || []).forEach(b => addBaliseRow(b.num, b.code, b.points));
+      const container = document.getElementById('sec-balises-container');
+      container.innerHTML = '';
+      ((sec && sec.balises) || []).forEach(b => addBaliseRow(b));
 
       const m = document.getElementById('section-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function addBaliseRow(b = { num: '', code: '', points: 1 }) {
+      const container = document.getElementById('sec-balises-container');
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-7 gap-2 items-center balise-row';
+      row.innerHTML = `
+        <input type="text" value="${b.num || ''}" placeholder="N°" class="b-num col-span-2 px-2 py-1 rounded-lg border border-slate-300 text-xs font-mono" />
+        <input type="text" value="${b.code || ''}" placeholder="Code" class="b-code col-span-2 px-2 py-1 rounded-lg border border-slate-300 text-xs font-mono" />
+        <input type="number" min="1" value="${b.points ?? 1}" placeholder="Pts" class="b-pts col-span-2 px-2 py-1 rounded-lg border border-slate-300 text-xs font-mono" />
+        <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 font-bold text-xs">✕</button>`;
+      container.appendChild(row);
     }
 
     function closeSectionModal() {
@@ -1795,401 +969,606 @@
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
-    function toggleLockDurations() {
-      const locked = document.getElementById('sec-lock-dur').checked;
-      document.getElementById('sec-dur-medium').disabled = locked;
-      document.getElementById('sec-dur-mini').disabled = locked;
-      if (locked) syncLockedDurations();
-    }
-
-    function syncLockedDurations() {
-      if (!document.getElementById('sec-lock-dur').checked) return;
-      const v = document.getElementById('sec-dur-full').value;
-      document.getElementById('sec-dur-medium').value = v;
-      document.getElementById('sec-dur-mini').value = v;
-    }
-
-    function addBaliseRow(num = '', code = '', points = 1) {
-      const c = document.getElementById('sec-balises-container');
-      if (c.children.length >= 40) { showToast('Maximum 40 balises par section.', 'error'); return; }
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-2 balise-row';
-      row.innerHTML = `
-        <input type="text" value="${num}" placeholder="N° balise" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono b-num" />
-        <input type="text" value="${code}" placeholder="Code" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono b-code" />
-        <input type="number" min="1" max="10" value="${points}" title="Points (1 à 10)" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono font-bold text-vr-navy b-pts" />
-        <button onclick="this.parentElement.remove()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
-      `;
-      c.appendChild(row);
-    }
-
     function saveSectionForm() {
       const raid = getActiveRaid();
       const id = document.getElementById('sec-id').value || ('sec-' + Date.now());
       const name = document.getElementById('sec-name').value.trim();
-      if (!name) { showToast('Le nom de la section est requis.', 'error'); return; }
+      if (!name) { showToast('Le nom de la section est obligatoire.', 'error'); return; }
       const balises = Array.from(document.querySelectorAll('#sec-balises-container .balise-row')).map(r => ({
         num: r.querySelector('.b-num').value.trim(),
         code: r.querySelector('.b-code').value.trim(),
-        points: Math.min(10, Math.max(1, parseInt(r.querySelector('.b-pts').value, 10) || 1))
-      }));
-      const durF = parseInt(document.getElementById('sec-dur-full').value, 10) || 0;
-      const locked = document.getElementById('sec-lock-dur').checked;
+        points: parseInt(r.querySelector('.b-pts').value, 10) || 1
+      })).filter(b => b.num || b.code);
+
       const data = {
         id, kind: 'section', name,
-        type: document.getElementById('sec-type').value,
+        type: document.getElementById('sec-type').value.trim(),
+        color: document.getElementById('sec-color').value,
         kmMin: parseFloat(document.getElementById('sec-km-min').value) || 0,
         kmMax: parseFloat(document.getElementById('sec-km-max').value) || 0,
         parcours: {
-          full: document.getElementById('sec-parcours-full').checked,
-          medium: document.getElementById('sec-parcours-medium').checked,
-          mini: document.getElementById('sec-parcours-mini').checked
+          full: document.getElementById('sec-p-full').checked,
+          medium: document.getElementById('sec-p-medium').checked,
+          mini: document.getElementById('sec-p-mini').checked
         },
-        lockDurations: locked,
-        durFull: durF,
-        durMedium: locked ? durF : (parseInt(document.getElementById('sec-dur-medium').value, 10) || 0),
-        durMini: locked ? durF : (parseInt(document.getElementById('sec-dur-mini').value, 10) || 0),
         openTime: document.getElementById('sec-open-time').value,
         closeTime: document.getElementById('sec-close-time').value,
+        poseurTeam: document.getElementById('sec-poseur-team').value,
+        poseurTime: document.getElementById('sec-poseur-time').value,
+        poseurDuration: document.getElementById('sec-poseur-duration').value,
+        deposeTeam: document.getElementById('sec-depose-team').value,
+        deposeTime: document.getElementById('sec-depose-time').value,
+        deposeDuration: document.getElementById('sec-depose-duration').value,
         balises
       };
-      const idx = raid.items.findIndex(it => it.id === id);
+      const idx = raid.items.findIndex(x => x.id === id);
       if (idx >= 0) raid.items[idx] = data;
       else raid.items.push(data);
       saveState();
       closeSectionModal();
       renderOrganisationTable();
+      renderAccueil();
       showToast('Section enregistrée', 'success');
     }
 
-    // ---- Modale PC Course ----
-    function getNextPcNumber() {
-      const raid = getActiveRaid();
-      const nums = raid.items.filter(it => it.kind === 'pc').map(it => parseInt(it.pcNumber, 10) || 0);
-      return nums.length ? Math.max(...nums) + 1 : 1;
-    }
-
+    // ---- PC Courses + Recherche / Ajout bénévole ----
     function openPcModal(id = null) {
       const raid = getActiveRaid();
-      const pc = id ? raid.items.find(it => it.id === id && it.kind === 'pc') : null;
-      document.getElementById('pc-modal-title').textContent = pc ? 'Modifier le PC Course' : 'Nouveau PC Course';
+      const pc = id ? raid.items.find(x => x.id === id) : null;
+      document.getElementById('pc-modal-title').textContent = pc ? 'Modifier le PC Course' : 'Ajouter un PC Course';
       document.getElementById('pc-id').value = pc ? pc.id : '';
-      document.getElementById('pc-number').value = pc ? pc.pcNumber : getNextPcNumber();
-      document.getElementById('pc-name').value = pc ? pc.name : '';
-      document.getElementById('pc-resp').value = pc ? (pc.responsable || '') : '';
-      document.getElementById('pc-volunteers').value = pc ? (pc.volunteers ?? 0) : 0;
-      document.getElementById('pc-location-name').value = pc ? (pc.locationName || '') : '';
-      document.getElementById('pc-lat').value = pc ? (pc.lat ?? '') : '';
-      document.getElementById('pc-lng').value = pc ? (pc.lng ?? '') : '';
+      const nextNum = (raid.items || []).filter(i => i.kind === 'pc').length + 1;
+      document.getElementById('pc-number').value = pc ? (pc.pcNumber || nextNum) : nextNum;
+      document.getElementById('pc-name').value = pc ? (pc.name || '') : '';
+      document.getElementById('pc-responsable').value = pc ? (pc.responsable || '') : '';
+      document.getElementById('pc-volunteers').value = pc ? (pc.volunteers ?? 2) : 2;
       document.getElementById('pc-visible').checked = pc ? !!pc.visible : true;
+      document.getElementById('pc-location').value = pc ? (pc.locationName || '') : '';
+      document.getElementById('pc-volunteer-dropdown').classList.add('hidden');
       const m = document.getElementById('pc-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
-      refreshIcons();
     }
 
     function closePcModal() {
+      document.getElementById('pc-volunteer-dropdown').classList.add('hidden');
       const m = document.getElementById('pc-modal');
       m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function renderPcVolunteerDropdown() {
+      const raid = getActiveRaid();
+      const vols = ensureVolunteersArray(raid);
+      const q = (document.getElementById('pc-responsable').value || '').trim().toLowerCase();
+      const dd = document.getElementById('pc-volunteer-dropdown');
+      const filtered = vols.filter(v => {
+        const full = `${v.firstName || ''} ${v.lastName || ''} ${v.type || ''}`.toLowerCase();
+        return !q || full.includes(q);
+      });
+      dd.innerHTML = filtered.map(v => {
+        const label = `${v.firstName || ''} ${v.lastName || ''}`.trim();
+        return `<button type="button" onclick="selectPcVolunteer('${label.replace(/'/g, "\\'")}')"
+          class="w-full text-left px-3 py-2 text-xs hover:bg-vr-light border-b border-slate-100 flex items-center justify-between">
+          <span class="font-bold text-slate-800">${label}</span>
+          <span class="text-[10px] text-slate-500">${v.type || ''}</span>
+        </button>`;
+      }).join('') +
+      `<button type="button" onclick="openVolunteerModalFromPc()"
+        class="w-full text-left px-3 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100">
+        + Ajouter un nouveau bénévole
+      </button>`;
+      dd.classList.remove('hidden');
+    }
+
+    function selectPcVolunteer(fullName) {
+      document.getElementById('pc-responsable').value = fullName;
+      document.getElementById('pc-volunteer-dropdown').classList.add('hidden');
+    }
+
+    function openVolunteerModalFromPc() {
+      pendingVolunteerToPc = true;
+      document.getElementById('pc-volunteer-dropdown').classList.add('hidden');
+      openVolunteerModal();
+      document.getElementById('vol-type').value = 'Responsable PC';
     }
 
     function savePcForm() {
       const raid = getActiveRaid();
       const id = document.getElementById('pc-id').value || ('pc-' + Date.now());
       const name = document.getElementById('pc-name').value.trim();
-      if (!name) { showToast('Le nom du PC est requis.', 'error'); return; }
+      if (!name) { showToast('Le nom du PC est obligatoire.', 'error'); return; }
       const data = {
         id, kind: 'pc',
         pcNumber: parseInt(document.getElementById('pc-number').value, 10) || 1,
         name,
-        responsable: document.getElementById('pc-resp').value.trim(),
+        responsable: document.getElementById('pc-responsable').value.trim(),
         volunteers: parseInt(document.getElementById('pc-volunteers').value, 10) || 0,
-        locationName: document.getElementById('pc-location-name').value.trim(),
-        lat: parseFloat(document.getElementById('pc-lat').value),
-        lng: parseFloat(document.getElementById('pc-lng').value),
-        visible: document.getElementById('pc-visible').checked
+        visible: document.getElementById('pc-visible').checked,
+        locationName: document.getElementById('pc-location').value.trim()
       };
-      const idx = raid.items.findIndex(it => it.id === id);
+      const idx = raid.items.findIndex(x => x.id === id);
       if (idx >= 0) raid.items[idx] = data;
       else raid.items.push(data);
       saveState();
       closePcModal();
+      syncPcResponsablesToVolunteers(false);
       renderOrganisationTable();
+      renderAccueil();
       showToast('PC Course enregistré', 'success');
     }
 
-    // ---- Map Picker Nominatim ----
-    function openMapPickerModal() {
-      const m = document.getElementById('map-picker-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-      setTimeout(() => {
-        if (!window.L) return;
-        const initLat = parseFloat(document.getElementById('pc-lat').value) || 46.7540;
-        const initLng = parseFloat(document.getElementById('pc-lng').value) || -1.5290;
-        if (!pickerMap) {
-          pickerMap = L.map('picker-map').setView([initLat, initLng], 12);
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(pickerMap);
-          pickerMap.on('click', (e) => {
-            setPickerMarker(e.latlng.lat, e.latlng.lng);
+    // ---- Bénévoles ----
+    function syncPcResponsablesToVolunteers(showNotification = false) {
+      const raid = getActiveRaid();
+      if (!raid) return;
+      const vols = ensureVolunteersArray(raid);
+      let added = 0;
+      (raid.items || []).filter(it => it.kind === 'pc' && it.responsable && it.responsable.trim()).forEach(pc => {
+        const full = pc.responsable.trim().replace(/\s+/g, ' ');
+        const parts = full.split(' ');
+        const firstName = parts.length > 1 ? parts[0] : '—';
+        const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
+        const exists = vols.some(v =>
+          (v.lastName || '').toLowerCase() === lastName.toLowerCase() &&
+          (v.firstName || '').toLowerCase() === firstName.toLowerCase()
+        );
+        if (!exists) {
+          vols.push({
+            id: 'vol-pc-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+            lastName, firstName, type: 'Responsable PC', phone: ''
           });
-        } else {
-          pickerMap.setView([initLat, initLng], 12);
+          added++;
         }
-        pickerMap.invalidateSize();
-        setPickerMarker(initLat, initLng);
-      }, 150);
-    }
-
-    function setPickerMarker(lat, lng) {
-      pickerTempCoords = { lat, lng };
-      if (pickerMarker) pickerMarker.setLatLng([lat, lng]);
-      else pickerMarker = L.marker([lat, lng]).addTo(pickerMap);
-      document.getElementById('picker-coords-label').textContent = `Lat: ${lat.toFixed(5)}, Lng: ${lng.toFixed(5)}`;
-    }
-
-    async function searchLocationOnMap() {
-      const q = document.getElementById('map-search-input').value.trim();
-      if (!q) return;
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
-        const data = await res.json();
-        if (data && data.length) {
-          const lat = parseFloat(data[0].lat), lng = parseFloat(data[0].lon);
-          pickerMap.setView([lat, lng], 14);
-          setPickerMarker(lat, lng);
-          document.getElementById('pc-location-name').value = data[0].display_name.split(',').slice(0, 3).join(',');
-        } else {
-          showToast('Aucun lieu trouvé.', 'error');
-        }
-      } catch (e) {
-        showToast('Erreur de recherche d’adresse.', 'error');
+      });
+      if (added > 0) saveState();
+      if (showNotification) {
+        renderVolunteers();
+        showToast(added > 0 ? `${added} responsable(s) PC ajouté(s).` : 'Tous les responsables PC sont déjà dans la liste.', 'success');
       }
     }
 
-    function confirmMapPicker() {
-      if (pickerTempCoords) {
-        document.getElementById('pc-lat').value = pickerTempCoords.lat.toFixed(5);
-        document.getElementById('pc-lng').value = pickerTempCoords.lng.toFixed(5);
+    function renderVolunteers() {
+      const raid = getActiveRaid();
+      const vols = ensureVolunteersArray(raid);
+      document.getElementById('volunteers-count').textContent = vols.length;
+      const body = document.getElementById('gestion-volunteers-body');
+      if (!body) return;
+      if (!vols.length) {
+        body.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Aucun bénévole enregistré.</td></tr>`;
+        return;
       }
-      closeMapPickerModal();
+      body.innerHTML = vols.map(v => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50">
+          <td class="px-3 py-2.5 font-bold">${v.lastName || '—'}</td>
+          <td class="px-3 py-2.5">${v.firstName || '—'}</td>
+          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-vr-navy text-xs font-bold">${v.type || '—'}</span></td>
+          <td class="px-3 py-2.5 font-mono text-xs">${v.phone || '—'}</td>
+          <td class="px-3 py-2.5 text-right whitespace-nowrap">
+            <button onclick="openVolunteerModal('${v.id}')" class="px-2 py-1 rounded bg-vr-light text-vr-navy text-xs font-bold mr-1">Modifier</button>
+            <button onclick="deleteVolunteer('${v.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-xs font-bold">Suppr.</button>
+          </td>
+        </tr>`).join('');
     }
 
-    function closeMapPickerModal() {
-      const m = document.getElementById('map-picker-modal');
+    function openVolunteerModal(id = null) {
+      const raid = getActiveRaid();
+      const vols = ensureVolunteersArray(raid);
+      const v = id ? vols.find(x => x.id === id) : null;
+      document.getElementById('volunteer-modal-title').textContent = v ? 'Modifier le bénévole' : 'Ajouter un bénévole';
+      document.getElementById('vol-id').value = v ? v.id : '';
+      document.getElementById('vol-lastname').value = v ? (v.lastName || '') : '';
+      document.getElementById('vol-firstname').value = v ? (v.firstName || '') : '';
+      document.getElementById('vol-type').value = v ? (v.type || '') : '';
+      document.getElementById('vol-phone').value = v ? (v.phone || '') : '';
+      const m = document.getElementById('volunteer-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeVolunteerModal() {
+      pendingVolunteerToPc = false;
+      const m = document.getElementById('volunteer-modal');
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
-    // ---- Inscriptions ----
-    function renderGestionTeams() {
+    function saveVolunteerForm() {
       const raid = getActiveRaid();
-      const teams = raid?.teams || [];
-      document.getElementById('teams-count').textContent = teams.length;
-      const body = document.getElementById('gestion-teams-body');
-      if (!teams.length) {
-        body.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Aucune équipe inscrite.</td></tr>`;
+      const vols = ensureVolunteersArray(raid);
+      const id = document.getElementById('vol-id').value || ('vol-' + Date.now());
+      const lastName = document.getElementById('vol-lastname').value.trim();
+      const firstName = document.getElementById('vol-firstname').value.trim();
+      const type = document.getElementById('vol-type').value.trim();
+      const phone = document.getElementById('vol-phone').value.trim();
+      if (!lastName || !firstName || !type) {
+        showToast('Nom, Prénom et Type de bénévole sont obligatoires.', 'error');
         return;
       }
-      body.innerHTML = teams.map(t => `
-        <tr class="border-b border-slate-100 hover:bg-slate-50">
-          <td class="px-3 py-2.5 font-mono font-bold">#${t.bib}</td>
-          <td class="px-3 py-2.5 font-bold">${t.name}</td>
-          <td class="px-3 py-2.5 text-xs text-slate-600">${t.members || ''}</td>
-          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-vr-navy text-xs font-bold">${t.cat}</span></td>
-          <td class="px-3 py-2.5 font-mono text-xs">${t.chip || '—'}</td>
-          <td class="px-3 py-2.5 text-xs text-slate-600">${t.contact || '—'}</td>
-          <td class="px-3 py-2.5 text-right whitespace-nowrap">
-            <button onclick="openTeamModal('${t.id}')" class="px-2 py-1 rounded bg-vr-light text-vr-navy text-xs font-bold mr-1">Modifier</button>
-            <button onclick="deleteTeam('${t.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-xs font-bold">Suppr.</button>
-          </td>
-        </tr>
-      `).join('');
+      const data = { id, lastName, firstName, type, phone };
+      const idx = vols.findIndex(x => x.id === id);
+      if (idx >= 0) vols[idx] = data;
+      else vols.push(data);
+      saveState();
+
+      const shouldFillPc = pendingVolunteerToPc;
+      closeVolunteerModal();
+      if (shouldFillPc) {
+        document.getElementById('pc-responsable').value = `${firstName} ${lastName}`.trim();
+      }
+      renderVolunteers();
+      renderVolunteerGroups();
+      renderAccueil();
+      showToast('Bénévole enregistré', 'success');
     }
 
-    function openTeamModal(id = null) {
+    function deleteVolunteer(id) {
       const raid = getActiveRaid();
-      const t = id ? raid.teams.find(x => x.id === id) : null;
-      document.getElementById('team-id').value = t ? t.id : '';
-      document.getElementById('team-bib').value = t ? t.bib : '';
-      document.getElementById('team-cat').value = t ? t.cat : 'Homme';
-      document.getElementById('team-name').value = t ? t.name : '';
-      document.getElementById('team-members').value = t ? (t.members || '') : '';
-      document.getElementById('team-chip').value = t ? (t.chip || '') : '';
-      document.getElementById('team-contact').value = t ? (t.contact || '') : '';
-      const m = document.getElementById('team-modal');
+      raid.volunteers = ensureVolunteersArray(raid).filter(x => x.id !== id);
+      ensureVolunteerGroupsArray(raid).forEach(g => {
+        g.memberIds = (g.memberIds || []).filter(mid => mid !== id);
+      });
+      saveState();
+      renderVolunteers();
+      renderVolunteerGroups();
+      renderAccueil();
+      showToast('Bénévole supprimé', 'info');
+    }
+
+    // ---- Groupes de bénévoles ----
+    function renderVolunteerGroups() {
+      const raid = getActiveRaid();
+      const groups = ensureVolunteerGroupsArray(raid);
+      const vols = ensureVolunteersArray(raid);
+      document.getElementById('volunteer-groups-count').textContent = groups.length;
+      const grid = document.getElementById('volunteer-groups-grid');
+      if (!grid) return;
+      if (!groups.length) {
+        grid.innerHTML = `<p class="text-xs text-slate-500 col-span-full py-4 text-center border border-dashed border-slate-300 rounded-xl">Aucun groupe créé pour l'instant.</p>`;
+        return;
+      }
+      grid.innerHTML = groups.map(g => {
+        const members = (g.memberIds || [])
+          .map(mid => vols.find(v => v.id === mid))
+          .filter(Boolean);
+        const badges = members.length
+          ? members.map(m => `<span class="inline-block px-2 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700">${m.firstName} ${m.lastName}</span>`).join(' ')
+          : `<span class="text-xs text-slate-400">Aucun membre sélectionné</span>`;
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-black text-vr-navy text-sm">${g.name}</h4>
+                <p class="text-[11px] text-slate-500">${members.length} bénévole(s)</p>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="openVolunteerGroupModal('${g.id}')" class="px-2 py-1 rounded bg-vr-light text-vr-navy text-[11px] font-bold">Modif.</button>
+                <button onclick="deleteVolunteerGroup('${g.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-[11px] font-bold">Suppr.</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1">${badges}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function openVolunteerGroupModal(id = null) {
+      const raid = getActiveRaid();
+      const groups = ensureVolunteerGroupsArray(raid);
+      const g = id ? groups.find(x => x.id === id) : null;
+      document.getElementById('volunteer-group-modal-title').textContent = g ? 'Modifier le groupe' : 'Créer un groupe';
+      document.getElementById('vg-id').value = g ? g.id : '';
+      document.getElementById('vg-name').value = g ? (g.name || '') : '';
+      document.getElementById('vg-search').value = '';
+      selectedGroupMemberIds = new Set(g ? (g.memberIds || []) : []);
+      renderVolunteerGroupChecklist();
+      const m = document.getElementById('volunteer-group-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
 
+    function renderVolunteerGroupChecklist() {
+      const raid = getActiveRaid();
+      const vols = ensureVolunteersArray(raid);
+      const q = (document.getElementById('vg-search').value || '').trim().toLowerCase();
+      const list = document.getElementById('vg-members-list');
+      const filtered = vols.filter(v => !q || `${v.firstName} ${v.lastName} ${v.type}`.toLowerCase().includes(q));
+      if (!filtered.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Aucun bénévole trouvé.</p>`;
+        return;
+      }
+      list.innerHTML = filtered.map(v => `
+        <label class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer text-xs">
+          <span class="flex items-center gap-2">
+            <input type="checkbox" ${selectedGroupMemberIds.has(v.id) ? 'checked' : ''}
+              onchange="toggleGroupMember('${v.id}', this.checked)" class="w-4 h-4 rounded" />
+            <span class="font-bold text-slate-800">${v.firstName} ${v.lastName}</span>
+          </span>
+          <span class="text-[10px] text-slate-500">${v.type || ''}</span>
+        </label>`).join('');
+    }
+
+    function toggleGroupMember(id, checked) {
+      if (checked) selectedGroupMemberIds.add(id);
+      else selectedGroupMemberIds.delete(id);
+    }
+
+    function closeVolunteerGroupModal() {
+      const m = document.getElementById('volunteer-group-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function saveVolunteerGroupForm() {
+      const raid = getActiveRaid();
+      const groups = ensureVolunteerGroupsArray(raid);
+      const id = document.getElementById('vg-id').value || ('vg-' + Date.now());
+      const name = document.getElementById('vg-name').value.trim();
+      if (!name) { showToast('Le nom du groupe est obligatoire.', 'error'); return; }
+      const data = { id, name, memberIds: Array.from(selectedGroupMemberIds) };
+      const idx = groups.findIndex(x => x.id === id);
+      if (idx >= 0) groups[idx] = data;
+      else groups.push(data);
+      saveState();
+      closeVolunteerGroupModal();
+      renderVolunteerGroups();
+      showToast('Groupe enregistré', 'success');
+    }
+
+    function deleteVolunteerGroup(id) {
+      const raid = getActiveRaid();
+      raid.volunteerGroups = ensureVolunteerGroupsArray(raid).filter(x => x.id !== id);
+      saveState();
+      renderVolunteerGroups();
+      showToast('Groupe supprimé', 'info');
+    }
+
+    // ---- Équipes ----
+    function renderGestionTeams() {
+      const raid = getActiveRaid();
+      const teams = raid.teams || [];
+      document.getElementById('teams-count').textContent = teams.length;
+      const body = document.getElementById('gestion-teams-body');
+      body.innerHTML = teams.length ? teams.map(t => `
+        <tr class="border-b border-slate-100">
+          <td class="px-3 py-2 font-mono font-bold">${t.bib || '—'}</td>
+          <td class="px-3 py-2 font-bold">${t.name}</td>
+          <td class="px-3 py-2 text-xs">${t.members || '—'}</td>
+          <td class="px-3 py-2 text-xs">${t.cat || 'Full'}</td>
+          <td class="px-3 py-2 text-xs">${t.status || 'Validé'}</td>
+          <td class="px-3 py-2 text-right">
+            <button onclick="deleteTeam('${t.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-xs font-bold">Suppr.</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Aucune équipe inscrite.</td></tr>`;
+    }
+
+    function openTeamModal() {
+      document.getElementById('team-id').value = '';
+      document.getElementById('team-bib').value = '';
+      document.getElementById('team-name').value = '';
+      document.getElementById('team-members').value = '';
+      const m = document.getElementById('team-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
     function closeTeamModal() {
       const m = document.getElementById('team-modal');
       m.classList.add('hidden'); m.classList.remove('flex');
     }
-
     function saveTeamForm() {
       const raid = getActiveRaid();
-      const id = document.getElementById('team-id').value || ('t-' + Date.now());
       const name = document.getElementById('team-name').value.trim();
-      const bib = document.getElementById('team-bib').value.trim();
-      if (!name || !bib) { showToast('Dossard et nom requis.', 'error'); return; }
-      const existing = raid.teams.find(x => x.id === id);
-      const data = {
-        ...(existing || {}),
-        id, bib, name,
-        cat: document.getElementById('team-cat').value,
+      if (!name) { showToast('Nom équipe obligatoire', 'error'); return; }
+      if (!Array.isArray(raid.teams)) raid.teams = [];
+      raid.teams.push({
+        id: 'team-' + Date.now(),
+        bib: document.getElementById('team-bib').value.trim(),
+        name,
         members: document.getElementById('team-members').value.trim(),
-        chip: document.getElementById('team-chip').value.trim(),
-        contact: document.getElementById('team-contact').value.trim(),
-        status: existing?.status || 'Inscrit',
-        points: existing?.points || 0,
-        time: existing?.time || '00:00:00',
-        penalty: existing?.penalty || '00:00'
-      };
-      const idx = raid.teams.findIndex(x => x.id === id);
-      if (idx >= 0) raid.teams[idx] = data;
-      else raid.teams.push(data);
+        cat: document.getElementById('team-cat').value,
+        status: document.getElementById('team-status').value
+      });
       saveState();
       closeTeamModal();
       renderGestionTeams();
-      showToast('Équipe enregistrée', 'success');
+      renderAccueil();
+      showToast('Équipe ajoutée', 'success');
     }
-
     function deleteTeam(id) {
       const raid = getActiveRaid();
-      raid.teams = raid.teams.filter(x => x.id !== id);
+      raid.teams = (raid.teams || []).filter(t => t.id !== id);
       saveState();
       renderGestionTeams();
-      showToast('Équipe supprimée', 'info');
+      renderAccueil();
     }
 
-    function exportTeamsCSV() {
-      const raid = getActiveRaid();
-      const header = ['Dossard', 'Equipe', 'Equipiers', 'Categorie', 'Doigt', 'Contact'];
-      const rows = (raid.teams || []).map(t => [t.bib, t.name, t.members, t.cat, t.chip, t.contact].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'));
-      const blob = new Blob([[header.join(';'), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `inscriptions_${raid.name.replace(/\s+/g, '_')}.csv`;
-      a.click();
+    // ---- Multi-raids & Admin ----
+    function renderAdmin() {
+      const sel = document.getElementById('admin-raid-select');
+      sel.innerHTML = state.raids.map(r => `<option value="${r.id}" ${r.id === state.activeRaidId ? 'selected' : ''}>${r.name} (${r.date || '—'})</option>`).join('');
+      document.getElementById('admin-sheet-url').value = state.sheetUrl || '';
+      document.getElementById('admin-code-gestion').value = (state.codes && state.codes.gestion) || '1234';
+      document.getElementById('admin-code-admin').value = (state.codes && state.codes.admin) || 'admin2026';
     }
 
-    // ================= 3. ADMIN & SYNCHRO =================
-    function saveGasUrl() {
-      const url = document.getElementById('admin-gas-url').value.trim();
-      if (url && !isValidGasUrl(url)) {
-        showToast('URL invalide : doit commencer par https://script.google.com/', 'error');
-        return;
-      }
-      state.gasUrl = url;
+    function selectRaid(id) {
+      state.activeRaidId = id;
       saveState();
-      updateSyncStatusUI();
-      showToast(url ? 'URL Google Apps Script enregistrée' : 'URL effacée', 'success');
+      renderHeaderAndAccueil();
+      renderOrganisationTable();
+      renderVolunteers();
+      renderVolunteerGroups();
+      showToast('Raid actif mis à jour', 'success');
     }
 
-    function savePasswords() {
-      const pg = document.getElementById('admin-pwd-gestion').value.trim();
-      const pa = document.getElementById('admin-pwd-admin').value.trim();
-      if (!pg || !pa) { showToast('Les mots de passe ne peuvent pas être vides.', 'error'); return; }
-      state.pwdGestion = pg;
-      state.pwdAdmin = pa;
-      saveState();
-      showToast('Mots de passe mis à jour', 'success');
-    }
-
-    function copyAppsScriptCode() {
-      const ta = document.createElement('textarea');
-      ta.value = APPS_SCRIPT_CODE;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Code Apps Script copié !', 'success');
-    }
-
-    function updateSyncStatusUI() {
-      const valid = isValidGasUrl(state.gasUrl);
-      const badge = document.getElementById('sync-status-badge');
-      const last = document.getElementById('sync-last-time');
-      const detail = document.getElementById('sync-detail-msg');
-      const orgSync = document.getElementById('org-last-sync');
-      const orgDot = document.getElementById('org-sync-dot');
-
-      if (!valid) {
-        if (badge) { badge.textContent = 'Non configuré'; badge.className = 'font-bold text-amber-700'; }
-        if (detail) detail.textContent = 'Renseignez une URL Google Apps Script valide pour activer la sauvegarde cloud.';
-        if (orgSync) orgSync.textContent = 'Non configuré';
-        if (orgDot) orgDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-      } else if (state.lastSyncStatus === 'error') {
-        if (badge) { badge.textContent = 'Erreur'; badge.className = 'font-bold text-rose-600'; }
-        if (detail) detail.textContent = 'Échec de l’envoi vers Google Apps Script. Vérifiez le déploiement.';
-        if (orgSync) orgSync.textContent = 'Erreur';
-        if (orgDot) orgDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-      } else {
-        if (badge) { badge.textContent = 'Connecté (Auto 60s)'; badge.className = 'font-bold text-emerald-700'; }
-        if (detail) detail.textContent = 'Synchronisation automatique toutes les 60 secondes active.';
-        if (orgSync) orgSync.textContent = state.lastSync ? `OK (${state.lastSync})` : 'Prêt';
-        if (orgDot) orgDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
-      }
-      if (last) last.textContent = state.lastSync || 'Jamais';
-    }
-
-    async function syncWithGoogleSheets(manual = false) {
-      const url = (state.gasUrl || '').trim();
-      if (!isValidGasUrl(url)) {
-        state.lastSyncStatus = 'idle';
-        updateSyncStatusUI();
-        if (manual) showToast('URL Google Apps Script invalide ou absente.', 'error');
-        return;
-      }
-      const activeRaid = getActiveRaid();
-      const payload = {
-        action: 'syncMultiRaid',
-        timestamp: new Date().toISOString(),
-        activeRaidId: state.activeRaidId,
-        activeRaidName: activeRaid ? activeRaid.name : '',
-        raids: state.raids.map(r => ({
-          ...r,
-          config: { ...(r.config || {}) },
-          items: (r.items || []).map(it => ({
-            ...it,
-            parcours: it.parcours ? { ...it.parcours } : undefined,
-            balises: Array.isArray(it.balises) ? it.balises.map(b => ({ ...b })) : undefined
-          })),
-          teams: Array.isArray(r.teams) ? r.teams.map(t => ({ ...t, details: t.details ? { ...t.details } : {} })) : [],
-          sponsors: Array.isArray(r.sponsors) ? r.sponsors.map(s => ({ ...s })) : [],
-          timingLogs: Array.isArray(r.timingLogs) ? r.timingLogs.map(l => ({ ...l })) : []
-        }))
+    function createNewRaid() {
+      const name = document.getElementById('new-raid-name').value.trim();
+      if (!name) { showToast('Saisissez un nom de raid.', 'error'); return; }
+      const raid = {
+        id: 'raid-' + Date.now(),
+        name,
+        date: document.getElementById('new-raid-date').value || '',
+        config: { startTime: '08:00', endTime: '18:00' },
+        items: [], teams: [], volunteers: [], volunteerGroups: [], timingLogs: [], sponsors: []
       };
+      state.raids.push(raid);
+      state.activeRaidId = raid.id;
+      document.getElementById('new-raid-name').value = '';
+      saveState();
+      renderAdmin();
+      renderHeaderAndAccueil();
+      showToast('Nouveau raid créé', 'success');
+    }
+
+    function deleteActiveRaid() {
+      if (state.raids.length <= 1) {
+        showToast('Impossible de supprimer le dernier raid restant.', 'error');
+        return;
+      }
+      state.raids = state.raids.filter(r => r.id !== state.activeRaidId);
+      state.activeRaidId = state.raids[0].id;
+      saveState();
+      renderAdmin();
+      renderHeaderAndAccueil();
+      showToast('Raid supprimé', 'info');
+    }
+
+    function saveAdminSettings() {
+      state.sheetUrl = document.getElementById('admin-sheet-url').value.trim();
+      state.codes = {
+        gestion: document.getElementById('admin-code-gestion').value.trim() || '1234',
+        admin: document.getElementById('admin-code-admin').value.trim() || 'admin2026'
+      };
+      saveState();
+      showToast('Paramètres enregistrés', 'success');
+    }
+
+    function openRaidSelectorModal() {
+      const list = document.getElementById('raid-selector-list');
+      list.innerHTML = state.raids.map(r => `
+        <button onclick="selectRaid('${r.id}'); closeRaidSelectorModal();"
+          class="w-full text-left px-4 py-3 rounded-xl border ${r.id === state.activeRaidId ? 'border-vr-navy bg-vr-light text-vr-navy' : 'border-slate-200 hover:bg-slate-50'} font-bold text-sm flex items-center justify-between">
+          <span>${r.name}</span>
+          <span class="text-xs font-normal text-slate-500">${r.date || ''}</span>
+        </button>`).join('');
+      const m = document.getElementById('raid-selector-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeRaidSelectorModal() {
+      const m = document.getElementById('raid-selector-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    async function syncToGoogleSheet(manual = false) {
+      if (!state.sheetUrl) {
+        if (manual) showToast('Renseignez d\'abord l\'URL Google Apps Script.', 'error');
+        return;
+      }
+      const raid = getActiveRaid();
       try {
-        await fetch(url, {
+        await fetch(state.sheetUrl, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'syncMultiRaid',
+            timestamp: new Date().toISOString(),
+            activeRaidId: state.activeRaidId,
+            activeRaidName: raid ? raid.name : '',
+            raids: state.raids
+          })
         });
-        state.lastSync = new Date().toLocaleTimeString('fr-FR');
-        state.lastSyncStatus = 'ok';
-        saveState();
-        updateSyncStatusUI();
-        if (manual) showToast('Synchronisation complète (Sections, PC & données) envoyée !', 'success');
-      } catch (err) {
-        state.lastSyncStatus = 'error';
-        saveState();
-        updateSyncStatusUI();
-        if (manual) showToast('Erreur lors de la synchronisation.', 'error');
+        document.getElementById('sync-status').textContent = 'Dernière synchro : ' + new Date().toLocaleTimeString();
+        if (manual) showToast('Synchronisation envoyée', 'success');
+      } catch (e) {
+        if (manual) showToast('Erreur de synchronisation', 'error');
       }
     }
 
-    // ================= INITIALISATION =================
+    // ---- Impression PDF ----
+    function escapeHtmlPdf(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function printRaidPdf(mode) {
+      const raid = getActiveRaid();
+      if (!raid) return;
+      const items = raid.items || [];
+      const titles = {
+        raidbook: 'Raid Book — Organisation complète (Sections + PC)',
+        resppc: 'Fiche Responsables PC — Tous les PC Courses',
+        balises: 'Récapitulatif des Balises & Codes — Sections',
+        suiveur: 'Raid Book Suiveur — PC Courses ouverts au public',
+        poseurs: 'Fiches Balises — Teams Poseurs & Dépose'
+      };
+      let bodyHtml = '';
+      if (mode === 'raidbook') {
+        let sIdx = 0;
+        const rows = items.map(it => {
+          if (it.kind === 'pc') {
+            return `<tr class="pc-row"><td><strong>PC ${it.pcNumber || ''}</strong></td><td><strong>${escapeHtmlPdf(it.name)}</strong></td><td>Resp : ${escapeHtmlPdf(it.responsable || '—')}</td><td>${it.volunteers ?? 0} bén.</td><td>—</td></tr>`;
+          }
+          sIdx++;
+          const c = { yellow: 'sec-yellow', orange: 'sec-orange', gray: 'sec-gray', white: 'sec-white' }[it.color] || 'sec-white';
+          return `<tr class="${c}"><td><strong>S${sIdx}</strong></td><td><strong>${escapeHtmlPdf(it.name)}</strong> (${escapeHtmlPdf(it.type)})</td><td>${it.kmMin || 0} - ${it.kmMax || 0} km</td><td>${(it.balises || []).length} bal.</td><td><span class="open">${escapeHtmlPdf(it.openTime || '')}</span> / <span class="close">${escapeHtmlPdf(it.closeTime || '')}</span></td></tr>`;
+        }).join('');
+        bodyHtml = `<table><thead><tr><th>N°</th><th>Nom</th><th>Détails</th><th>Balises / Bén.</th><th>Portes</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else if (mode === 'resppc') {
+        const rows = items.filter(i => i.kind === 'pc').map(pc => `<tr class="pc-row"><td>PC ${pc.pcNumber || ''}</td><td>${escapeHtmlPdf(pc.name)}</td><td>${escapeHtmlPdf(pc.responsable || '—')}</td><td>${pc.volunteers ?? 0}</td><td>${escapeHtmlPdf(pc.locationName || '—')}</td></tr>`).join('');
+        bodyHtml = `<table><thead><tr><th>PC</th><th>Nom</th><th>Responsable</th><th>Bénévoles</th><th>Localisation</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else if (mode === 'suiveur') {
+        const rows = items.filter(i => i.kind === 'pc' && i.visible).map(pc => `<tr><td><strong>PC ${pc.pcNumber || ''}</strong></td><td>${escapeHtmlPdf(pc.name)}</td><td>${escapeHtmlPdf(pc.locationName || '—')}</td></tr>`).join('');
+        bodyHtml = `<table><thead><tr><th>PC</th><th>Nom</th><th>Localisation</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } else if (mode === 'balises' || mode === 'poseurs') {
+        const sections = items.filter(it => it.kind === 'section');
+        const blocks = sections.map((sec, idx) => {
+          const bRows = (sec.balises || []).map(b => `<tr><td class="mono">${escapeHtmlPdf(b.num)}</td><td class="mono">${escapeHtmlPdf(b.code)}</td><td class="center">${b.points ?? 1}</td></tr>`).join('');
+          const extra = mode === 'poseurs'
+            ? `<p class="meta">Pose : Team ${escapeHtmlPdf(sec.poseurTeam || '—')} (${escapeHtmlPdf(sec.poseurTime || '—')} / ${escapeHtmlPdf(sec.poseurDuration || '—')} min) &bull; Dépose : Team ${escapeHtmlPdf(sec.deposeTeam || '—')} (${escapeHtmlPdf(sec.deposeTime || '—')} / ${escapeHtmlPdf(sec.deposeDuration || '—')} min)</p>`
+            : '';
+          return `<div class="sec-block"><h3>S${idx + 1} — ${escapeHtmlPdf(sec.name)}</h3>${extra}<table><thead><tr><th>N°</th><th>Code</th><th class="center">Pts</th></tr></thead><tbody>${bRows || '<tr><td colspan="3" class="center">Aucune balise</td></tr>'}</tbody></table></div>`;
+        }).join('');
+        bodyHtml = `<div class="balises-grid">${blocks}</div>`;
+      }
+      const w = window.open('', '_blank');
+      if (!w) { showToast('Autorisez les fenêtres pop-up pour imprimer.', 'error'); return; }
+      w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8" /><title>${escapeHtmlPdf(titles[mode])}</title>
+        <style>
+          @page { size: A4 landscape; margin: 12mm; }
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          body { font-family: Arial, sans-serif; font-size: 11px; color: #0f172a; }
+          h1 { margin: 0 0 8px; color: #232A7A; font-size: 16px; border-bottom: 2px solid #232A7A; padding-bottom: 4px; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+          th, td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; }
+          th { background: #232A7A; color: #fff; }
+          tr.pc-row td { background: #111827 !important; color: #fff !important; }
+          tr.sec-yellow td { background: #fde047 !important; }
+          tr.sec-orange td { background: #fdba74 !important; }
+          tr.sec-gray td { background: #cbd5e1 !important; }
+          tr.sec-white td { background: #ffffff !important; }
+          .open { color: #1d4ed8; font-weight: bold; }
+          .close { color: #b91c1c; font-weight: bold; }
+          .mono { font-family: monospace; }
+          .center { text-align: center; }
+          .balises-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+          .sec-block { border: 1px solid #cbd5e1; padding: 6px; border-radius: 6px; break-inside: avoid; }
+          .sec-block h3 { margin: 0 0 4px; font-size: 11px; color: #232A7A; }
+          .meta { margin: 0 0 4px; font-size: 9px; color: #475569; }
+        </style></head><body><h1>${escapeHtmlPdf(titles[mode])} — ${escapeHtmlPdf(raid.name)}</h1>${bodyHtml}<script>window.onload=function(){window.print();};<\/script></body></html>`);
+      w.document.close();
+    }
+
+    // Fermer le dropdown PC au clic extérieur
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('pc-volunteer-dropdown');
+      const inp = document.getElementById('pc-responsable');
+      if (dd && inp && !dd.contains(e.target) && e.target !== inp) {
+        dd.classList.add('hidden');
+      }
+    });
+
+    // Initialisation
     window.addEventListener('DOMContentLoaded', () => {
-      populateRaidSelectors();
-      renderSponsors();
-      switchMainSection('public');
-      switchPublicTab('sponsors');
-      switchGestionTab('organisation');
-      updateSyncStatusUI();
-      openStartupRaidModal();
-      setInterval(() => {
-        if (isValidGasUrl(state.gasUrl)) syncWithGoogleSheets(false);
-      }, 60000);
+      loadState();
+      renderHeaderAndAccueil();
+      renderOrganisationTable();
+      renderVolunteers();
+      renderVolunteerGroups();
+      renderAdmin();
       refreshIcons();
+      setInterval(() => syncToGoogleSheet(false), 60000);
     });
   </script>
 </body>

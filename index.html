@@ -24,11 +24,12 @@
     html, body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .tab-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
     .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    tr.sec-row-yellow, tr.sec-row-yellow td { background-color: #fde047 !important; color: #0f172a !important; }
-    tr.sec-row-orange, tr.sec-row-orange td { background-color: #fdba74 !important; color: #0f172a !important; }
-    tr.sec-row-gray, tr.sec-row-gray td { background-color: #cbd5e1 !important; color: #0f172a !important; }
-    tr.sec-row-white, tr.sec-row-white td { background-color: #ffffff !important; color: #0f172a !important; }
-    tr.pc-row-dark, tr.pc-row-dark td { background-color: #0f172a !important; color: #ffffff !important; }
+    /* Couleurs distinctes et garanties des sections : Blanc, Orange, Jaune, Gris */
+    tr.sec-row-white, tr.sec-row-white td { background-color: #ffffff !important; color: #0b0d12 !important; }
+    tr.sec-row-orange, tr.sec-row-orange td { background-color: #fb923c !important; color: #0b0d12 !important; }
+    tr.sec-row-yellow, tr.sec-row-yellow td { background-color: #facc15 !important; color: #0b0d12 !important; }
+    tr.sec-row-gray, tr.sec-row-gray td { background-color: #94a3b8 !important; color: #0b0d12 !important; }
+    tr.pc-row-dark, tr.pc-row-dark td { background-color: #0b0d12 !important; color: #ffffff !important; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen w-full overflow-x-hidden">
@@ -160,11 +161,11 @@
                   <p class="text-xs text-slate-500">Calcul automatique des <strong>horaires de passage</strong> et du <strong>score (points balises)</strong>.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                  <span class="px-2 py-0.5 rounded bg-yellow-300 text-slate-900 border border-yellow-400">Jaune</span>
-                  <span class="px-2 py-0.5 rounded bg-orange-300 text-slate-900 border border-orange-400">Orange</span>
-                  <span class="px-2 py-0.5 rounded bg-slate-300 text-slate-900 border border-slate-400">Gris</span>
-                  <span class="px-2 py-0.5 rounded bg-white text-slate-900 border border-slate-300">Blanc</span>
-                  <span class="px-2 py-0.5 rounded bg-slate-900 text-white">PC Course</span>
+                  <span class="px-2 py-0.5 rounded bg-white text-slate-900 border border-slate-300" style="background-color:#ffffff;color:#0b0d12;">Blanc</span>
+                  <span class="px-2 py-0.5 rounded text-slate-900 border border-orange-500" style="background-color:#fb923c;color:#0b0d12;">Orange</span>
+                  <span class="px-2 py-0.5 rounded text-slate-900 border border-yellow-500" style="background-color:#facc15;color:#0b0d12;">Jaune</span>
+                  <span class="px-2 py-0.5 rounded text-slate-900 border border-slate-500" style="background-color:#94a3b8;color:#0b0d12;">Gris</span>
+                  <span class="px-2 py-0.5 rounded text-white" style="background-color:#0b0d12;color:#ffffff;">PC Course</span>
                 </div>
               </div>
 
@@ -885,10 +886,10 @@
       if (mode === 'raidbook') {
         title = `Raid Book – ${raid.name}`;
         const colorHex = {
-          yellow: '#fde047',
-          orange: '#fdba74',
-          gray: '#cbd5e1',
-          white: '#ffffff'
+          white: '#ffffff',
+          orange: '#fb923c',
+          yellow: '#facc15',
+          gray: '#94a3b8'
         };
         const rows = enriched.map(it => {
           if (it.kind === 'pc') {

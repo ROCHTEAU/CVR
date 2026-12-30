@@ -11,10 +11,10 @@
       theme: {
         extend: {
           colors: {
-            'vr-navy': '#232A7A',
-            'vr-dark': '#181E5A',
-            'vr-light': '#EEF0FF',
-            'vr-accent': '#F59E0B'
+            'vr-navy': '#2E3185',
+            'vr-dark': '#1E2163',
+            'vr-light': '#ECEEF8',
+            'vr-accent': '#0B0D12'
           }
         }
       }
@@ -24,30 +24,33 @@
     html, body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .tab-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
     .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    tr.sec-row-yellow, tr.sec-row-yellow td { background-color: #fde047 !important; color: #0f172a !important; }
+    tr.sec-row-orange, tr.sec-row-orange td { background-color: #fdba74 !important; color: #0f172a !important; }
+    tr.sec-row-gray, tr.sec-row-gray td { background-color: #cbd5e1 !important; color: #0f172a !important; }
+    tr.sec-row-white, tr.sec-row-white td { background-color: #ffffff !important; color: #0f172a !important; }
+    tr.pc-row-dark, tr.pc-row-dark td { background-color: #0f172a !important; color: #ffffff !important; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen w-full overflow-x-hidden">
 
-  <!-- ======================= HEADER GLOBAL ======================= -->
+  <!-- HEADER GLOBAL -->
   <header class="bg-vr-navy text-white shadow-md sticky top-0 z-30 w-full">
     <div class="w-full max-w-none px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <!-- Logo d'origine CVR -->
-        <div class="w-11 h-11 rounded-xl bg-white p-1 shadow-sm flex items-center justify-center shrink-0">
-          <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Chronométrages Vendée Raid">
-            <rect width="64" height="64" rx="14" fill="#232A7A"/>
-            <circle cx="32" cy="34" r="18" fill="none" stroke="#F59E0B" stroke-width="4"/>
-            <rect x="27" y="9" width="10" height="4" rx="2" fill="#F59E0B"/>
-            <path d="M32 34 L32 23 M32 34 L40 39" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
-            <path d="M18 46 L27 36 L34 42 L41 33 L47 46 Z" fill="#FFFFFF" opacity="0.22"/>
+        <div class="w-11 h-11 rounded-xl bg-white p-1 shadow-sm flex items-center justify-center shrink-0 border border-slate-200">
+          <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Vendée Raid">
+            <polygon points="32,2 38,24 62,32 38,40 32,62 26,40 2,32 26,24" fill="#2E3185"/>
+            <polygon points="32,2 32,62 26,40 2,32 26,24" fill="#1E2163" opacity="0.45"/>
+            <polygon points="32,14 48,16 36,32 48,48 32,50 16,48 28,32 16,16" fill="#FFFFFF" opacity="0.9"/>
+            <text x="32" y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#0B0D12" font-family="Arial, sans-serif">VR</text>
           </svg>
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-black leading-tight tracking-tight">Chronométrages Vendée Raid</h1>
-          <p class="text-[11px] sm:text-xs text-indigo-200 flex items-center gap-2">
+          <p class="text-[11px] sm:text-xs text-slate-200 flex items-center gap-2">
             <span>Raid actif :</span>
             <strong id="header-raid-name" class="text-white">—</strong>
-            <button onclick="openRaidSelectorModal()" class="underline hover:text-amber-300 font-semibold">Changer</button>
+            <button onclick="openRaidSelectorModal()" class="underline hover:text-slate-200 font-semibold">Changer</button>
           </p>
         </div>
       </div>
@@ -69,7 +72,7 @@
     </div>
   </header>
 
-  <!-- ======================= CONTENU PRINCIPAL ======================= -->
+  <!-- CONTENU PRINCIPAL -->
   <main class="w-full max-w-none p-4 sm:p-6">
 
     <!-- 1. ACCUEIL -->
@@ -77,18 +80,17 @@
       <div class="bg-gradient-to-r from-vr-navy to-vr-dark text-white rounded-2xl p-6 sm:p-8 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="flex items-center gap-4">
           <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-1.5 shadow-lg flex items-center justify-center shrink-0">
-            <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Chronométrages Vendée Raid">
-              <rect width="64" height="64" rx="14" fill="#232A7A"/>
-              <circle cx="32" cy="34" r="18" fill="none" stroke="#F59E0B" stroke-width="4"/>
-              <rect x="27" y="9" width="10" height="4" rx="2" fill="#F59E0B"/>
-              <path d="M32 34 L32 23 M32 34 L40 39" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
-              <path d="M18 46 L27 36 L34 42 L41 33 L47 46 Z" fill="#FFFFFF" opacity="0.22"/>
+            <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Vendée Raid">
+              <polygon points="32,2 38,24 62,32 38,40 32,62 26,40 2,32 26,24" fill="#2E3185"/>
+              <polygon points="32,2 32,62 26,40 2,32 26,24" fill="#1E2163" opacity="0.45"/>
+              <polygon points="32,14 48,16 36,32 48,48 32,50 16,48 28,32 16,16" fill="#FFFFFF" opacity="0.9"/>
+              <text x="32" y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#0B0D12" font-family="Arial, sans-serif">VR</text>
             </svg>
           </div>
           <div>
-            <span class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-bold mb-2">Chronométrages Vendée Raid</span>
+            <span class="inline-block px-2.5 py-1 rounded-full bg-white text-vr-navy text-xs font-black mb-2">VENDÉE RAID &bull; PAYS DE VIE</span>
             <h2 id="accueil-raid-title" class="text-2xl sm:text-3xl font-black text-white">—</h2>
-            <p class="text-sm text-indigo-100 mt-1">
+            <p class="text-sm text-slate-200 mt-1">
               Date : <strong id="accueil-raid-date" class="text-white">—</strong> &bull;
               Départ : <strong id="accueil-raid-start" class="text-white">—</strong> &bull;
               Fin : <strong id="accueil-raid-end" class="text-white">—</strong>
@@ -97,11 +99,11 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="switchMainTab('gestion')"
-            class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-900 text-sm font-black hover:bg-amber-400 transition shadow-sm flex items-center gap-2">
+            class="px-4 py-2.5 rounded-xl bg-white text-vr-navy text-sm font-black hover:bg-slate-100 transition shadow-sm flex items-center gap-2">
             <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ouvrir la gestion
           </button>
           <button onclick="openRaidSelectorModal()"
-            class="px-4 py-2.5 rounded-xl bg-white/15 text-white border border-white/25 text-sm font-bold hover:bg-white/25 transition">
+            class="px-4 py-2.5 rounded-xl bg-vr-accent text-white border border-white/20 text-sm font-bold hover:bg-slate-800 transition">
             Sélectionner un raid
           </button>
         </div>
@@ -117,8 +119,8 @@
           <p id="stat-pcs" class="text-3xl font-black text-slate-900 mt-1">0</p>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-bold text-slate-500 uppercase">Bénévoles</p>
-          <p id="stat-volunteers" class="text-3xl font-black text-emerald-700 mt-1">0</p>
+          <p class="text-xs font-bold text-slate-500 uppercase">Score total (balises)</p>
+          <p id="stat-points" class="text-3xl font-black text-emerald-700 mt-1">0 pts</p>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <p class="text-xs font-bold text-slate-500 uppercase">Équipes inscrites</p>
@@ -140,10 +142,6 @@
             class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4"></i> Inscriptions
           </button>
-          <button onclick="switchGestionTab('benevoles')" id="gtab-benevoles"
-            class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
-            <i data-lucide="heart-handshake" class="w-4 h-4"></i> Gestion des bénévoles
-          </button>
           <button onclick="switchGestionTab('chronometrage')" id="gtab-chronometrage"
             class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
             <i data-lucide="timer" class="w-4 h-4"></i> Chronométrage
@@ -159,7 +157,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 class="text-xl font-black text-vr-navy">Organisation du raid</h2>
-                  <p class="text-xs text-slate-500">Sections (couleurs vives) et PC Courses (fond noir / texte blanc).</p>
+                  <p class="text-xs text-slate-500">Calcul automatique des <strong>horaires de passage</strong> et du <strong>score (points balises)</strong>.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                   <span class="px-2 py-0.5 rounded bg-yellow-300 text-slate-900 border border-yellow-400">Jaune</span>
@@ -170,7 +168,33 @@
                 </div>
               </div>
 
-              <!-- Barre d'actions + Boutons PDF à droite -->
+              <!-- Bandeau résumé fixe (Départ, Fin, Score total, Nb sections/PC) -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                <div>
+                  <span class="text-slate-500 font-semibold">Heure de départ</span>
+                  <div class="flex items-center gap-1 mt-0.5">
+                    <input id="org-start-time" type="time" onchange="updateRaidTimes()"
+                      class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono font-bold text-slate-800 text-xs w-full" />
+                  </div>
+                </div>
+                <div>
+                  <span class="text-slate-500 font-semibold">Fin prévue</span>
+                  <div class="flex items-center gap-1 mt-0.5">
+                    <input id="org-end-time" type="time" onchange="updateRaidTimes()"
+                      class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono font-bold text-slate-800 text-xs w-full" />
+                  </div>
+                </div>
+                <div>
+                  <span class="text-slate-500 font-semibold">Kilométrage total</span>
+                  <p id="org-total-km" class="font-mono font-black text-vr-navy text-sm mt-1">0.0 – 0.0 km</p>
+                </div>
+                <div>
+                  <span class="text-slate-500 font-semibold">Score total (balises)</span>
+                  <p id="org-total-points" class="font-mono font-black text-emerald-700 text-sm mt-1">0 pts</p>
+                </div>
+              </div>
+
+              <!-- Barre d'actions (avec boutons PDF à droite) -->
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
                 <div class="flex flex-wrap items-center gap-2">
                   <button onclick="openSectionModal()"
@@ -183,44 +207,43 @@
                   </button>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <button onclick="printRaidPdf('raidbook')" title="Imprimer le Raid Book complet"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-600 transition shadow-sm">
+                  <button onclick="printRaidPdf('raidbook')"
+                    class="px-2.5 py-2 rounded-xl bg-indigo-50 text-vr-navy border border-indigo-200 text-xs font-bold hover:bg-indigo-100 transition flex items-center gap-1">
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Raid Book
                   </button>
-                  <button onclick="printRaidPdf('resppc')" title="Imprimer la fiche Responsables PC"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700 transition shadow-sm">
+                  <button onclick="printRaidPdf('resppc')"
+                    class="px-2.5 py-2 rounded-xl bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold hover:bg-slate-200 transition flex items-center gap-1">
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Resp. PC
                   </button>
-                  <button onclick="printRaidPdf('balises')" title="Imprimer les balises & codes (3 colonnes)"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold hover:bg-blue-600 transition shadow-sm">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Balises
+                  <button onclick="printRaidPdf('balises')"
+                    class="px-2.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 transition flex items-center gap-1">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Balises &amp; Codes
                   </button>
-                  <button onclick="printRaidPdf('suiveur')" title="Imprimer Raid Book Suiveur (PC visibles uniquement)"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-600 transition shadow-sm">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Suiveur
-                  </button>
-                  <button onclick="printRaidPdf('poseurs')" title="Imprimer les fiches par Team Poseurs / Dépose"
-                    class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-500 transition shadow-sm">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Poseurs
+                  <button onclick="printRaidPdf('suiveur')"
+                    class="px-2.5 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold hover:bg-amber-100 transition flex items-center gap-1">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Suiveurs
                   </button>
                 </div>
               </div>
 
               <!-- Tableau Organisation -->
               <div class="overflow-x-auto w-full tab-scroll">
-                <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[820px]">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[960px]">
                   <thead>
                     <tr class="bg-slate-100 border-b border-slate-200 text-[11px] uppercase text-slate-600">
                       <th class="px-3 py-2.5">N°</th>
                       <th class="px-3 py-2.5">Nom / Activité</th>
-                      <th class="px-3 py-2.5">Détails / Km / Resp.</th>
+                      <th class="px-3 py-2.5">Km / Resp.</th>
                       <th class="px-3 py-2.5">Parcours / Visibilité</th>
-                      <th class="px-3 py-2.5">Portes horaires</th>
-                      <th class="px-3 py-2.5 text-center">Balises / Bén.</th>
+                      <th class="px-3 py-2.5">Durées (F/M/Mi)</th>
+                      <th class="px-3 py-2.5">Horaires de passage</th>
+                      <th class="px-3 py-2.5">Portes (Ouv. / Ferm.)</th>
+                      <th class="px-3 py-2.5 text-center">Balises / Score</th>
                       <th class="px-3 py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody id="organisation-table-body"></tbody>
+                  <tfoot id="organisation-table-foot"></tfoot>
                 </table>
               </div>
             </div>
@@ -254,59 +277,7 @@
             </div>
           </div>
 
-          <!-- 2.C Gestion des bénévoles + Groupes de bénévoles -->
-          <div id="gcontent-benevoles" class="hidden w-full max-w-none space-y-4">
-            <!-- Listing bénévoles -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 class="text-xl font-black text-vr-navy">Gestion des bénévoles (<span id="volunteers-count">0</span>)</h2>
-                  <p class="text-xs text-slate-500">Les responsables PC sont automatiquement reliés à ce listing (avec recherche et ajout direct depuis la fiche PC).</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button onclick="syncPcResponsablesToVolunteers(true)"
-                    class="px-3.5 py-2 rounded-xl bg-indigo-50 text-vr-navy border border-indigo-200 text-xs sm:text-sm font-bold hover:bg-indigo-100 transition">
-                    Importer les resp. PC
-                  </button>
-                  <button onclick="openVolunteerModal()"
-                    class="px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition">
-                    + Ajouter un bénévole
-                  </button>
-                </div>
-              </div>
-              <div class="overflow-x-auto w-full">
-                <table class="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-                      <th class="px-3 py-3">Nom</th>
-                      <th class="px-3 py-3">Prénom</th>
-                      <th class="px-3 py-3">Type de bénévole</th>
-                      <th class="px-3 py-3">Téléphone</th>
-                      <th class="px-3 py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="gestion-volunteers-body"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Groupes de bénévoles -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h3 class="text-lg font-black text-vr-navy">Groupes de bénévoles (<span id="volunteer-groups-count">0</span>)</h3>
-                  <p class="text-xs text-slate-500">Rassemblez des bénévoles déjà référencés par équipe ou par mission (ex : Team Poseur 1, PC Centre, Ravito...).</p>
-                </div>
-                <button onclick="openVolunteerGroupModal()"
-                  class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-600 transition">
-                  + Créer un groupe
-                </button>
-              </div>
-              <div id="volunteer-groups-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
-            </div>
-          </div>
-
-          <!-- 2.D Chronométrage -->
+          <!-- 2.C Chronométrage -->
           <div id="gcontent-chronometrage" class="hidden w-full max-w-none">
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
               <h2 class="text-xl font-black text-vr-navy mb-2">Chronométrage</h2>
@@ -321,7 +292,6 @@
     <!-- 3. ADMINISTRATION -->
     <section id="view-admin" class="hidden w-full max-w-none space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Multi-raids -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <h2 class="text-lg font-black text-vr-navy">Gestion des raids</h2>
           <div class="flex flex-wrap items-center gap-2">
@@ -345,7 +315,6 @@
           </div>
         </div>
 
-        <!-- Synchronisation & Codes -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <h2 class="text-lg font-black text-vr-navy">Paramètres &amp; Synchronisation</h2>
           <div>
@@ -380,7 +349,7 @@
 
   </main>
 
-  <!-- ======================= MODALE SÉLECTION RAID ======================= -->
+  <!-- MODALE SÉLECTION RAID -->
   <div id="raid-selector-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
       <h3 class="text-lg font-black text-vr-navy">Choisir un raid</h3>
@@ -391,7 +360,7 @@
     </div>
   </div>
 
-  <!-- ======================= MODALE SECTION ======================= -->
+  <!-- MODALE SECTION -->
   <div id="section-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 my-8 max-h-[90vh] overflow-y-auto">
       <h3 id="section-modal-title" class="text-lg font-black text-vr-navy">Section</h3>
@@ -436,6 +405,21 @@
         </div>
       </div>
 
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Durée Full (min)</label>
+          <input id="sec-dur-full" type="number" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Durée Medium (min)</label>
+          <input id="sec-dur-medium" type="number" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Durée Mini (min)</label>
+          <input id="sec-dur-mini" type="number" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+        </div>
+      </div>
+
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Porte d'ouverture</label>
@@ -447,57 +431,9 @@
         </div>
       </div>
 
-      <!-- Logistique Poseurs & Dépose -->
-      <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-3">
-        <span class="block text-xs font-bold text-amber-800 uppercase">Logistique Balises — Poseurs &amp; Dépose (PDF Poseurs uniquement)</span>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Team Poseur</label>
-            <select id="sec-poseur-team" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
-              <option value="">Aucune</option>
-              <option value="1">Team Poseur 1</option>
-              <option value="2">Team Poseur 2</option>
-              <option value="3">Team Poseur 3</option>
-              <option value="4">Team Poseur 4</option>
-              <option value="5">Team Poseur 5</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Heure de pose</label>
-            <input id="sec-poseur-time" type="time" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Temps de pose (min)</label>
-            <input id="sec-poseur-duration" type="number" min="0" placeholder="ex: 45" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Team Dépose</label>
-            <select id="sec-depose-team" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
-              <option value="">Aucune</option>
-              <option value="1">Team Dépose 1</option>
-              <option value="2">Team Dépose 2</option>
-              <option value="3">Team Dépose 3</option>
-              <option value="4">Team Dépose 4</option>
-              <option value="5">Team Dépose 5</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Heure de dépose</label>
-            <input id="sec-depose-time" type="time" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Temps de dépose (min)</label>
-            <input id="sec-depose-duration" type="number" min="0" placeholder="ex: 30" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Balises -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-600 uppercase">Balises</span>
+          <span class="text-xs font-bold text-slate-600 uppercase">Balises (N° / Code / Points)</span>
           <button type="button" onclick="addBaliseRow()" class="px-2.5 py-1 rounded-lg bg-vr-light text-vr-navy text-xs font-bold">+ Balise</button>
         </div>
         <div id="sec-balises-container" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
@@ -510,7 +446,7 @@
     </div>
   </div>
 
-  <!-- ======================= MODALE PC COURSE ======================= -->
+  <!-- MODALE PC COURSE -->
   <div id="pc-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-3 my-8">
       <h3 id="pc-modal-title" class="text-lg font-black text-vr-navy">PC Course</h3>
@@ -527,22 +463,9 @@
         </div>
       </div>
 
-      <!-- Responsable PC connecté aux bénévoles -->
-      <div class="space-y-1.5 relative">
-        <div class="flex items-center justify-between">
-          <label class="block text-xs font-bold text-slate-600">Responsable PC (recherche dans les bénévoles)</label>
-          <button type="button" onclick="openVolunteerModalFromPc()"
-            class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold hover:bg-emerald-100">
-            + Ajouter un bénévole
-          </button>
-        </div>
-        <input id="pc-responsable" type="text" autocomplete="off"
-          onfocus="renderPcVolunteerDropdown()"
-          oninput="renderPcVolunteerDropdown()"
-          placeholder="Rechercher ou saisir un bénévole..."
-          class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        <div id="pc-volunteer-dropdown"
-          class="hidden absolute left-0 right-0 z-20 bg-white border border-slate-200 rounded-xl shadow-lg max-h-44 overflow-y-auto mt-1"></div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Responsable PC</label>
+        <input id="pc-responsable" type="text" placeholder="Nom du responsable" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
       </div>
 
       <div class="grid grid-cols-2 gap-3">
@@ -570,66 +493,7 @@
     </div>
   </div>
 
-  <!-- ======================= MODALE BÉNÉVOLE ======================= -->
-  <div id="volunteer-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-3">
-      <h3 id="volunteer-modal-title" class="text-lg font-black text-vr-navy">Bénévole</h3>
-      <input type="hidden" id="vol-id" />
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nom *</label>
-          <input id="vol-lastname" type="text" placeholder="Ex : Dupont" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Prénom *</label>
-          <input id="vol-firstname" type="text" placeholder="Ex : Jean" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-      </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Type de bénévole *</label>
-        <input id="vol-type" type="text" list="vol-type-suggestions" placeholder="Ex : Responsable PC, Poseur, Signaleur..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        <datalist id="vol-type-suggestions">
-          <option value="Responsable PC"></option>
-          <option value="Poseur / Déposeur"></option>
-          <option value="Signaleur"></option>
-          <option value="Ravitaillement"></option>
-          <option value="Chronométrage"></option>
-          <option value="Logistique"></option>
-        </datalist>
-      </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Téléphone (facultatif)</label>
-        <input id="vol-phone" type="tel" placeholder="Ex : 06 12 34 56 78" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeVolunteerModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
-        <button onclick="saveVolunteerForm()" class="px-4 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold">Enregistrer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================= MODALE GROUPE DE BÉNÉVOLES ======================= -->
-  <div id="volunteer-group-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-3 my-8">
-      <h3 id="volunteer-group-modal-title" class="text-lg font-black text-vr-navy">Groupe de bénévoles</h3>
-      <input type="hidden" id="vg-id" />
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Nom du groupe *</label>
-        <input id="vg-name" type="text" placeholder="Ex : Team Poseur 1, Ravito Mervent..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-      </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Bénévoles du groupe</label>
-        <input id="vg-search" type="text" oninput="renderVolunteerGroupChecklist()" placeholder="Filtrer les bénévoles..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs mb-2" />
-        <div id="vg-members-list" class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl p-2 space-y-1 bg-slate-50"></div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeVolunteerGroupModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
-        <button onclick="saveVolunteerGroupForm()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-bold">Enregistrer le groupe</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================= MODALE ÉQUIPE ======================= -->
+  <!-- MODALE ÉQUIPE -->
   <div id="team-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-3">
       <h3 class="text-lg font-black text-vr-navy">Équipe</h3>
@@ -657,7 +521,6 @@
     </div>
   </div>
 
-  <!-- Toast notifications -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-[80] space-y-2"></div>
 
   <script>
@@ -670,8 +533,6 @@
       codes: { gestion: '1234', admin: 'admin2026' },
       raids: []
     };
-    let pendingVolunteerToPc = false;
-    let selectedGroupMemberIds = new Set();
 
     function refreshIcons() {
       try { if (window.lucide) lucide.createIcons(); } catch (e) {}
@@ -692,6 +553,27 @@
       setTimeout(() => el.remove(), 3200);
     }
 
+    function normalizeSectionColor(c) {
+      const v = String(c || 'white').trim().toLowerCase();
+      if (v === 'jaune' || v === 'yellow') return 'yellow';
+      if (v === 'orange') return 'orange';
+      if (v === 'gris' || v === 'gray' || v === 'grey') return 'gray';
+      return 'white';
+    }
+
+    function timeToMinutes(t) {
+      if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return 8 * 60;
+      const [h, m] = t.split(':').map(Number);
+      return (h * 60) + m;
+    }
+
+    function minutesToTime(total) {
+      const norm = ((total % 1440) + 1440) % 1440;
+      const h = Math.floor(norm / 60);
+      const m = norm % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
     function createDefaultRaid() {
       return {
         id: 'raid-default-1',
@@ -703,9 +585,8 @@
             id: 'sec-1', kind: 'section', name: 'CO Forêt de Mervent', type: 'CO',
             color: 'yellow', kmMin: 4, kmMax: 6,
             parcours: { full: true, medium: true, mini: true },
+            durFull: 60, durMedium: 45, durMini: 30,
             openTime: '08:15', closeTime: '10:30',
-            poseurTeam: '1', poseurTime: '06:30', poseurDuration: '45',
-            deposeTeam: '1', deposeTime: '11:00', deposeDuration: '30',
             balises: [
               { num: '31', code: 'A12', points: 2 },
               { num: '32', code: 'B04', points: 1 }
@@ -715,13 +596,19 @@
             id: 'pc-1', kind: 'pc', pcNumber: 1, name: 'PC Barrage de Mervent',
             responsable: 'Jean Dupont', volunteers: 3, visible: true,
             locationName: 'Parking du Barrage, Mervent'
+          },
+          {
+            id: 'sec-2', kind: 'section', name: 'VTT Vallée de la Vendée', type: 'VTT',
+            color: 'orange', kmMin: 12, kmMax: 18,
+            parcours: { full: true, medium: true, mini: false },
+            durFull: 75, durMedium: 55, durMini: 0,
+            openTime: '09:30', closeTime: '12:45',
+            balises: [
+              { num: '41', code: 'C08', points: 2 }
+            ]
           }
         ],
         teams: [],
-        volunteers: [
-          { id: 'vol-1', lastName: 'Dupont', firstName: 'Jean', type: 'Responsable PC', phone: '06 12 34 56 78' }
-        ],
-        volunteerGroups: [],
         timingLogs: [],
         sponsors: []
       };
@@ -771,18 +658,6 @@
       return state.raids.find(r => r.id === state.activeRaidId) || state.raids[0] || null;
     }
 
-    function ensureVolunteersArray(raid) {
-      if (!raid) return [];
-      if (!Array.isArray(raid.volunteers)) raid.volunteers = [];
-      return raid.volunteers;
-    }
-
-    function ensureVolunteerGroupsArray(raid) {
-      if (!raid) return [];
-      if (!Array.isArray(raid.volunteerGroups)) raid.volunteerGroups = [];
-      return raid.volunteerGroups;
-    }
-
     function switchMainTab(tab) {
       ['accueil', 'gestion', 'admin'].forEach(k => {
         document.getElementById(`view-${k}`).classList.toggle('hidden', k !== tab);
@@ -792,18 +667,13 @@
           : 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5';
       });
       if (tab === 'accueil') renderAccueil();
-      if (tab === 'gestion') {
-        renderOrganisationTable();
-        syncPcResponsablesToVolunteers(false);
-        renderVolunteers();
-        renderVolunteerGroups();
-      }
+      if (tab === 'gestion') renderOrganisationTable();
       if (tab === 'admin') renderAdmin();
       refreshIcons();
     }
 
     function switchGestionTab(tab) {
-      ['organisation', 'inscriptions', 'benevoles', 'chronometrage'].forEach(k => {
+      ['organisation', 'inscriptions', 'chronometrage'].forEach(k => {
         document.getElementById(`gcontent-${k}`).classList.toggle('hidden', k !== tab);
         const btn = document.getElementById(`gtab-${k}`);
         btn.className = k === tab
@@ -812,12 +682,39 @@
       });
       if (tab === 'organisation') renderOrganisationTable();
       if (tab === 'inscriptions') renderGestionTeams();
-      if (tab === 'benevoles') {
-        syncPcResponsablesToVolunteers(false);
-        renderVolunteers();
-        renderVolunteerGroups();
-      }
       refreshIcons();
+    }
+
+    function getRaidTotals(raid) {
+      const items = (raid && raid.items) || [];
+      let totalPoints = 0;
+      let kmMin = 0;
+      let kmMax = 0;
+      let sections = 0;
+      let pcs = 0;
+      items.forEach(it => {
+        if (it.kind === 'pc') {
+          pcs++;
+        } else {
+          sections++;
+          kmMin += parseFloat(it.kmMin) || 0;
+          kmMax += parseFloat(it.kmMax) || 0;
+          const bal = Array.isArray(it.balises) ? it.balises : [];
+          totalPoints += bal.reduce((acc, b) => acc + (parseInt(b.points, 10) || 1), 0);
+        }
+      });
+      return { totalPoints, kmMin, kmMax, sections, pcs };
+    }
+
+    function updateRaidTimes() {
+      const raid = getActiveRaid();
+      if (!raid) return;
+      if (!raid.config) raid.config = {};
+      raid.config.startTime = document.getElementById('org-start-time').value || '08:00';
+      raid.config.endTime = document.getElementById('org-end-time').value || '18:00';
+      saveState();
+      renderOrganisationTable();
+      renderAccueil();
     }
 
     function renderHeaderAndAccueil() {
@@ -834,44 +731,53 @@
       document.getElementById('accueil-raid-date').textContent = raid.date || '—';
       document.getElementById('accueil-raid-start').textContent = (raid.config && raid.config.startTime) || '08:00';
       document.getElementById('accueil-raid-end').textContent = (raid.config && raid.config.endTime) || '18:00';
-      const items = raid.items || [];
-      document.getElementById('stat-sections').textContent = items.filter(i => i.kind === 'section').length;
-      document.getElementById('stat-pcs').textContent = items.filter(i => i.kind === 'pc').length;
-      document.getElementById('stat-volunteers').textContent = ensureVolunteersArray(raid).length;
+      const totals = getRaidTotals(raid);
+      document.getElementById('stat-sections').textContent = totals.sections;
+      document.getElementById('stat-pcs').textContent = totals.pcs;
+      document.getElementById('stat-points').textContent = `${totals.totalPoints} pts`;
       document.getElementById('stat-teams').textContent = (raid.teams || []).length;
     }
 
     function renderOrganisationTable() {
       const raid = getActiveRaid();
       const body = document.getElementById('organisation-table-body');
+      const foot = document.getElementById('organisation-table-foot');
       if (!raid || !body) return;
+
+      const startStr = (raid.config && raid.config.startTime) || '08:00';
+      const endStr = (raid.config && raid.config.endTime) || '18:00';
+      document.getElementById('org-start-time').value = startStr;
+      document.getElementById('org-end-time').value = endStr;
+
+      const totals = getRaidTotals(raid);
+      document.getElementById('org-total-points').textContent = `${totals.totalPoints} pts`;
+      document.getElementById('org-total-km').textContent = `${totals.kmMin.toFixed(1)} – ${totals.kmMax.toFixed(1)} km`;
+
       const items = raid.items || [];
       if (!items.length) {
-        body.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Aucune section ni PC Course.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">Aucune section ni PC Course.</td></tr>`;
+        if (foot) foot.innerHTML = '';
         return;
       }
+
       let secCount = 0;
-      const normalizeSectionColor = (c) => {
-        const v = String(c || 'white').trim().toLowerCase();
-        if (v === 'jaune' || v === 'yellow') return 'yellow';
-        if (v === 'orange') return 'orange';
-        if (v === 'gris' || v === 'gray' || v === 'grey') return 'gray';
-        return 'white';
-      };
-      const colorMap = {
-        yellow: { cls: 'bg-yellow-300 text-slate-900', bg: '#fde047' },
-        orange: { cls: 'bg-orange-300 text-slate-900', bg: '#fdba74' },
-        gray: { cls: 'bg-slate-300 text-slate-900', bg: '#cbd5e1' },
-        white: { cls: 'bg-white text-slate-900', bg: '#ffffff' }
-      };
+      let cursorFull = timeToMinutes(startStr);
+      let sumDurF = 0, sumDurM = 0, sumDurMi = 0;
+      let totalBalises = 0;
+      let totalVolunteers = 0;
+
       body.innerHTML = items.map((it) => {
         if (it.kind === 'pc') {
+          totalVolunteers += parseInt(it.volunteers, 10) || 0;
+          const passTime = minutesToTime(cursorFull);
           return `
-            <tr class="bg-slate-900 text-white border-b border-slate-700">
+            <tr class="pc-row-dark border-b border-slate-700">
               <td class="px-3 py-2.5 font-mono font-bold">PC ${it.pcNumber || ''}</td>
               <td class="px-3 py-2.5 font-bold">${it.name || '—'}</td>
               <td class="px-3 py-2.5 text-xs">Resp : <strong>${it.responsable || '—'}</strong><br/><span class="text-slate-300">${it.locationName || ''}</span></td>
               <td class="px-3 py-2.5 text-xs">${it.visible ? '<span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">Visible</span>' : '<span class="px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-bold">Masqué</span>'}</td>
+              <td class="px-3 py-2.5 text-xs text-slate-400">—</td>
+              <td class="px-3 py-2.5 font-mono text-xs font-bold text-amber-300 whitespace-nowrap">Passage ~${passTime}</td>
               <td class="px-3 py-2.5 text-xs text-slate-400">—</td>
               <td class="px-3 py-2.5 text-center font-mono">${it.volunteers ?? 0} bén.</td>
               <td class="px-3 py-2.5 text-right whitespace-nowrap">
@@ -885,26 +791,250 @@
         const p = it.parcours || { full: true, medium: true, mini: true };
         const pTxt = [p.full ? 'F' : '', p.medium ? 'M' : '', p.mini ? 'Mi' : ''].filter(Boolean).join(' / ');
         const colKey = normalizeSectionColor(it.color);
-        const colCfg = colorMap[colKey] || colorMap.white;
-        const balCount = Array.isArray(it.balises) ? it.balises.length : 0;
+        const balises = Array.isArray(it.balises) ? it.balises : [];
+        const balCount = balises.length;
+        totalBalises += balCount;
+        const secPts = balises.reduce((acc, b) => acc + (parseInt(b.points, 10) || 1), 0);
+
+        const df = parseInt(it.durFull, 10) || 0;
+        const dm = parseInt(it.durMedium, 10) || 0;
+        const dmi = parseInt(it.durMini, 10) || 0;
+        sumDurF += df;
+        sumDurM += dm;
+        sumDurMi += dmi;
+
+        const secStart = cursorFull;
+        const refDur = df || dm || dmi || 0;
+        const secEnd = secStart + refDur;
+        cursorFull = secEnd;
+
+        const durTxt = `${df} / ${dm} / ${dmi} min`;
         return `
-          <tr class="${colCfg.cls} border-b border-slate-300/80" style="background-color: ${colCfg.bg};">
+          <tr class="sec-row-${colKey} border-b border-slate-400/50">
             <td class="px-3 py-2.5 font-mono font-bold">S${secCount}</td>
             <td class="px-3 py-2.5 font-bold">${it.name || '—'} <span class="ml-1 px-1.5 py-0.5 rounded bg-black/10 text-[10px]">${it.type || ''}</span></td>
             <td class="px-3 py-2.5 font-mono text-xs">${it.kmMin || 0} – ${it.kmMax || 0} km</td>
             <td class="px-3 py-2.5 text-xs font-bold">${pTxt || '—'}</td>
+            <td class="px-3 py-2.5 font-mono text-xs whitespace-nowrap">${durTxt}</td>
+            <td class="px-3 py-2.5 font-mono text-xs font-bold whitespace-nowrap">${minutesToTime(secStart)} → ${minutesToTime(secEnd)}</td>
             <td class="px-3 py-2.5 text-xs whitespace-nowrap">
-              ${it.openTime ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold mr-1"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>${it.openTime}</span>` : ''}
-              ${it.closeTime ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-bold"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>${it.closeTime}</span>` : ''}
+              ${it.openTime ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-300 font-bold mr-1"><span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>${it.openTime}</span>` : ''}
+              ${it.closeTime ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-300 font-bold"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>${it.closeTime}</span>` : ''}
+              ${(!it.openTime && !it.closeTime) ? '<span class="text-slate-500">—</span>' : ''}
             </td>
-            <td class="px-3 py-2.5 text-center font-mono font-bold">${balCount}</td>
+            <td class="px-3 py-2.5 text-center font-mono text-xs whitespace-nowrap"><strong>${balCount} bal.</strong><br/><span class="text-emerald-800 font-black">${secPts} pts</span></td>
             <td class="px-3 py-2.5 text-right whitespace-nowrap">
-              <button onclick="openSectionModal('${it.id}')" class="px-2 py-1 rounded bg-white/80 text-vr-navy text-xs font-bold mr-1">Modif.</button>
-              <button onclick="duplicateItem('${it.id}')" class="px-2 py-1 rounded bg-white/80 text-slate-700 text-xs font-bold mr-1">Dupl.</button>
+              <button onclick="openSectionModal('${it.id}')" class="px-2 py-1 rounded bg-white/90 text-vr-navy text-xs font-bold mr-1">Modif.</button>
+              <button onclick="duplicateItem('${it.id}')" class="px-2 py-1 rounded bg-white/90 text-slate-700 text-xs font-bold mr-1">Dupl.</button>
               <button onclick="deleteItem('${it.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-xs font-bold">Suppr.</button>
             </td>
           </tr>`;
       }).join('');
+
+      if (foot) {
+        foot.innerHTML = `
+          <tr class="bg-vr-navy text-white font-bold text-xs border-t-2 border-vr-dark">
+            <td class="px-3 py-3 font-mono whitespace-nowrap">TOTAUX</td>
+            <td class="px-3 py-3">${totals.sections} section(s) &bull; ${totals.pcs} PC</td>
+            <td class="px-3 py-3 font-mono whitespace-nowrap">${totals.kmMin.toFixed(1)} – ${totals.kmMax.toFixed(1)} km</td>
+            <td class="px-3 py-3 text-indigo-200">—</td>
+            <td class="px-3 py-3 font-mono whitespace-nowrap">${sumDurF} / ${sumDurM} / ${sumDurMi} min</td>
+            <td class="px-3 py-3 font-mono text-amber-300 whitespace-nowrap">${startStr} → ${minutesToTime(cursorFull)}</td>
+            <td class="px-3 py-3 text-indigo-200">Fin prévue : ${endStr}</td>
+            <td class="px-3 py-3 text-center font-mono whitespace-nowrap">
+              ${totalBalises} bal. / <span class="text-emerald-300">${totals.totalPoints} pts</span><br/>
+              <span class="text-[10px] font-normal text-indigo-200">${totalVolunteers} bénévoles PC</span>
+            </td>
+            <td class="px-3 py-3 text-right text-indigo-200">—</td>
+          </tr>`;
+      }
+    }
+
+    function printRaidPdf(mode) {
+      const raid = getActiveRaid();
+      if (!raid) return;
+      const items = raid.items || [];
+      const startStr = (raid.config && raid.config.startTime) || '08:00';
+      let cursor = timeToMinutes(startStr);
+      let secCounter = 0;
+
+      // Pré-calcul des sections avec numéro & horaires de passage
+      const enriched = items.map(it => {
+        if (it.kind === 'pc') {
+          return { ...it, passTime: minutesToTime(cursor) };
+        }
+        secCounter++;
+        const secStart = cursor;
+        const df = parseInt(it.durFull, 10) || 0;
+        const dm = parseInt(it.durMedium, 10) || 0;
+        const dmi = parseInt(it.durMini, 10) || 0;
+        const refDur = df || dm || dmi || 0;
+        const secEnd = secStart + refDur;
+        cursor = secEnd;
+        return {
+          ...it,
+          secNum: `S${secCounter}`,
+          startTimeCalc: minutesToTime(secStart),
+          endTimeCalc: minutesToTime(secEnd)
+        };
+      });
+
+      let title = 'Raid Book';
+      let bodyHtml = '';
+
+      if (mode === 'raidbook') {
+        title = `Raid Book – ${raid.name}`;
+        const colorHex = {
+          yellow: '#fde047',
+          orange: '#fdba74',
+          gray: '#cbd5e1',
+          white: '#ffffff'
+        };
+        const rows = enriched.map(it => {
+          if (it.kind === 'pc') {
+            return `
+              <tr style="background-color:#0f172a; color:#ffffff;">
+                <td><strong>PC ${it.pcNumber || ''}</strong></td>
+                <td><strong>${it.name || '—'}</strong></td>
+                <td>Resp : ${it.responsable || '—'}</td>
+                <td>${it.visible ? 'Visible' : 'Masqué'}</td>
+                <td>—</td>
+                <td>~${it.passTime}</td>
+                <td>—</td>
+                <td style="text-align:center;">${it.volunteers ?? 0} bén.</td>
+              </tr>`;
+          }
+          const col = normalizeSectionColor(it.color);
+          const bg = colorHex[col] || '#ffffff';
+          const p = it.parcours || {};
+          const pTxt = [p.full ? 'F' : '', p.medium ? 'M' : '', p.mini ? 'Mi' : ''].filter(Boolean).join('/');
+          const bal = Array.isArray(it.balises) ? it.balises : [];
+          const pts = bal.reduce((a, b) => a + (parseInt(b.points, 10) || 1), 0);
+          return `
+            <tr style="background-color:${bg}; color:#0f172a;">
+              <td><strong>${it.secNum}</strong></td>
+              <td><strong>${it.name || '—'}</strong> (${it.type || ''})</td>
+              <td>${it.kmMin || 0} – ${it.kmMax || 0} km</td>
+              <td>${pTxt || '—'}</td>
+              <td>${it.durFull || 0}/${it.durMedium || 0}/${it.durMini || 0} min</td>
+              <td>${it.startTimeCalc} → ${it.endTimeCalc}</td>
+              <td>${it.openTime ? 'O: ' + it.openTime : ''} ${it.closeTime ? 'F: ' + it.closeTime : ''}</td>
+              <td style="text-align:center;">${bal.length} bal. (${pts} pts)</td>
+            </tr>`;
+        }).join('');
+        bodyHtml = `
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th><th>Nom / Activité</th><th>Km / Resp.</th><th>Parcours / Visib.</th>
+                <th>Durées (F/M/Mi)</th><th>Passage</th><th>Portes</th><th>Balises / Bén.</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+      } else if (mode === 'resppc') {
+        title = `Responsables PC – ${raid.name}`;
+        const rows = enriched.filter(i => i.kind === 'pc').map(pc => `
+          <tr>
+            <td><strong>PC ${pc.pcNumber || ''}</strong></td>
+            <td><strong>${pc.name || '—'}</strong></td>
+            <td>${pc.responsable || '—'}</td>
+            <td>${pc.locationName || '—'}</td>
+            <td style="text-align:center;">${pc.volunteers ?? 0}</td>
+            <td style="text-align:center;">~${pc.passTime}</td>
+            <td style="text-align:center;">${pc.visible ? 'Visible' : 'Masqué'}</td>
+          </tr>`).join('');
+        bodyHtml = `
+          <table>
+            <thead>
+              <tr>
+                <th>N° PC</th><th>Nom</th><th>Responsable</th><th>Localisation (toutes)</th>
+                <th>Bénévoles</th><th>Passage</th><th>Visibilité</th>
+              </tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="7">Aucun PC Course.</td></tr>'}</tbody>
+          </table>`;
+      } else if (mode === 'balises') {
+        title = `Balises & Codes – ${raid.name}`;
+        const cards = enriched.filter(i => i.kind !== 'pc').map(sec => {
+          const bal = Array.isArray(sec.balises) ? sec.balises : [];
+          const pts = bal.reduce((a, b) => a + (parseInt(b.points, 10) || 1), 0);
+          const bRows = bal.length
+            ? bal.map(b => `<tr><td>${b.num || '—'}</td><td>${b.code || '—'}</td><td style="text-align:right;">${b.points || 1}</td></tr>`).join('')
+            : `<tr><td colspan="3" style="text-align:center;color:#64748b;">Aucune balise</td></tr>`;
+          return `
+            <div class="bal-card">
+              <div class="bal-head">${sec.secNum} – ${sec.name || '—'} <span style="float:right;">${pts} pts</span></div>
+              <table class="bal-table">
+                <thead><tr><th>N°</th><th>Code</th><th style="text-align:right;">Pts</th></tr></thead>
+                <tbody>${bRows}</tbody>
+              </table>
+            </div>`;
+        }).join('');
+        bodyHtml = `<div class="bal-grid">${cards || '<p>Aucune section.</p>'}</div>`;
+      } else if (mode === 'suiveur') {
+        title = `Raid Book Suiveurs – ${raid.name}`;
+        const rows = enriched.map((it, idx) => {
+          if (it.kind !== 'pc' || !it.visible) return '';
+          let prevSec = null;
+          for (let j = idx - 1; j >= 0; j--) {
+            if (enriched[j].kind !== 'pc') { prevSec = enriched[j]; break; }
+          }
+          let nextSec = null;
+          for (let j = idx + 1; j < enriched.length; j++) {
+            if (enriched[j].kind !== 'pc') { nextSec = enriched[j]; break; }
+          }
+          return `
+            <tr>
+              <td><strong>PC ${it.pcNumber || ''}</strong></td>
+              <td><strong>${it.name || '—'}</strong></td>
+              <td>${it.responsable || '—'}</td>
+              <td>${it.locationName || '—'}</td>
+              <td>${prevSec ? `${prevSec.secNum} (fin ${prevSec.endTimeCalc})` : '—'}</td>
+              <td>${nextSec ? `${nextSec.secNum} (début ${nextSec.startTimeCalc})` : '—'}</td>
+            </tr>`;
+        }).join('');
+        bodyHtml = `
+          <table>
+            <thead>
+              <tr>
+                <th>N° PC</th><th>Nom</th><th>Responsable</th><th>Localisation</th>
+                <th>Section précédente (Fin)</th><th>Section suivante (Début)</th>
+              </tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="6">Aucun PC visible pour les suiveurs.</td></tr>'}</tbody>
+          </table>`;
+      }
+
+      const w = window.open('', '_blank', 'width=1024,height=768');
+      if (!w) {
+        showToast('Autorisez les pop-ups pour imprimer le PDF.', 'error');
+        return;
+      }
+      w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${title}</title>
+        <style>
+          * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          body { font-family: Arial, sans-serif; margin: 16px; color: #0B0D12; }
+          h1 { font-size: 18px; margin: 0 0 4px 0; color: #2E3185; }
+          .sub { font-size: 11px; color: #475569; margin-bottom: 12px; }
+          table { width: 100%; border-collapse: collapse; font-size: 11px; }
+          th, td { border: 1px solid #94a3b8; padding: 5px 6px; text-align: left; }
+          th { background-color: #e2e8f0; font-size: 10px; text-transform: uppercase; }
+          .bal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+          .bal-card { border: 1px solid #64748b; border-radius: 6px; overflow: hidden; break-inside: avoid; }
+          .bal-head { background-color: #2E3185; color: #fff; font-weight: bold; font-size: 11px; padding: 4px 6px; }
+          .bal-table { font-size: 10px; }
+          .bal-table th, .bal-table td { border: 1px solid #cbd5e1; padding: 2px 4px; }
+          @page { size: A4 landscape; margin: 10mm; }
+        </style>
+      </head><body>
+        <h1>${title}</h1>
+        <div class="sub">Date : ${raid.date || '—'} &bull; Départ : ${startStr} &bull; Imprimé le ${new Date().toLocaleDateString('fr-FR')}</div>
+        ${bodyHtml}
+      </body></html>`);
+      w.document.close();
+      w.focus();
+      setTimeout(() => { w.print(); }, 250);
     }
 
     function duplicateItem(id) {
@@ -916,6 +1046,7 @@
       raid.items.splice(idx + 1, 0, copy);
       saveState();
       renderOrganisationTable();
+      renderAccueil();
       showToast('Élément dupliqué', 'success');
     }
 
@@ -936,21 +1067,18 @@
       document.getElementById('sec-id').value = sec ? sec.id : '';
       document.getElementById('sec-name').value = sec ? (sec.name || '') : '';
       document.getElementById('sec-type').value = sec ? (sec.type || '') : '';
-      document.getElementById('sec-color').value = sec ? (sec.color || 'white') : 'white';
+      document.getElementById('sec-color').value = sec ? normalizeSectionColor(sec.color) : 'white';
       document.getElementById('sec-km-min').value = sec ? (sec.kmMin ?? '') : '';
       document.getElementById('sec-km-max').value = sec ? (sec.kmMax ?? '') : '';
       const p = (sec && sec.parcours) || { full: true, medium: true, mini: true };
       document.getElementById('sec-p-full').checked = !!p.full;
       document.getElementById('sec-p-medium').checked = !!p.medium;
       document.getElementById('sec-p-mini').checked = !!p.mini;
+      document.getElementById('sec-dur-full').value = sec ? (sec.durFull ?? '') : '';
+      document.getElementById('sec-dur-medium').value = sec ? (sec.durMedium ?? '') : '';
+      document.getElementById('sec-dur-mini').value = sec ? (sec.durMini ?? '') : '';
       document.getElementById('sec-open-time').value = sec ? (sec.openTime || '') : '';
       document.getElementById('sec-close-time').value = sec ? (sec.closeTime || '') : '';
-      document.getElementById('sec-poseur-team').value = sec ? (sec.poseurTeam || '') : '';
-      document.getElementById('sec-poseur-time').value = sec ? (sec.poseurTime || '') : '';
-      document.getElementById('sec-poseur-duration').value = sec ? (sec.poseurDuration || '') : '';
-      document.getElementById('sec-depose-team').value = sec ? (sec.deposeTeam || '') : '';
-      document.getElementById('sec-depose-time').value = sec ? (sec.deposeTime || '') : '';
-      document.getElementById('sec-depose-duration').value = sec ? (sec.deposeDuration || '') : '';
 
       const container = document.getElementById('sec-balises-container');
       container.innerHTML = '';
@@ -991,7 +1119,7 @@
       const data = {
         id, kind: 'section', name,
         type: document.getElementById('sec-type').value.trim(),
-        color: document.getElementById('sec-color').value,
+        color: normalizeSectionColor(document.getElementById('sec-color').value),
         kmMin: parseFloat(document.getElementById('sec-km-min').value) || 0,
         kmMax: parseFloat(document.getElementById('sec-km-max').value) || 0,
         parcours: {
@@ -999,14 +1127,11 @@
           medium: document.getElementById('sec-p-medium').checked,
           mini: document.getElementById('sec-p-mini').checked
         },
+        durFull: parseInt(document.getElementById('sec-dur-full').value, 10) || 0,
+        durMedium: parseInt(document.getElementById('sec-dur-medium').value, 10) || 0,
+        durMini: parseInt(document.getElementById('sec-dur-mini').value, 10) || 0,
         openTime: document.getElementById('sec-open-time').value,
         closeTime: document.getElementById('sec-close-time').value,
-        poseurTeam: document.getElementById('sec-poseur-team').value,
-        poseurTime: document.getElementById('sec-poseur-time').value,
-        poseurDuration: document.getElementById('sec-poseur-duration').value,
-        deposeTeam: document.getElementById('sec-depose-team').value,
-        deposeTime: document.getElementById('sec-depose-time').value,
-        deposeDuration: document.getElementById('sec-depose-duration').value,
         balises
       };
       const idx = raid.items.findIndex(x => x.id === id);
@@ -1019,7 +1144,7 @@
       showToast('Section enregistrée', 'success');
     }
 
-    // ---- PC Courses + Recherche / Ajout bénévole ----
+    // ---- PC Courses ----
     function openPcModal(id = null) {
       const raid = getActiveRaid();
       const pc = id ? raid.items.find(x => x.id === id) : null;
@@ -1032,51 +1157,13 @@
       document.getElementById('pc-volunteers').value = pc ? (pc.volunteers ?? 2) : 2;
       document.getElementById('pc-visible').checked = pc ? !!pc.visible : true;
       document.getElementById('pc-location').value = pc ? (pc.locationName || '') : '';
-      document.getElementById('pc-volunteer-dropdown').classList.add('hidden');
       const m = document.getElementById('pc-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
 
     function closePcModal() {
-      document.getElementById('pc-volunteer-dropdown').classList.add('hidden');
       const m = document.getElementById('pc-modal');
       m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    function renderPcVolunteerDropdown() {
-      const raid = getActiveRaid();
-      const vols = ensureVolunteersArray(raid);
-      const q = (document.getElementById('pc-responsable').value || '').trim().toLowerCase();
-      const dd = document.getElementById('pc-volunteer-dropdown');
-      const filtered = vols.filter(v => {
-        const full = `${v.firstName || ''} ${v.lastName || ''} ${v.type || ''}`.toLowerCase();
-        return !q || full.includes(q);
-      });
-      dd.innerHTML = filtered.map(v => {
-        const label = `${v.firstName || ''} ${v.lastName || ''}`.trim();
-        return `<button type="button" onclick="selectPcVolunteer('${label.replace(/'/g, "\\'")}')"
-          class="w-full text-left px-3 py-2 text-xs hover:bg-vr-light border-b border-slate-100 flex items-center justify-between">
-          <span class="font-bold text-slate-800">${label}</span>
-          <span class="text-[10px] text-slate-500">${v.type || ''}</span>
-        </button>`;
-      }).join('') +
-      `<button type="button" onclick="openVolunteerModalFromPc()"
-        class="w-full text-left px-3 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100">
-        + Ajouter un nouveau bénévole
-      </button>`;
-      dd.classList.remove('hidden');
-    }
-
-    function selectPcVolunteer(fullName) {
-      document.getElementById('pc-responsable').value = fullName;
-      document.getElementById('pc-volunteer-dropdown').classList.add('hidden');
-    }
-
-    function openVolunteerModalFromPc() {
-      pendingVolunteerToPc = true;
-      document.getElementById('pc-volunteer-dropdown').classList.add('hidden');
-      openVolunteerModal();
-      document.getElementById('vol-type').value = 'Responsable PC';
     }
 
     function savePcForm() {
@@ -1098,230 +1185,9 @@
       else raid.items.push(data);
       saveState();
       closePcModal();
-      syncPcResponsablesToVolunteers(false);
       renderOrganisationTable();
       renderAccueil();
       showToast('PC Course enregistré', 'success');
-    }
-
-    // ---- Bénévoles ----
-    function syncPcResponsablesToVolunteers(showNotification = false) {
-      const raid = getActiveRaid();
-      if (!raid) return;
-      const vols = ensureVolunteersArray(raid);
-      let added = 0;
-      (raid.items || []).filter(it => it.kind === 'pc' && it.responsable && it.responsable.trim()).forEach(pc => {
-        const full = pc.responsable.trim().replace(/\s+/g, ' ');
-        const parts = full.split(' ');
-        const firstName = parts.length > 1 ? parts[0] : '—';
-        const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
-        const exists = vols.some(v =>
-          (v.lastName || '').toLowerCase() === lastName.toLowerCase() &&
-          (v.firstName || '').toLowerCase() === firstName.toLowerCase()
-        );
-        if (!exists) {
-          vols.push({
-            id: 'vol-pc-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
-            lastName, firstName, type: 'Responsable PC', phone: ''
-          });
-          added++;
-        }
-      });
-      if (added > 0) saveState();
-      if (showNotification) {
-        renderVolunteers();
-        showToast(added > 0 ? `${added} responsable(s) PC ajouté(s).` : 'Tous les responsables PC sont déjà dans la liste.', 'success');
-      }
-    }
-
-    function renderVolunteers() {
-      const raid = getActiveRaid();
-      const vols = ensureVolunteersArray(raid);
-      document.getElementById('volunteers-count').textContent = vols.length;
-      const body = document.getElementById('gestion-volunteers-body');
-      if (!body) return;
-      if (!vols.length) {
-        body.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Aucun bénévole enregistré.</td></tr>`;
-        return;
-      }
-      body.innerHTML = vols.map(v => `
-        <tr class="border-b border-slate-100 hover:bg-slate-50">
-          <td class="px-3 py-2.5 font-bold">${v.lastName || '—'}</td>
-          <td class="px-3 py-2.5">${v.firstName || '—'}</td>
-          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-vr-navy text-xs font-bold">${v.type || '—'}</span></td>
-          <td class="px-3 py-2.5 font-mono text-xs">${v.phone || '—'}</td>
-          <td class="px-3 py-2.5 text-right whitespace-nowrap">
-            <button onclick="openVolunteerModal('${v.id}')" class="px-2 py-1 rounded bg-vr-light text-vr-navy text-xs font-bold mr-1">Modifier</button>
-            <button onclick="deleteVolunteer('${v.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-xs font-bold">Suppr.</button>
-          </td>
-        </tr>`).join('');
-    }
-
-    function openVolunteerModal(id = null) {
-      const raid = getActiveRaid();
-      const vols = ensureVolunteersArray(raid);
-      const v = id ? vols.find(x => x.id === id) : null;
-      document.getElementById('volunteer-modal-title').textContent = v ? 'Modifier le bénévole' : 'Ajouter un bénévole';
-      document.getElementById('vol-id').value = v ? v.id : '';
-      document.getElementById('vol-lastname').value = v ? (v.lastName || '') : '';
-      document.getElementById('vol-firstname').value = v ? (v.firstName || '') : '';
-      document.getElementById('vol-type').value = v ? (v.type || '') : '';
-      document.getElementById('vol-phone').value = v ? (v.phone || '') : '';
-      const m = document.getElementById('volunteer-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-    }
-
-    function closeVolunteerModal() {
-      pendingVolunteerToPc = false;
-      const m = document.getElementById('volunteer-modal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    function saveVolunteerForm() {
-      const raid = getActiveRaid();
-      const vols = ensureVolunteersArray(raid);
-      const id = document.getElementById('vol-id').value || ('vol-' + Date.now());
-      const lastName = document.getElementById('vol-lastname').value.trim();
-      const firstName = document.getElementById('vol-firstname').value.trim();
-      const type = document.getElementById('vol-type').value.trim();
-      const phone = document.getElementById('vol-phone').value.trim();
-      if (!lastName || !firstName || !type) {
-        showToast('Nom, Prénom et Type de bénévole sont obligatoires.', 'error');
-        return;
-      }
-      const data = { id, lastName, firstName, type, phone };
-      const idx = vols.findIndex(x => x.id === id);
-      if (idx >= 0) vols[idx] = data;
-      else vols.push(data);
-      saveState();
-
-      const shouldFillPc = pendingVolunteerToPc;
-      closeVolunteerModal();
-      if (shouldFillPc) {
-        document.getElementById('pc-responsable').value = `${firstName} ${lastName}`.trim();
-      }
-      renderVolunteers();
-      renderVolunteerGroups();
-      renderAccueil();
-      showToast('Bénévole enregistré', 'success');
-    }
-
-    function deleteVolunteer(id) {
-      const raid = getActiveRaid();
-      raid.volunteers = ensureVolunteersArray(raid).filter(x => x.id !== id);
-      ensureVolunteerGroupsArray(raid).forEach(g => {
-        g.memberIds = (g.memberIds || []).filter(mid => mid !== id);
-      });
-      saveState();
-      renderVolunteers();
-      renderVolunteerGroups();
-      renderAccueil();
-      showToast('Bénévole supprimé', 'info');
-    }
-
-    // ---- Groupes de bénévoles ----
-    function renderVolunteerGroups() {
-      const raid = getActiveRaid();
-      const groups = ensureVolunteerGroupsArray(raid);
-      const vols = ensureVolunteersArray(raid);
-      document.getElementById('volunteer-groups-count').textContent = groups.length;
-      const grid = document.getElementById('volunteer-groups-grid');
-      if (!grid) return;
-      if (!groups.length) {
-        grid.innerHTML = `<p class="text-xs text-slate-500 col-span-full py-4 text-center border border-dashed border-slate-300 rounded-xl">Aucun groupe créé pour l'instant.</p>`;
-        return;
-      }
-      grid.innerHTML = groups.map(g => {
-        const members = (g.memberIds || [])
-          .map(mid => vols.find(v => v.id === mid))
-          .filter(Boolean);
-        const badges = members.length
-          ? members.map(m => `<span class="inline-block px-2 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700">${m.firstName} ${m.lastName}</span>`).join(' ')
-          : `<span class="text-xs text-slate-400">Aucun membre sélectionné</span>`;
-        return `
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h4 class="font-black text-vr-navy text-sm">${g.name}</h4>
-                <p class="text-[11px] text-slate-500">${members.length} bénévole(s)</p>
-              </div>
-              <div class="flex items-center gap-1">
-                <button onclick="openVolunteerGroupModal('${g.id}')" class="px-2 py-1 rounded bg-vr-light text-vr-navy text-[11px] font-bold">Modif.</button>
-                <button onclick="deleteVolunteerGroup('${g.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-[11px] font-bold">Suppr.</button>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-1">${badges}</div>
-          </div>`;
-      }).join('');
-    }
-
-    function openVolunteerGroupModal(id = null) {
-      const raid = getActiveRaid();
-      const groups = ensureVolunteerGroupsArray(raid);
-      const g = id ? groups.find(x => x.id === id) : null;
-      document.getElementById('volunteer-group-modal-title').textContent = g ? 'Modifier le groupe' : 'Créer un groupe';
-      document.getElementById('vg-id').value = g ? g.id : '';
-      document.getElementById('vg-name').value = g ? (g.name || '') : '';
-      document.getElementById('vg-search').value = '';
-      selectedGroupMemberIds = new Set(g ? (g.memberIds || []) : []);
-      renderVolunteerGroupChecklist();
-      const m = document.getElementById('volunteer-group-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-    }
-
-    function renderVolunteerGroupChecklist() {
-      const raid = getActiveRaid();
-      const vols = ensureVolunteersArray(raid);
-      const q = (document.getElementById('vg-search').value || '').trim().toLowerCase();
-      const list = document.getElementById('vg-members-list');
-      const filtered = vols.filter(v => !q || `${v.firstName} ${v.lastName} ${v.type}`.toLowerCase().includes(q));
-      if (!filtered.length) {
-        list.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Aucun bénévole trouvé.</p>`;
-        return;
-      }
-      list.innerHTML = filtered.map(v => `
-        <label class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer text-xs">
-          <span class="flex items-center gap-2">
-            <input type="checkbox" ${selectedGroupMemberIds.has(v.id) ? 'checked' : ''}
-              onchange="toggleGroupMember('${v.id}', this.checked)" class="w-4 h-4 rounded" />
-            <span class="font-bold text-slate-800">${v.firstName} ${v.lastName}</span>
-          </span>
-          <span class="text-[10px] text-slate-500">${v.type || ''}</span>
-        </label>`).join('');
-    }
-
-    function toggleGroupMember(id, checked) {
-      if (checked) selectedGroupMemberIds.add(id);
-      else selectedGroupMemberIds.delete(id);
-    }
-
-    function closeVolunteerGroupModal() {
-      const m = document.getElementById('volunteer-group-modal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    function saveVolunteerGroupForm() {
-      const raid = getActiveRaid();
-      const groups = ensureVolunteerGroupsArray(raid);
-      const id = document.getElementById('vg-id').value || ('vg-' + Date.now());
-      const name = document.getElementById('vg-name').value.trim();
-      if (!name) { showToast('Le nom du groupe est obligatoire.', 'error'); return; }
-      const data = { id, name, memberIds: Array.from(selectedGroupMemberIds) };
-      const idx = groups.findIndex(x => x.id === id);
-      if (idx >= 0) groups[idx] = data;
-      else groups.push(data);
-      saveState();
-      closeVolunteerGroupModal();
-      renderVolunteerGroups();
-      showToast('Groupe enregistré', 'success');
-    }
-
-    function deleteVolunteerGroup(id) {
-      const raid = getActiveRaid();
-      raid.volunteerGroups = ensureVolunteerGroupsArray(raid).filter(x => x.id !== id);
-      saveState();
-      renderVolunteerGroups();
-      showToast('Groupe supprimé', 'info');
     }
 
     // ---- Équipes ----
@@ -1396,8 +1262,6 @@
       saveState();
       renderHeaderAndAccueil();
       renderOrganisationTable();
-      renderVolunteers();
-      renderVolunteerGroups();
       showToast('Raid actif mis à jour', 'success');
     }
 
@@ -1409,7 +1273,7 @@
         name,
         date: document.getElementById('new-raid-date').value || '',
         config: { startTime: '08:00', endTime: '18:00' },
-        items: [], teams: [], volunteers: [], volunteerGroups: [], timingLogs: [], sponsors: []
+        items: [], teams: [], timingLogs: [], sponsors: []
       };
       state.raids.push(raid);
       state.activeRaidId = raid.id;
@@ -1485,99 +1349,10 @@
       }
     }
 
-    // ---- Impression PDF ----
-    function escapeHtmlPdf(s) {
-      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function printRaidPdf(mode) {
-      const raid = getActiveRaid();
-      if (!raid) return;
-      const items = raid.items || [];
-      const titles = {
-        raidbook: 'Raid Book — Organisation complète (Sections + PC)',
-        resppc: 'Fiche Responsables PC — Tous les PC Courses',
-        balises: 'Récapitulatif des Balises & Codes — Sections',
-        suiveur: 'Raid Book Suiveur — PC Courses ouverts au public',
-        poseurs: 'Fiches Balises — Teams Poseurs & Dépose'
-      };
-      let bodyHtml = '';
-      if (mode === 'raidbook') {
-        let sIdx = 0;
-        const rows = items.map(it => {
-          if (it.kind === 'pc') {
-            return `<tr class="pc-row"><td><strong>PC ${it.pcNumber || ''}</strong></td><td><strong>${escapeHtmlPdf(it.name)}</strong></td><td>Resp : ${escapeHtmlPdf(it.responsable || '—')}</td><td>${it.volunteers ?? 0} bén.</td><td>—</td></tr>`;
-          }
-          sIdx++;
-          const cv = String(it.color || 'white').trim().toLowerCase();
-          const c = (cv === 'jaune' || cv === 'yellow') ? 'sec-yellow'
-            : (cv === 'orange') ? 'sec-orange'
-            : (cv === 'gris' || cv === 'gray' || cv === 'grey') ? 'sec-gray'
-            : 'sec-white';
-          return `<tr class="${c}"><td><strong>S${sIdx}</strong></td><td><strong>${escapeHtmlPdf(it.name)}</strong> (${escapeHtmlPdf(it.type)})</td><td>${it.kmMin || 0} - ${it.kmMax || 0} km</td><td>${(it.balises || []).length} bal.</td><td><span class="open">${escapeHtmlPdf(it.openTime || '')}</span> / <span class="close">${escapeHtmlPdf(it.closeTime || '')}</span></td></tr>`;
-        }).join('');
-        bodyHtml = `<table><thead><tr><th>N°</th><th>Nom</th><th>Détails</th><th>Balises / Bén.</th><th>Portes</th></tr></thead><tbody>${rows}</tbody></table>`;
-      } else if (mode === 'resppc') {
-        const rows = items.filter(i => i.kind === 'pc').map(pc => `<tr class="pc-row"><td>PC ${pc.pcNumber || ''}</td><td>${escapeHtmlPdf(pc.name)}</td><td>${escapeHtmlPdf(pc.responsable || '—')}</td><td>${pc.volunteers ?? 0}</td><td>${escapeHtmlPdf(pc.locationName || '—')}</td></tr>`).join('');
-        bodyHtml = `<table><thead><tr><th>PC</th><th>Nom</th><th>Responsable</th><th>Bénévoles</th><th>Localisation</th></tr></thead><tbody>${rows}</tbody></table>`;
-      } else if (mode === 'suiveur') {
-        const rows = items.filter(i => i.kind === 'pc' && i.visible).map(pc => `<tr><td><strong>PC ${pc.pcNumber || ''}</strong></td><td>${escapeHtmlPdf(pc.name)}</td><td>${escapeHtmlPdf(pc.locationName || '—')}</td></tr>`).join('');
-        bodyHtml = `<table><thead><tr><th>PC</th><th>Nom</th><th>Localisation</th></tr></thead><tbody>${rows}</tbody></table>`;
-      } else if (mode === 'balises' || mode === 'poseurs') {
-        const sections = items.filter(it => it.kind === 'section');
-        const blocks = sections.map((sec, idx) => {
-          const bRows = (sec.balises || []).map(b => `<tr><td class="mono">${escapeHtmlPdf(b.num)}</td><td class="mono">${escapeHtmlPdf(b.code)}</td><td class="center">${b.points ?? 1}</td></tr>`).join('');
-          const extra = mode === 'poseurs'
-            ? `<p class="meta">Pose : Team ${escapeHtmlPdf(sec.poseurTeam || '—')} (${escapeHtmlPdf(sec.poseurTime || '—')} / ${escapeHtmlPdf(sec.poseurDuration || '—')} min) &bull; Dépose : Team ${escapeHtmlPdf(sec.deposeTeam || '—')} (${escapeHtmlPdf(sec.deposeTime || '—')} / ${escapeHtmlPdf(sec.deposeDuration || '—')} min)</p>`
-            : '';
-          return `<div class="sec-block"><h3>S${idx + 1} — ${escapeHtmlPdf(sec.name)}</h3>${extra}<table><thead><tr><th>N°</th><th>Code</th><th class="center">Pts</th></tr></thead><tbody>${bRows || '<tr><td colspan="3" class="center">Aucune balise</td></tr>'}</tbody></table></div>`;
-        }).join('');
-        bodyHtml = `<div class="balises-grid">${blocks}</div>`;
-      }
-      const w = window.open('', '_blank');
-      if (!w) { showToast('Autorisez les fenêtres pop-up pour imprimer.', 'error'); return; }
-      w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8" /><title>${escapeHtmlPdf(titles[mode])}</title>
-        <style>
-          @page { size: A4 landscape; margin: 12mm; }
-          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-          body { font-family: Arial, sans-serif; font-size: 11px; color: #0f172a; }
-          h1 { margin: 0 0 8px; color: #232A7A; font-size: 16px; border-bottom: 2px solid #232A7A; padding-bottom: 4px; }
-          table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-          th, td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; }
-          th { background: #232A7A; color: #fff; }
-          tr.pc-row td { background: #111827 !important; color: #fff !important; }
-          tr.sec-yellow td { background: #fde047 !important; }
-          tr.sec-orange td { background: #fdba74 !important; }
-          tr.sec-gray td { background: #cbd5e1 !important; }
-          tr.sec-white td { background: #ffffff !important; }
-          .open { color: #1d4ed8; font-weight: bold; }
-          .close { color: #b91c1c; font-weight: bold; }
-          .mono { font-family: monospace; }
-          .center { text-align: center; }
-          .balises-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-          .sec-block { border: 1px solid #cbd5e1; padding: 6px; border-radius: 6px; break-inside: avoid; }
-          .sec-block h3 { margin: 0 0 4px; font-size: 11px; color: #232A7A; }
-          .meta { margin: 0 0 4px; font-size: 9px; color: #475569; }
-        </style></head><body><h1>${escapeHtmlPdf(titles[mode])} — ${escapeHtmlPdf(raid.name)}</h1>${bodyHtml}<script>window.onload=function(){window.print();};<\/script></body></html>`);
-      w.document.close();
-    }
-
-    // Fermer le dropdown PC au clic extérieur
-    document.addEventListener('click', (e) => {
-      const dd = document.getElementById('pc-volunteer-dropdown');
-      const inp = document.getElementById('pc-responsable');
-      if (dd && inp && !dd.contains(e.target) && e.target !== inp) {
-        dd.classList.add('hidden');
-      }
-    });
-
-    // Initialisation
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       renderHeaderAndAccueil();
       renderOrganisationTable();
-      renderVolunteers();
-      renderVolunteerGroups();
       renderAdmin();
       refreshIcons();
       setInterval(() => syncToGoogleSheet(false), 60000);

@@ -6,6 +6,9 @@
   <title>Vendée Raid — Organisation & Chronométrage</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -210,6 +213,11 @@
                     class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-bold hover:bg-slate-800 transition flex items-center gap-1.5">
                     <i data-lucide="radio" class="w-4 h-4"></i> Ajouter un PC
                   </button>
+                  <button onclick="document.getElementById('import-sections-input').click()"
+                    class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-600 transition flex items-center gap-1.5">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Importer Sections (Excel)
+                  </button>
+                  <input id="import-sections-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importSectionsFromExcel(event)" />
                 </div>
                 <div class="flex flex-wrap gap-2">
                   <button onclick="printRaidPdf('raidbook')"
@@ -225,14 +233,14 @@
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Balises &amp; Codes
                   </button>
                   <button onclick="printRaidPdf('suiveur')"
-                    class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs font-bold hover:bg-emerald-100 transition flex items-center gap-1.5">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Suiveurs
-                  </button>
-                </div>
-              </div>
-            </div>
+            class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs font-bold hover:bg-emerald-100 transition flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF Suiveurs
+          </button>
+        </div>
+      </div>
+    </div>
 
-            <!-- Tableau Organisation -->
+    <!-- Tableau Organisation -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -398,8 +406,12 @@
       <!-- Gestion des raids -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-black text-vr-navy">Gestion des raids</h2>
-          <button onclick="createNewRaid()" class="px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition">
+          <div>
+            <h2 class="text-lg font-black text-vr-navy">Gestion des raids</h2>
+            <p class="text-xs text-slate-500">Le raid actif détermine les sections, PC et bénévoles affichés dans l'application.</p>
+          </div>
+          <button onclick="openRaidModal()"
+            class="px-3.5 py-2 rounded-xl bg-vr-navy text-white text-xs sm:text-sm font-bold hover:bg-vr-dark transition">
             + Nouveau raid
           </button>
         </div>
@@ -408,6 +420,30 @@
     </section>
 
   </main>
+
+  <!-- MODALE RAID (CRÉATION / MODIFICATION) -->
+  <div id="raid-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[65] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+      <h3 id="raid-modal-title" class="text-lg font-black text-vr-navy">Nouveau raid</h3>
+      <input type="hidden" id="raid-id" />
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nom du raid *</label>
+          <input id="raid-name" type="text" placeholder="Ex : Vendée Raid 2027"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Date du raid *</label>
+          <input id="raid-date" type="date"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeRaidModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
+        <button onclick="saveRaidForm()" class="px-4 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold hover:bg-vr-dark transition">Enregistrer</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODALE SECTION -->
   <div id="section-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
@@ -422,6 +458,21 @@
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Activité</label>
           <input id="sec-type" type="text" placeholder="Ex : VTT, Trail, CO, Canoë..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Type de carte</label>
+          <input id="sec-map-type" type="text" placeholder="Ex : IGN 1:25000, IOF, Roadbook..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Niveau de difficulté (1 à 5)</label>
+          <select id="sec-difficulty" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold">
+            <option value="">— Non défini —</option>
+            <option value="1">1 — Très facile</option>
+            <option value="2">2 — Facile</option>
+            <option value="3">3 — Moyen</option>
+            <option value="4">4 — Difficile</option>
+            <option value="5">5 — Très difficile</option>
+          </select>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Km Mini</label>
@@ -504,11 +555,54 @@
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">Lieu / Localisation</label>
-        <input id="pc-location" type="text" placeholder="Ex : Parking de la plage" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <div class="flex gap-2">
+          <input id="pc-location" type="text" placeholder="Ex : Parking de la plage" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <button type="button" onclick="openPcMapModal()"
+            class="px-3 py-2 rounded-xl bg-vr-navy text-white text-xs font-bold hover:bg-vr-dark transition shrink-0 flex items-center gap-1">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Carte
+          </button>
+        </div>
+        <input type="hidden" id="pc-lat" />
+        <input type="hidden" id="pc-lng" />
+        <p id="pc-coords-display" class="text-[11px] font-mono text-slate-600 mt-1 hidden"></p>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closePcModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
-        <button onclick="savePcForm()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">Enregistrer</button>
+        <button onclick="savePcForm()" class="px-4 py-2 rounded-xl bg-vr-navy text-white text-sm font-bold">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE CARTE PC COURSE -->
+  <div id="pc-map-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-vr-navy">Sélectionner la localisation du PC sur la carte</h3>
+          <p class="text-xs text-slate-500">Recherchez une adresse ou cliquez directement sur la carte pour placer le marqueur.</p>
+        </div>
+        <button type="button" onclick="closePcMapModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="pc-map-search" type="text" placeholder="Rechercher une commune, lieu-dit, adresse..."
+          onkeydown="if(event.key==='Enter'){event.preventDefault();searchPcMapLocation();}"
+          class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <button type="button" onclick="searchPcMapLocation()"
+          class="px-4 py-2 rounded-xl bg-vr-navy text-white text-xs font-bold hover:bg-vr-dark transition shrink-0">
+          Rechercher
+        </button>
+      </div>
+      <div id="pc-map-results" class="hidden max-h-32 overflow-y-auto border border-slate-200 rounded-xl bg-slate-50 divide-y divide-slate-200 text-xs"></div>
+      <div id="pc-leaflet-map" class="w-full h-80 rounded-xl border border-slate-300 z-0"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="text-xs font-mono text-slate-700">
+          <span>Lieu : <strong id="pc-map-selected-name">—</strong></span>
+          <span class="ml-3">GPS : <strong id="pc-map-selected-coords">Non défini</strong></span>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closePcMapModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Annuler</button>
+          <button type="button" onclick="confirmPcMapSelection()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-600 transition">Valider ce lieu</button>
+        </div>
       </div>
     </div>
   </div>
@@ -896,15 +990,26 @@
       const startInput = document.getElementById('org-start-time');
       if (startInput) startInput.value = (raid.config && raid.config.startTime) || '08:00';
 
-      const rows = computeSchedule(raid);
       const tbody = document.getElementById('org-table-body');
       const tfoot = document.getElementById('org-table-foot');
+      if (!tbody || !tfoot) return;
 
-      let totKmMin = 0, totKmMax = 0, totF = 0, totM = 0, totMi = 0, totBalises = 0, totPoints = 0, nbSec = 0, nbPc = 0;
+      const rows = computeSchedule(raid);
+      let nbPc = 0;
+      let nbSec = 0;
+      let totKmMin = 0;
+      let totKmMax = 0;
+      let totF = 0;
+      let totM = 0;
+      let totMi = 0;
+      let totBalises = 0;
+      let totPoints = 0;
       let lastEnd = (raid.config && raid.config.startTime) || '08:00';
 
-      tbody.innerHTML = rows.length ? rows.map(r => {
+      tbody.innerHTML = rows.length ? rows.map((r, idx) => {
         const it = r.item;
+        const isFirst = idx === 0;
+        const isLast = idx === rows.length - 1;
         if (r.isPc) {
           nbPc++;
           return `
@@ -918,9 +1023,17 @@
               <td class="px-3 py-2.5 text-xs text-slate-300">—</td>
               <td class="px-3 py-2.5 font-mono font-bold text-xs">${r.start}</td>
               <td class="px-3 py-2.5 text-xs text-slate-300">${it.visible ? 'Visible suiveurs' : 'Masqué suiveurs'}</td>
-              <td class="px-3 py-2.5 text-xs text-slate-200">${it.locationName || '—'}</td>
+              <td class="px-3 py-2.5 text-xs text-slate-200">
+                <div>${it.locationName || '—'}</div>
+                ${(it.lat !== undefined && it.lat !== null && it.lat !== '' && it.lng !== undefined && it.lng !== null && it.lng !== '')
+                  ? `<div class="text-[10px] font-mono text-emerald-300 mt-0.5">GPS : ${Number(it.lat).toFixed(5)}, ${Number(it.lng).toFixed(5)}</div>`
+                  : ''}
+              </td>
               <td class="px-3 py-2.5 text-center text-xs">—</td>
               <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                <button onclick="moveOrgItem('${it.id}', -1)" ${isFirst ? 'disabled' : ''} title="Monter" class="px-1.5 py-1 rounded bg-white/15 hover:bg-white/25 disabled:opacity-30 text-white text-[11px] font-bold mr-1">↑</button>
+                <button onclick="moveOrgItem('${it.id}', 1)" ${isLast ? 'disabled' : ''} title="Descendre" class="px-1.5 py-1 rounded bg-white/15 hover:bg-white/25 disabled:opacity-30 text-white text-[11px] font-bold mr-1">↓</button>
+                <button onclick="duplicateOrgItem('${it.id}')" title="Dupliquer" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold mr-1">Dupl.</button>
                 <button onclick="openPcModal('${it.id}')" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold mr-1">Modif.</button>
                 <button onclick="deleteOrgItem('${it.id}')" class="px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-bold">Suppr.</button>
               </td>
@@ -945,7 +1058,11 @@
             <td class="px-3 py-2.5 font-black whitespace-nowrap">${r.label}</td>
             <td class="px-3 py-2.5">
               <div class="font-black">${it.name || 'Section'}</div>
-              <div class="text-[11px] opacity-80">${it.type || 'Activité'}</div>
+              <div class="text-[11px] opacity-80 flex flex-wrap items-center gap-1.5">
+                <span>${it.type || 'Activité'}</span>
+                ${it.mapType ? `<span class="px-1.5 py-0.5 rounded bg-black/10 font-semibold">${it.mapType}</span>` : ''}
+                ${it.difficulty ? `<span class="px-1.5 py-0.5 rounded bg-black/15 font-black">Diff. ${it.difficulty}/5</span>` : ''}
+              </div>
             </td>
             <td class="px-3 py-2.5 font-mono text-xs font-bold whitespace-nowrap">${kMin} / ${kMax} km</td>
             <td class="px-3 py-2.5 font-mono text-xs font-bold whitespace-nowrap">${dF} / ${dM} / ${dMi}'</td>
@@ -959,6 +1076,9 @@
             <td class="px-3 py-2.5 text-xs font-bold">${bals.length} balise(s)</td>
             <td class="px-3 py-2.5 text-center font-black">${pts}</td>
             <td class="px-3 py-2.5 text-right whitespace-nowrap">
+              <button onclick="moveOrgItem('${it.id}', -1)" ${isFirst ? 'disabled' : ''} title="Monter" class="px-1.5 py-1 rounded bg-white/80 hover:bg-white disabled:opacity-30 text-vr-navy border border-slate-300 text-[11px] font-bold mr-1">↑</button>
+              <button onclick="moveOrgItem('${it.id}', 1)" ${isLast ? 'disabled' : ''} title="Descendre" class="px-1.5 py-1 rounded bg-white/80 hover:bg-white disabled:opacity-30 text-vr-navy border border-slate-300 text-[11px] font-bold mr-1">↓</button>
+              <button onclick="duplicateOrgItem('${it.id}')" title="Dupliquer" class="px-2 py-1 rounded bg-white/80 hover:bg-white text-vr-navy border border-slate-300 text-[11px] font-bold mr-1">Dupl.</button>
               <button onclick="openSectionModal('${it.id}')" class="px-2 py-1 rounded bg-white/80 hover:bg-white text-vr-navy border border-slate-300 text-[11px] font-bold mr-1">Modif.</button>
               <button onclick="deleteOrgItem('${it.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[11px] font-bold">Suppr.</button>
             </td>
@@ -993,26 +1113,34 @@
       showToast('Élément supprimé', 'info');
     }
 
-    // ---- Sections ----
-    function openSectionModal(id = null) {
+    function moveOrgItem(id, direction) {
       const raid = getActiveRaid();
-      const it = (id && raid) ? (raid.items || []).find(x => x.id === id) : null;
-      document.getElementById('section-modal-title').textContent = it ? 'Modifier la section' : 'Ajouter une section';
-      document.getElementById('sec-id').value = it ? it.id : '';
-      document.getElementById('sec-name').value = it ? (it.name || '') : '';
-      document.getElementById('sec-type').value = it ? (it.type || '') : '';
-      document.getElementById('sec-km-min').value = it ? (it.kmMin ?? 0) : 0;
-      document.getElementById('sec-km-max').value = it ? (it.kmMax ?? 0) : 0;
-      document.getElementById('sec-dur-full').value = it ? (it.durFull ?? 0) : 0;
-      document.getElementById('sec-dur-medium').value = it ? (it.durMedium ?? 0) : 0;
-      document.getElementById('sec-dur-mini').value = it ? (it.durMini ?? 0) : 0;
-      document.getElementById('sec-open-time').value = it ? (it.openTime || '') : '';
-      document.getElementById('sec-close-time').value = it ? (it.closeTime || '') : '';
-      const container = document.getElementById('sec-balises-container');
-      container.innerHTML = '';
-      ((it && it.balises) || []).forEach(b => addBaliseRow(b));
-      const m = document.getElementById('section-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      if (!raid || !Array.isArray(raid.items)) return;
+      const idx = raid.items.findIndex(i => i.id === id);
+      if (idx < 0) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= raid.items.length) return;
+      const tmp = raid.items[idx];
+      raid.items[idx] = raid.items[targetIdx];
+      raid.items[targetIdx] = tmp;
+      saveState();
+      renderOrganisationTable();
+    }
+
+    function duplicateOrgItem(id) {
+      const raid = getActiveRaid();
+      if (!raid || !Array.isArray(raid.items)) return;
+      const idx = raid.items.findIndex(i => i.id === id);
+      if (idx < 0) return;
+      const original = raid.items[idx];
+      const copy = JSON.parse(JSON.stringify(original));
+      copy.id = (copy.kind === 'pc' ? 'pc-' : 'sec-') + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      copy.name = (copy.name || '') + ' (copie)';
+      raid.items.splice(idx + 1, 0, copy);
+      saveState();
+      renderOrganisationTable();
+      renderAccueil();
+      showToast('Élément dupliqué', 'success');
     }
 
     function addBaliseRow(b = { num: '', code: '', points: 1 }) {
@@ -1025,6 +1153,36 @@
         <input type="number" placeholder="Pts" value="${b.points ?? 1}" class="b-pts col-span-2 px-2 py-1 rounded-lg border border-slate-300 text-xs" />
         <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 font-bold text-xs">✕</button>`;
       container.appendChild(div);
+    }
+
+    function openSectionModal(id = null) {
+      const raid = getActiveRaid();
+      const it = (id && raid) ? (raid.items || []).find(x => x.id === id) : null;
+      document.getElementById('section-modal-title').textContent = it ? 'Modifier la section' : 'Ajouter une section';
+      document.getElementById('sec-id').value = it ? it.id : '';
+      document.getElementById('sec-name').value = it ? (it.name || '') : '';
+      document.getElementById('sec-type').value = it ? (it.type || '') : '';
+      document.getElementById('sec-map-type').value = it ? (it.mapType || '') : '';
+      document.getElementById('sec-difficulty').value = (it && it.difficulty !== undefined && it.difficulty !== null) ? String(it.difficulty) : '';
+      document.getElementById('sec-km-min').value = it ? (it.kmMin ?? 0) : 0;
+      document.getElementById('sec-km-max').value = it ? (it.kmMax ?? 0) : 0;
+      document.getElementById('sec-dur-full').value = it ? (it.durFull ?? 0) : 0;
+      document.getElementById('sec-dur-medium').value = it ? (it.durMedium ?? 0) : 0;
+      document.getElementById('sec-dur-mini').value = it ? (it.durMini ?? 0) : 0;
+      document.getElementById('sec-open-time').value = it ? (it.openTime || '') : '';
+      document.getElementById('sec-close-time').value = it ? (it.closeTime || '') : '';
+
+      const container = document.getElementById('sec-balises-container');
+      container.innerHTML = '';
+      const balises = (it && Array.isArray(it.balises)) ? it.balises : [];
+      if (balises.length) {
+        balises.forEach(b => addBaliseRow(b));
+      } else {
+        addBaliseRow();
+      }
+
+      const m = document.getElementById('section-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
     }
 
     function closeSectionModal() {
@@ -1049,6 +1207,8 @@
         kind: 'section',
         name,
         type: document.getElementById('sec-type').value.trim(),
+        mapType: document.getElementById('sec-map-type').value.trim(),
+        difficulty: document.getElementById('sec-difficulty').value ? parseInt(document.getElementById('sec-difficulty').value, 10) : '',
         kmMin: parseFloat(document.getElementById('sec-km-min').value) || 0,
         kmMax: parseFloat(document.getElementById('sec-km-max').value) || 0,
         durFull: parseInt(document.getElementById('sec-dur-full').value, 10) || 0,
@@ -1068,6 +1228,135 @@
       showToast('Section enregistrée', 'success');
     }
 
+    // ---- Import Sections depuis Excel ----
+    function normalizeHeader(h) {
+      return String(h || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function parseExcelTime(val) {
+      if (val === undefined || val === null || val === '') return '';
+      if (typeof val === 'number' && val >= 0 && val < 1) {
+        const totalMins = Math.round(val * 24 * 60);
+        const h = Math.floor(totalMins / 60) % 24;
+        const m = totalMins % 60;
+        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+      }
+      const s = String(val).trim().replace('h', ':').replace('H', ':');
+      const match = s.match(/(\d{1,2}):(\d{2})/);
+      if (match) return match[1].padStart(2, '0') + ':' + match[2];
+      return s;
+    }
+
+    function importSectionsFromExcel(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('Bibliothèque Excel non chargée. Vérifiez votre connexion.', 'error');
+        event.target.value = '';
+        return;
+      }
+      const raid = getActiveRaid();
+      if (!raid) return;
+      if (!Array.isArray(raid.items)) raid.items = [];
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheetName = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          if (!rows.length) {
+            showToast('Le fichier Excel ne contient aucune ligne.', 'error');
+            return;
+          }
+
+          let imported = 0;
+          rows.forEach((rawRow, idx) => {
+            const row = {};
+            Object.keys(rawRow || {}).forEach(k => {
+              row[normalizeHeader(k)] = rawRow[k];
+            });
+
+            const numSec = String(row['nosections'] || row['nosection'] || row['numsection'] || row['numero'] || (idx + 1)).trim();
+            const rawName = String(row['nomsections'] || row['nomsection'] || row['sections'] || row['section'] || row['nom'] || '').trim();
+            const name = rawName || (numSec ? `Section ${numSec}` : `Section ${idx + 1}`);
+            const mapType = String(row['typedecartes'] || row['typedecarte'] || row['carte'] || '').trim();
+            const kmMin = parseFloat(String(row['kmmin'] || row['kmmini'] || '0').replace(',', '.')) || 0;
+            const kmMax = parseFloat(String(row['kmmax'] || row['kmmaxi'] || '0').replace(',', '.')) || 0;
+            const durFull = parseInt(row['dureesfull'] || row['dureefull'] || row['full'] || 0, 10) || 0;
+            const durMedium = parseInt(row['dureesmedium'] || row['dureemedium'] || row['dureesmed'] || row['medium'] || 0, 10) || 0;
+            const durMini = parseInt(row['dureesmini'] || row['dureemini'] || row['mini'] || 0, 10) || 0;
+            const openTime = parseExcelTime(row['portesouvertures'] || row['porteouverture'] || row['ouverture'] || '');
+            const closeTime = parseExcelTime(row['portesfermetures'] || row['portefermeture'] || row['fermeture'] || '');
+
+            const balCount = parseInt(row['nombredebalise'] || row['nombredebalises'] || row['balisesnombres'] || row['balisesnombre'] || row['nbbalises'] || 0, 10) || 0;
+            const rawCodes = String(row['codebalises'] || row['codesbalises'] || row['codebalise'] || '').trim();
+            const codes = [];
+            if (rawCodes) {
+              const rangeRegex = /(\d+)\s*(?:à|a|-|–|au|->)\s*(\d+)/gi;
+              const expanded = rawCodes.replace(rangeRegex, (_, a, b) => {
+                const start = parseInt(a, 10);
+                const end = parseInt(b, 10);
+                if (isNaN(start) || isNaN(end)) return `${a},${b}`;
+                const step = start <= end ? 1 : -1;
+                const list = [];
+                for (let n = start; step > 0 ? n <= end : n >= end; n += step) {
+                  list.push(String(n));
+                }
+                return list.join(',');
+              });
+              expanded.split(/[,;|\s/]+/).map(c => c.trim()).filter(Boolean).forEach(c => codes.push(c));
+            }
+
+            const totalBalises = Math.max(balCount, codes.length);
+            const balises = [];
+            for (let i = 0; i < totalBalises; i++) {
+              balises.push({
+                num: String(i + 1),
+                code: codes[i] || '',
+                points: 1
+              });
+            }
+
+            raid.items.push({
+              id: 'sec-imp-' + Date.now() + '-' + idx,
+              kind: 'section',
+              secNumber: numSec,
+              name,
+              type: '',
+              mapType,
+              difficulty: '',
+              kmMin,
+              kmMax,
+              durFull,
+              durMedium,
+              durMini,
+              openTime,
+              closeTime,
+              balises
+            });
+            imported++;
+          });
+
+          saveState();
+          renderOrganisationTable();
+          renderAccueil();
+          showToast(`${imported} section(s) importée(s) depuis Excel.`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast("Erreur lors de la lecture du fichier Excel.", 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
     // ---- PC Courses ----
     function openPcModal(id = null) {
       const raid = getActiveRaid();
@@ -1079,6 +1368,9 @@
       document.getElementById('pc-responsable').value = it ? (it.responsable || '') : '';
       document.getElementById('pc-volunteers').value = it ? (it.volunteers ?? 2) : 2;
       document.getElementById('pc-location').value = it ? (it.locationName || '') : '';
+      document.getElementById('pc-lat').value = (it && it.lat !== undefined && it.lat !== null) ? it.lat : '';
+      document.getElementById('pc-lng').value = (it && it.lng !== undefined && it.lng !== null) ? it.lng : '';
+      updatePcCoordsDisplay();
       document.getElementById('pc-visible').checked = it ? !!it.visible : true;
       const dl = document.getElementById('volunteers-datalist');
       if (dl && raid && Array.isArray(raid.volunteers)) {
@@ -1093,12 +1385,188 @@
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
+    function updatePcCoordsDisplay() {
+      const el = document.getElementById('pc-coords-display');
+      const lat = document.getElementById('pc-lat').value;
+      const lng = document.getElementById('pc-lng').value;
+      if (!el) return;
+      if (lat !== '' && lng !== '' && !isNaN(Number(lat)) && !isNaN(Number(lng))) {
+        el.textContent = `Coordonnées GPS : ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
+    let pcMapInstance = null;
+    let pcMapMarker = null;
+    let pcMapDraft = { lat: null, lng: null, name: '' };
+
+    function setPcMapMarker(lat, lng, label = '', shouldPan = true) {
+      const numLat = Number(lat);
+      const numLng = Number(lng);
+      if (isNaN(numLat) || isNaN(numLng)) return;
+      pcMapDraft = { lat: numLat, lng: numLng, name: label || pcMapDraft.name || '' };
+
+      if (pcMapInstance && typeof L !== 'undefined') {
+        if (!pcMapMarker) {
+          pcMapMarker = L.marker([numLat, numLng], { draggable: true }).addTo(pcMapInstance);
+          pcMapMarker.on('dragend', async () => {
+            const pos = pcMapMarker.getLatLng();
+            await reverseGeocodePc(pos.lat, pos.lng);
+          });
+        } else {
+          pcMapMarker.setLatLng([numLat, numLng]);
+        }
+        if (shouldPan) pcMapInstance.setView([numLat, numLng], Math.max(pcMapInstance.getZoom(), 14));
+      }
+      document.getElementById('pc-map-selected-coords').textContent = `${numLat.toFixed(5)}, ${numLng.toFixed(5)}`;
+      if (pcMapDraft.name) {
+        document.getElementById('pc-map-selected-name').textContent = pcMapDraft.name;
+      }
+    }
+
+    async function reverseGeocodePc(lat, lng) {
+      pcMapDraft.lat = Number(lat);
+      pcMapDraft.lng = Number(lng);
+      document.getElementById('pc-map-selected-coords').textContent = `${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`;
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`;
+        const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const data = await resp.json();
+        if (data && data.display_name) {
+          pcMapDraft.name = data.display_name;
+          document.getElementById('pc-map-selected-name').textContent = data.display_name;
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    function openPcMapModal() {
+      const currentName = document.getElementById('pc-location').value.trim();
+      const currentLat = document.getElementById('pc-lat').value;
+      const currentLng = document.getElementById('pc-lng').value;
+
+      document.getElementById('pc-map-search').value = currentName;
+      document.getElementById('pc-map-results').innerHTML = '';
+      document.getElementById('pc-map-results').classList.add('hidden');
+      pcMapDraft = {
+        lat: currentLat !== '' ? Number(currentLat) : null,
+        lng: currentLng !== '' ? Number(currentLng) : null,
+        name: currentName
+      };
+      document.getElementById('pc-map-selected-name').textContent = currentName || '—';
+      document.getElementById('pc-map-selected-coords').textContent =
+        (pcMapDraft.lat !== null && pcMapDraft.lng !== null && !isNaN(pcMapDraft.lat) && !isNaN(pcMapDraft.lng))
+          ? `${pcMapDraft.lat.toFixed(5)}, ${pcMapDraft.lng.toFixed(5)}`
+          : 'Non défini';
+
+      const modal = document.getElementById('pc-map-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      setTimeout(() => {
+        if (typeof L === 'undefined') {
+          showToast('Carte indisponible (Leaflet non chargé).', 'error');
+          return;
+        }
+        const defaultLat = (pcMapDraft.lat !== null && !isNaN(pcMapDraft.lat)) ? pcMapDraft.lat : 46.6705;
+        const defaultLng = (pcMapDraft.lng !== null && !isNaN(pcMapDraft.lng)) ? pcMapDraft.lng : -1.4266;
+
+        if (!pcMapInstance) {
+          pcMapInstance = L.map('pc-leaflet-map').setView([defaultLat, defaultLng], 11);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+          }).addTo(pcMapInstance);
+          pcMapInstance.on('click', async (e) => {
+            setPcMapMarker(e.latlng.lat, e.latlng.lng, pcMapDraft.name, false);
+            await reverseGeocodePc(e.latlng.lat, e.latlng.lng);
+          });
+        } else {
+          pcMapInstance.invalidateSize();
+          pcMapInstance.setView([defaultLat, defaultLng], (pcMapDraft.lat !== null ? 14 : 11));
+        }
+
+        if (pcMapDraft.lat !== null && pcMapDraft.lng !== null && !isNaN(pcMapDraft.lat) && !isNaN(pcMapDraft.lng)) {
+          setPcMapMarker(pcMapDraft.lat, pcMapDraft.lng, pcMapDraft.name, true);
+        } else if (pcMapMarker) {
+          pcMapInstance.removeLayer(pcMapMarker);
+          pcMapMarker = null;
+        }
+      }, 60);
+    }
+
+    function closePcMapModal() {
+      const modal = document.getElementById('pc-map-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function searchPcMapLocation() {
+      const query = document.getElementById('pc-map-search').value.trim();
+      const box = document.getElementById('pc-map-results');
+      if (!box) return;
+      if (query.length < 2) {
+        showToast('Saisissez au moins 2 caractères pour rechercher un lieu.', 'error');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="px-3 py-2 text-slate-500">Recherche en cours...</div>';
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1&q=${encodeURIComponent(query)}`;
+        const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        const results = await resp.json();
+        if (!Array.isArray(results) || results.length === 0) {
+          box.innerHTML = '<div class="px-3 py-2 text-slate-500">Aucun lieu trouvé.</div>';
+          return;
+        }
+        box.innerHTML = results.map(r => {
+          const safeName = String(r.display_name || '').replace(/"/g, '&quot;');
+          const encodedName = encodeURIComponent(r.display_name || '');
+          return `
+            <button type="button" onclick="selectPcMapResult('${r.lat}', '${r.lon}', decodeURIComponent('${encodedName}'))"
+              class="w-full text-left px-3 py-2 hover:bg-white transition text-slate-800 font-medium" title="${safeName}">
+              ${r.display_name}
+            </button>`;
+        }).join('');
+      } catch (e) {
+        console.error(e);
+        box.innerHTML = '<div class="px-3 py-2 text-rose-600 font-bold">Erreur lors de la recherche de localisation.</div>';
+      }
+    }
+
+    function selectPcMapResult(lat, lon, displayName) {
+      setPcMapMarker(lat, lon, displayName, true);
+      const box = document.getElementById('pc-map-results');
+      if (box) { box.innerHTML = ''; box.classList.add('hidden'); }
+    }
+
+    function confirmPcMapSelection() {
+      if (pcMapDraft.lat === null || pcMapDraft.lng === null || isNaN(pcMapDraft.lat) || isNaN(pcMapDraft.lng)) {
+        showToast('Cliquez sur la carte ou choisissez un résultat pour placer le PC.', 'error');
+        return;
+      }
+      document.getElementById('pc-lat').value = pcMapDraft.lat;
+      document.getElementById('pc-lng').value = pcMapDraft.lng;
+      const searchVal = document.getElementById('pc-map-search').value.trim();
+      const finalName = pcMapDraft.name || searchVal || document.getElementById('pc-location').value.trim();
+      if (finalName) document.getElementById('pc-location').value = finalName;
+      updatePcCoordsDisplay();
+      closePcMapModal();
+      showToast('Localisation GPS enregistrée pour le PC', 'success');
+    }
+
     function savePcForm() {
       const raid = getActiveRaid();
       if (!raid) return;
       const id = document.getElementById('pc-id').value || ('pc-' + Date.now());
       const name = document.getElementById('pc-name').value.trim();
       if (!name) { showToast('Le nom du PC est obligatoire.', 'error'); return; }
+      const latRaw = document.getElementById('pc-lat').value;
+      const lngRaw = document.getElementById('pc-lng').value;
       const data = {
         id,
         kind: 'pc',
@@ -1107,6 +1575,8 @@
         responsable: document.getElementById('pc-responsable').value.trim(),
         volunteers: parseInt(document.getElementById('pc-volunteers').value, 10) || 0,
         locationName: document.getElementById('pc-location').value.trim(),
+        lat: latRaw !== '' ? parseFloat(latRaw) : null,
+        lng: lngRaw !== '' ? parseFloat(lngRaw) : null,
         visible: document.getElementById('pc-visible').checked
       };
       const idx = raid.items.findIndex(x => x.id === id);
@@ -1471,16 +1941,117 @@
       document.getElementById('admin-code-admin').value = (state.codes && state.codes.admin) || 'admin2026';
       document.getElementById('admin-sheet-url').value = state.sheetUrl || '';
       const list = document.getElementById('admin-raids-list');
-      list.innerHTML = state.raids.map(r => `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50">
+      list.innerHTML = state.raids.map(r => {
+        const isActive = r.id === state.activeRaidId;
+        const canDelete = state.raids.length > 1;
+        return `
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border ${isActive ? 'border-vr-navy bg-vr-light/60' : 'border-slate-200 bg-slate-50'}">
           <div>
-            <p class="font-black text-sm text-vr-navy">${r.name}</p>
-            <p class="text-xs text-slate-500">${r.date || 'Sans date'} • ${(r.items || []).length} éléments</p>
+            <div class="flex items-center gap-2">
+              <p class="font-black text-sm text-vr-navy">${r.name}</p>
+              ${isActive ? '<span class="px-2 py-0.5 rounded-full bg-vr-navy text-white text-[10px] font-bold">Actif</span>' : ''}
+            </div>
+            <p class="text-xs text-slate-500">${r.date || 'Sans date'} • ${(r.items || []).filter(i => i.kind !== 'pc').length} section(s) • ${(r.items || []).filter(i => i.kind === 'pc').length} PC</p>
           </div>
-          <div class="flex gap-2">
-            <button onclick="selectRaid('${r.id}')" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold">Activer</button>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="selectRaid('${r.id}'); renderAdmin();"
+              ${isActive ? 'disabled' : ''}
+              class="px-3 py-1.5 rounded-lg ${isActive ? 'bg-slate-200 text-slate-500 cursor-default' : 'bg-emerald-700 text-white hover:bg-emerald-600'} text-xs font-bold transition">
+              ${isActive ? 'Actif' : 'Rendre actif'}
+            </button>
+            <button onclick="openRaidModal('${r.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-vr-navy hover:bg-slate-100 text-xs font-bold transition">Modifier</button>
+            <button onclick="deleteRaid('${r.id}')"
+              ${!canDelete ? 'disabled title="Impossible de supprimer le dernier raid"' : ''}
+              class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 disabled:opacity-40 text-xs font-bold transition">Supprimer</button>
           </div>
-        </div>`).join('');
+        </div>`;
+      }).join('');
+    }
+
+    function saveAdminCodes() {
+      state.codes = {
+        gestion: document.getElementById('admin-code-gestion').value.trim() || '1234',
+        admin: document.getElementById('admin-code-admin').value.trim() || 'admin2026'
+      };
+      saveState();
+      showToast("Codes d'accès enregistrés", 'success');
+    }
+
+    function saveSheetUrl() {
+      state.sheetUrl = document.getElementById('admin-sheet-url').value.trim();
+      saveState();
+      showToast('URL Google Sheets sauvegardée', 'success');
+    }
+
+    function openRaidModal(id = null) {
+      const raid = id ? state.raids.find(r => r.id === id) : null;
+      document.getElementById('raid-modal-title').textContent = raid ? 'Modifier le raid' : 'Nouveau raid';
+      document.getElementById('raid-id').value = raid ? raid.id : '';
+      document.getElementById('raid-name').value = raid ? (raid.name || '') : '';
+      document.getElementById('raid-date').value = raid ? (raid.date || '') : new Date().toISOString().slice(0, 10);
+      const m = document.getElementById('raid-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeRaidModal() {
+      const m = document.getElementById('raid-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function saveRaidForm() {
+      const id = document.getElementById('raid-id').value;
+      const name = document.getElementById('raid-name').value.trim();
+      const date = document.getElementById('raid-date').value;
+      if (!name) {
+        showToast('Le nom du raid est obligatoire.', 'error');
+        return;
+      }
+      if (id) {
+        const existing = state.raids.find(r => r.id === id);
+        if (!existing) return;
+        existing.name = name;
+        existing.date = date;
+        showToast('Raid modifié', 'success');
+      } else {
+        const newId = 'raid-' + Date.now();
+        state.raids.push({
+          id: newId,
+          name,
+          date,
+          config: { startTime: '08:00', endTime: '' },
+          items: [], teams: [], volunteers: [], volunteerGroups: [], timingLogs: [], sponsors: []
+        });
+        state.activeRaidId = newId;
+        showToast(`${name} créé et défini comme raid actif`, 'success');
+      }
+      saveState();
+      closeRaidModal();
+      renderAdmin();
+      renderAccueil();
+      renderOrganisationTable();
+      renderVolunteers();
+    }
+
+    function deleteRaid(id) {
+      if (state.raids.length <= 1) {
+        showToast('Impossible de supprimer le dernier raid.', 'error');
+        return;
+      }
+      const target = state.raids.find(r => r.id === id);
+      state.raids = state.raids.filter(r => r.id !== id);
+      if (state.activeRaidId === id) {
+        state.activeRaidId = state.raids[0].id;
+      }
+      saveState();
+      renderAdmin();
+      renderAccueil();
+      renderOrganisationTable();
+      renderVolunteers();
+      showToast(`Raid "${target ? target.name : ''}" supprimé`, 'info');
+    }
+
+    function createNewRaid() {
+      openRaidModal();
     }
 
     function saveAdminCodes() {

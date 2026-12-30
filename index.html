@@ -562,6 +562,24 @@
       return 'white';
     }
 
+    /**
+     * Détermine la couleur de fond d'une section selon ses kilométrages mini et maxi :
+     * - Jaune : kmMin === 0 et kmMax === 0
+     * - Orange : kmMin === 0 et kmMax > 0
+     * - Gris : kmMin > 0 et kmMin !== kmMax
+     * - Blanc : kmMin > 0 et kmMin === kmMax
+     */
+    function getSectionColorByKm(kmMin, kmMax, fallbackColor) {
+      const minVal = Number.isFinite(parseFloat(kmMin)) ? parseFloat(kmMin) : 0;
+      const maxVal = Number.isFinite(parseFloat(kmMax)) ? parseFloat(kmMax) : 0;
+
+      if (minVal === 0 && maxVal === 0) return 'yellow';
+      if (minVal === 0 && maxVal > 0) return 'orange';
+      if (minVal > 0 && minVal !== maxVal) return 'gray';
+      if (minVal > 0 && minVal === maxVal) return 'white';
+      return normalizeSectionColor(fallbackColor);
+    }
+
     function timeToMinutes(t) {
       if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return 8 * 60;
       const [h, m] = t.split(':').map(Number);
@@ -791,7 +809,7 @@
         secCount++;
         const p = it.parcours || { full: true, medium: true, mini: true };
         const pTxt = [p.full ? 'F' : '', p.medium ? 'M' : '', p.mini ? 'Mi' : ''].filter(Boolean).join(' / ');
-        const colKey = normalizeSectionColor(it.color);
+        const colKey = getSectionColorByKm(it.kmMin, it.kmMax, it.color);
         const balises = Array.isArray(it.balises) ? it.balises : [];
         const balCount = balises.length;
         totalBalises += balCount;
@@ -905,7 +923,7 @@
                 <td style="text-align:center;">${it.volunteers ?? 0} bén.</td>
               </tr>`;
           }
-          const col = normalizeSectionColor(it.color);
+          const col = getSectionColorByKm(it.kmMin, it.kmMax, it.color);
           const bg = colorHex[col] || '#ffffff';
           const p = it.parcours || {};
           const pTxt = [p.full ? 'F' : '', p.medium ? 'M' : '', p.mini ? 'Mi' : ''].filter(Boolean).join('/');
@@ -1120,7 +1138,11 @@
       const data = {
         id, kind: 'section', name,
         type: document.getElementById('sec-type').value.trim(),
-        color: normalizeSectionColor(document.getElementById('sec-color').value),
+        color: getSectionColorByKm(
+          parseFloat(document.getElementById('sec-km-min').value) || 0,
+          parseFloat(document.getElementById('sec-km-max').value) || 0,
+          document.getElementById('sec-color').value
+        ),
         kmMin: parseFloat(document.getElementById('sec-km-min').value) || 0,
         kmMax: parseFloat(document.getElementById('sec-km-max').value) || 0,
         parcours: {

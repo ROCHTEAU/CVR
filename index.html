@@ -128,9 +128,9 @@
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <h3 class="text-base font-black text-vr-navy mb-3 flex items-center gap-2">
-          <i data-lucide="flag" class="w-4 h-4"></i> Sélectionner un raid
+          <i data-lucide="flag" class="w-4 h-4"></i> Raid actif
         </h3>
-        <div id="accueil-raids-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div id="accueil-raids-list" class="grid grid-cols-1 gap-3"></div>
       </div>
     </section>
 
@@ -246,15 +246,22 @@
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead>
                     <tr class="bg-slate-800 text-white text-[11px] uppercase tracking-wider">
-                      <th class="px-3 py-2.5">N°</th>
-                      <th class="px-3 py-2.5">Nom / Activité</th>
-                      <th class="px-3 py-2.5">Km (Min / Max)</th>
-                      <th class="px-3 py-2.5">Durées (F/M/Mi)</th>
-                      <th class="px-3 py-2.5">Horaire passage</th>
-                      <th class="px-3 py-2.5">Portes (Ouv. / Ferm.)</th>
-                      <th class="px-3 py-2.5">Balises / Infos</th>
-                      <th class="px-3 py-2.5 text-center">Pts</th>
-                      <th class="px-3 py-2.5 text-right">Actions</th>
+                      <th rowspan="2" class="px-3 py-2 border-r border-slate-700">N°</th>
+                      <th rowspan="2" class="px-3 py-2 border-r border-slate-700">Nom / Activité</th>
+                      <th rowspan="2" class="px-3 py-2 border-r border-slate-700">Km (Min / Max)</th>
+                      <th rowspan="2" class="px-3 py-2 border-r border-slate-700">Durées (F/M/Mi)</th>
+                      <th colspan="3" class="px-2 py-1.5 text-center border-b border-r border-slate-700 bg-slate-900/60">Horaires de passage</th>
+                      <th rowspan="2" class="px-3 py-2 border-r border-slate-700">Portes (Ouv. / Ferm.)</th>
+                      <th colspan="3" class="px-2 py-1.5 text-center border-b border-r border-slate-700 bg-slate-900/60">Balises &amp; Points</th>
+                      <th rowspan="2" class="px-3 py-2 text-right">Actions</th>
+                    </tr>
+                    <tr class="bg-slate-700 text-white text-[10px] uppercase tracking-wider">
+                      <th class="px-2 py-1 text-center border-r border-slate-600">Full</th>
+                      <th class="px-2 py-1 text-center border-r border-slate-600">Medium</th>
+                      <th class="px-2 py-1 text-center border-r border-slate-600">Mini</th>
+                      <th class="px-2 py-1 text-center border-r border-slate-600">Full</th>
+                      <th class="px-2 py-1 text-center border-r border-slate-600">Medium</th>
+                      <th class="px-2 py-1 text-center border-r border-slate-600">Mini</th>
                     </tr>
                   </thead>
                   <tbody id="org-table-body"></tbody>
@@ -934,18 +941,14 @@
       document.getElementById('accueil-stat-teams').textContent = (raid.teams || []).length;
 
       const listEl = document.getElementById('accueil-raids-list');
-      listEl.innerHTML = state.raids.map(r => {
-        const active = r.id === raid.id;
-        return `
-          <button onclick="selectRaid('${r.id}')"
-            class="text-left p-4 rounded-2xl border-2 transition ${active ? 'border-vr-navy bg-vr-light' : 'border-slate-200 bg-white hover:border-slate-300'}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-black text-vr-navy">${r.name}</span>
-              ${active ? '<span class="px-2 py-0.5 rounded-full bg-vr-navy text-white text-[10px] font-bold">Actif</span>' : ''}
-            </div>
-            <p class="text-xs text-slate-500 mt-1">${r.date || 'Date à définir'} • ${(r.items || []).filter(i => i.kind !== 'pc').length} sections</p>
-          </button>`;
-      }).join('');
+      listEl.innerHTML = `
+        <div class="text-left p-4 rounded-2xl border-2 border-vr-navy bg-vr-light">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-vr-navy text-base">${raid.name}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-vr-navy text-white text-[10px] font-bold">Actif</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1">${raid.date || 'Date à définir'} • ${sections.length} section(s) • ${pcs.length} PC</p>
+        </div>`;
     }
 
     function selectRaid(id) {
@@ -968,19 +971,40 @@
 
     function computeSchedule(raid) {
       const startTime = (raid.config && raid.config.startTime) || '08:00';
-      let elapsed = 0;
+      let elapsedF = 0;
+      let elapsedM = 0;
+      let elapsedMi = 0;
       let secNum = 0;
       return (raid.items || []).map(it => {
         if (it.kind === 'pc') {
-          const t = addMinutesToTime(startTime, elapsed);
-          return { item: it, isPc: true, label: `PC ${it.pcNumber || ''}`, start: t, end: t };
+          const tF = addMinutesToTime(startTime, elapsedF);
+          const tM = addMinutesToTime(startTime, elapsedM);
+          const tMi = addMinutesToTime(startTime, elapsedMi);
+          return {
+            item: it, isPc: true, label: `PC ${it.pcNumber || ''}`,
+            start: tF, end: tF,
+            startF: tF, endF: tF,
+            startM: tM, endM: tM,
+            startMi: tMi, endMi: tMi
+          };
         }
         secNum++;
-        const start = addMinutesToTime(startTime, elapsed);
-        const dur = parseInt(it.durFull, 10) || 0;
-        elapsed += dur;
-        const end = addMinutesToTime(startTime, elapsed);
-        return { item: it, isPc: false, label: `S${secNum}`, start, end };
+        const startF = addMinutesToTime(startTime, elapsedF);
+        const startM = addMinutesToTime(startTime, elapsedM);
+        const startMi = addMinutesToTime(startTime, elapsedMi);
+        elapsedF += parseInt(it.durFull, 10) || 0;
+        elapsedM += parseInt(it.durMedium, 10) || 0;
+        elapsedMi += parseInt(it.durMini, 10) || 0;
+        const endF = addMinutesToTime(startTime, elapsedF);
+        const endM = addMinutesToTime(startTime, elapsedM);
+        const endMi = addMinutesToTime(startTime, elapsedMi);
+        return {
+          item: it, isPc: false, label: `S${secNum}`,
+          start: startF, end: endF,
+          startF, endF,
+          startM, endM,
+          startMi, endMi
+        };
       });
     }
 
@@ -1002,9 +1026,12 @@
       let totF = 0;
       let totM = 0;
       let totMi = 0;
-      let totBalises = 0;
-      let totPoints = 0;
-      let lastEnd = (raid.config && raid.config.startTime) || '08:00';
+      let totBalF = 0, totBalM = 0, totBalMi = 0;
+      let totPtsF = 0, totPtsM = 0, totPtsMi = 0;
+      const startTime = (raid.config && raid.config.startTime) || '08:00';
+      let lastEndF = startTime;
+      let lastEndM = startTime;
+      let lastEndMi = startTime;
 
       tbody.innerHTML = rows.length ? rows.map((r, idx) => {
         const it = r.item;
@@ -1018,18 +1045,20 @@
               <td class="px-3 py-2.5">
                 <div class="font-black">${it.name || 'PC Course'}</div>
                 <div class="text-[11px] text-slate-300">Resp : ${it.responsable || '—'} • ${it.volunteers || 0} bén.</div>
-              </td>
-              <td class="px-3 py-2.5 text-xs text-slate-300">—</td>
-              <td class="px-3 py-2.5 text-xs text-slate-300">—</td>
-              <td class="px-3 py-2.5 font-mono font-bold text-xs">${r.start}</td>
-              <td class="px-3 py-2.5 text-xs text-slate-300">${it.visible ? 'Visible suiveurs' : 'Masqué suiveurs'}</td>
-              <td class="px-3 py-2.5 text-xs text-slate-200">
-                <div>${it.locationName || '—'}</div>
+                <div class="text-[11px] text-slate-300">${it.locationName || ''}</div>
                 ${(it.lat !== undefined && it.lat !== null && it.lat !== '' && it.lng !== undefined && it.lng !== null && it.lng !== '')
                   ? `<div class="text-[10px] font-mono text-emerald-300 mt-0.5">GPS : ${Number(it.lat).toFixed(5)}, ${Number(it.lng).toFixed(5)}</div>`
                   : ''}
               </td>
-              <td class="px-3 py-2.5 text-center text-xs">—</td>
+              <td class="px-3 py-2.5 text-xs text-slate-300">—</td>
+              <td class="px-3 py-2.5 text-xs text-slate-300">—</td>
+              <td class="px-2 py-2.5 font-mono font-bold text-xs text-center whitespace-nowrap">${r.startF}</td>
+              <td class="px-2 py-2.5 font-mono font-bold text-xs text-center whitespace-nowrap">${r.startM}</td>
+              <td class="px-2 py-2.5 font-mono font-bold text-xs text-center whitespace-nowrap">${r.startMi}</td>
+              <td class="px-3 py-2.5 text-xs text-slate-300">${it.visible ? 'Visible suiveurs' : 'Masqué suiveurs'}</td>
+              <td class="px-2 py-2.5 text-center text-xs text-slate-400">—</td>
+              <td class="px-2 py-2.5 text-center text-xs text-slate-400">—</td>
+              <td class="px-2 py-2.5 text-center text-xs text-slate-400">—</td>
               <td class="px-3 py-2.5 text-right whitespace-nowrap">
                 <button onclick="moveOrgItem('${it.id}', -1)" ${isFirst ? 'disabled' : ''} title="Monter" class="px-1.5 py-1 rounded bg-white/15 hover:bg-white/25 disabled:opacity-30 text-white text-[11px] font-bold mr-1">↑</button>
                 <button onclick="moveOrgItem('${it.id}', 1)" ${isLast ? 'disabled' : ''} title="Descendre" class="px-1.5 py-1 rounded bg-white/15 hover:bg-white/25 disabled:opacity-30 text-white text-[11px] font-bold mr-1">↓</button>
@@ -1047,12 +1076,25 @@
         const dMi = parseInt(it.durMini, 10) || 0;
         const bals = Array.isArray(it.balises) ? it.balises : [];
         const pts = bals.reduce((a, b) => a + (parseInt(b.points, 10) || 1), 0);
+        const p = it.parcours || { full: true, medium: true, mini: true };
+        const hasF = p.full !== false;
+        const hasM = p.medium !== false;
+        const hasMi = p.mini !== false;
+
         totKmMin += kMin; totKmMax += kMax;
         totF += dF; totM += dM; totMi += dMi;
-        totBalises += bals.length; totPoints += pts;
-        lastEnd = r.end;
+        if (hasF) { totBalF += bals.length; totPtsF += pts; }
+        if (hasM) { totBalM += bals.length; totPtsM += pts; }
+        if (hasMi) { totBalMi += bals.length; totPtsMi += pts; }
+        lastEndF = r.endF;
+        lastEndM = r.endM;
+        lastEndMi = r.endMi;
 
         const colorCls = getSectionColorClass(it);
+        const balCell = (active) => active
+          ? `<div class="font-black text-xs leading-tight">${bals.length} bal.</div><div class="text-[10px] font-bold opacity-80">${pts} pts</div>`
+          : `<span class="text-xs opacity-40">—</span>`;
+
         return `
           <tr class="${colorCls} border-b border-slate-300/70">
             <td class="px-3 py-2.5 font-black whitespace-nowrap">${r.label}</td>
@@ -1066,15 +1108,18 @@
             </td>
             <td class="px-3 py-2.5 font-mono text-xs font-bold whitespace-nowrap">${kMin} / ${kMax} km</td>
             <td class="px-3 py-2.5 font-mono text-xs font-bold whitespace-nowrap">${dF} / ${dM} / ${dMi}'</td>
-            <td class="px-3 py-2.5 font-mono text-xs font-bold whitespace-nowrap">${r.start} → ${r.end}</td>
+            <td class="px-2 py-2.5 font-mono text-[11px] font-bold text-center whitespace-nowrap">${r.startF} → ${r.endF}</td>
+            <td class="px-2 py-2.5 font-mono text-[11px] font-bold text-center whitespace-nowrap">${r.startM} → ${r.endM}</td>
+            <td class="px-2 py-2.5 font-mono text-[11px] font-bold text-center whitespace-nowrap">${r.startMi} → ${r.endMi}</td>
             <td class="px-3 py-2.5 whitespace-nowrap">
               <div class="flex flex-wrap gap-1">
                 ${it.openTime ? `<span class="door-open">● ${it.openTime}</span>` : ''}
                 ${it.closeTime ? `<span class="door-close">● ${it.closeTime}</span>` : ''}
               </div>
             </td>
-            <td class="px-3 py-2.5 text-xs font-bold">${bals.length} balise(s)</td>
-            <td class="px-3 py-2.5 text-center font-black">${pts}</td>
+            <td class="px-2 py-2.5 text-center whitespace-nowrap">${balCell(hasF)}</td>
+            <td class="px-2 py-2.5 text-center whitespace-nowrap">${balCell(hasM)}</td>
+            <td class="px-2 py-2.5 text-center whitespace-nowrap">${balCell(hasMi)}</td>
             <td class="px-3 py-2.5 text-right whitespace-nowrap">
               <button onclick="moveOrgItem('${it.id}', -1)" ${isFirst ? 'disabled' : ''} title="Monter" class="px-1.5 py-1 rounded bg-white/80 hover:bg-white disabled:opacity-30 text-vr-navy border border-slate-300 text-[11px] font-bold mr-1">↑</button>
               <button onclick="moveOrgItem('${it.id}', 1)" ${isLast ? 'disabled' : ''} title="Descendre" class="px-1.5 py-1 rounded bg-white/80 hover:bg-white disabled:opacity-30 text-vr-navy border border-slate-300 text-[11px] font-bold mr-1">↓</button>
@@ -1083,7 +1128,7 @@
               <button onclick="deleteOrgItem('${it.id}')" class="px-2 py-1 rounded bg-rose-600 text-white text-[11px] font-bold">Suppr.</button>
             </td>
           </tr>`;
-      }).join('') : `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">Aucun élément dans l'organisation. Ajoutez une section ou un PC.</td></tr>`;
+      }).join('') : `<tr><td colspan="12" class="px-4 py-8 text-center text-slate-500">Aucun élément dans l'organisation. Ajoutez une section ou un PC.</td></tr>`;
 
       tfoot.innerHTML = `
         <tr>
@@ -1091,16 +1136,19 @@
           <td class="px-3 py-2.5">${nbSec} section(s) • ${nbPc} PC</td>
           <td class="px-3 py-2.5 font-mono">${totKmMin.toFixed(1)} / ${totKmMax.toFixed(1)} km</td>
           <td class="px-3 py-2.5 font-mono">${totF} / ${totM} / ${totMi}'</td>
-          <td class="px-3 py-2.5 font-mono">${(raid.config && raid.config.startTime) || '08:00'} → ${lastEnd}</td>
+          <td class="px-2 py-2.5 font-mono text-center text-[11px]">${startTime} → ${lastEndF}</td>
+          <td class="px-2 py-2.5 font-mono text-center text-[11px]">${startTime} → ${lastEndM}</td>
+          <td class="px-2 py-2.5 font-mono text-center text-[11px]">${startTime} → ${lastEndMi}</td>
           <td class="px-3 py-2.5">—</td>
-          <td class="px-3 py-2.5">${totBalises} balise(s)</td>
-          <td class="px-3 py-2.5 text-center text-vr-navy">${totPoints} pts</td>
+          <td class="px-2 py-2.5 text-center text-vr-navy text-[11px]">${totBalF} bal.<br>${totPtsF} pts</td>
+          <td class="px-2 py-2.5 text-center text-vr-navy text-[11px]">${totBalM} bal.<br>${totPtsM} pts</td>
+          <td class="px-2 py-2.5 text-center text-vr-navy text-[11px]">${totBalMi} bal.<br>${totPtsMi} pts</td>
           <td class="px-3 py-2.5"></td>
         </tr>`;
 
-      document.getElementById('org-end-time').textContent = lastEnd;
+      document.getElementById('org-end-time').textContent = `${lastEndF} (F) / ${lastEndM} (M) / ${lastEndMi} (Mi)`;
       document.getElementById('org-total-km').textContent = `${totKmMin.toFixed(1)} - ${totKmMax.toFixed(1)} km`;
-      document.getElementById('org-total-points').textContent = `${totPoints} pts`;
+      document.getElementById('org-total-points').textContent = `${totPtsF} pts`;
     }
 
     function deleteOrgItem(id) {
